@@ -148,92 +148,94 @@ A soft glow fills the 38 px location circle under it (drawn by the game).
 ## Decoration
 
 Anchor: the object's base point (its x, y in the map file). Sizes are for the median object of each
-kind in the map files: objects have a `size` multiplier ("Size range" shows the spread), and
-landmarks give their size in px. Colours are from the level named, since decoration takes its
+kind in the map files. Every object's `scale` in its map file is a multiplier of its kind's default
+size, 1 at the default ("Scale range" shows the spread in the map files). A landmark's default size
+is in px (config.js `DECOR.landmarkSize`, shown in brackets): its `scale` is still a multiplier,
+normally 1, never the px size. Colours are from the level named, since decoration takes its
 level's palette.
 
-| Kind | Objects in maps | Drawn size (w x h) | Anchor ax, ay | Size range | Example level | Main colours |
+| Kind | Objects in maps | Drawn size (w x h) | Anchor ax, ay | Scale range | Example level | Main colours |
 |---|---|---|---|---|---|---|
-| altarStone | 1 | 88 x 45 | 44, 29 | 44 | blackwaterShrine | #040808, #141c1c, #5c625c, #7c827a |
+| altarStone | 1 | 88 x 45 | 44, 29 | 1 (44 px) | blackwaterShrine | #040808, #141c1c, #5c625c, #7c827a |
 | bareTree | 27 | 52 x 89 | 28, 85 | 0.81-1.25 | bone | #f2ece0, #d8d2c4, #f2ecdf |
-| basaltSteps | 1 | 140 x 50 | 70, 49 | 70 | blackstoneSteps | #16181a, #232629, #2a2d30 |
+| basaltSteps | 1 | 140 x 50 | 70, 49 | 1 (70 px) | blackstoneSteps | #16181a, #232629, #2a2d30 |
 | baskingStones | 9 | 60 x 20 | 32, 12 | 0.90-1.24 | serpentsRest | #82806a, #2e3430, #a19a77 |
-| bell | 1 | 131 x 81 | 56, 61 | 60 | bells | #4a381a, #284426, #8a6a34 |
+| bell | 1 | 131 x 81 | 56, 61 | 1 (60 px) | bells | #4a381a, #284426, #8a6a34 |
 | boneLitter | 4 | 37 x 10 | 20, 6 | 0.90-1.24 | broodmothersDen | #d7ceb6, #eee7d7, #9c968b, #c4bca5 |
 | brokenFence | 11 | 34 x 19 | 17, 17 | 0.64-0.95 | blackwaterShrine | #2c261e, #4b4232 |
 | bronzeRing | 1 | 48 x 35 | 24, 31 | 1.086 | drownedObservatory | #4f893a, #8e6c36 |
 | bush | 2055 | 40 x 29 | 20, 27 | 0.80-1.25 | widowsMire | #2e4238, #566e5a |
-| cairn | 1 | 160 x 70 | 80, 62 | 90 | mossbound | #a2a49a, #76786e, #5a8a34 |
-| caveMouth | 1 | 160 x 93 | 80, 93 | 80 | broodmothersDen | #2e3430, #080a0c, #4f8a3a, #1b1825 |
-| chapelWall | 1 | 220 x 54 | 110, 52 | 110 | briar | #555552, #141a12, #7a7a76, #2c4a26 |
+| cairn | 1 | 160 x 70 | 80, 62 | 1 (90 px) | mossbound | #a2a49a, #76786e, #5a8a34 |
+| caveMouth | 1 | 160 x 93 | 80, 93 | 1 (80 px) | broodmothersDen | #2e3430, #080a0c, #4f8a3a, #1b1825 |
+| chapelWall | 1 | 220 x 54 | 110, 52 | 1 (110 px) | briar | #555552, #141a12, #7a7a76, #2c4a26 |
 | charredBeams | 2 | 41 x 15 | 21, 13 | 0.70-0.88 | drowned | #151110, #13100f, #362b24, #2b231d |
 | charredRoof | 1 | 57 x 27 | 27, 22 | 0.774 | drowned | #141110, #382c24, #c8c3bc, #13100f |
 | charredTree | 42 | 57 x 79 | 29, 74 | 0.81-1.25 | widows | #161210, #15110f, #74623a |
 | cocoons | 4 | 38 x 63 | 17, 61 | 0.82-1.18 | broodmothersDen | #26201a, #e1ded2, #251f19 |
 | coilStone | 6 | 24 x 42 | 12, 42 | 1 | coilstoneCircle | #2e3430, #565a50, #4f893a, #787e70 |
-| dryFountain | 1 | 100 x 66 | 50, 54 | 50 | fernboundCourt | #2e3430, #4e5650, #1d2820, #6e786c |
+| dryFountain | 1 | 100 x 66 | 50, 54 | 1 (50 px) | fernboundCourt | #2e3430, #4e5650, #1d2820, #6e786c |
 | dryingRack | 1 | 46 x 38 | 23, 36 | 1.142 | drownedTannery | #7a5e42, #4a3622 |
 | elderColumn | 5 | 18 x 49 | 9, 49 | 0.82-1.00 | sunkenAtrium | #4e5650, #2e3430, #6e786c, #616a60 |
-| fallenColossus | 1 | 297 x 63 | 150, 54 | 150 | fallenColossus | #363c36, #5a6058, #4f8a3a |
+| fallenColossus | 1 | 297 x 63 | 150, 54 | 1 (150 px) | fallenColossus | #363c36, #5a6058, #4f8a3a |
 | fernBush | 1634 | 44 x 15 | 22, 11 | 0.80-1.62 | mossCrownedGate | #48873e, #4a8a40, #295d2d, #3b7636 |
 | fernTree | 1121 | 75 x 66 | 30, 62 | 0.80-1.25 | serpentsRest | #174124, #3c3222, #2e622e, #153f23 |
 | flagstones | 4 | 60 x 31 | 28, 20 | 1.04-1.23 | fernboundCourt | #4e5650, #4c544d, #434b45, #4f893a |
-| footbridge | 1 | 139 x 39 | 70, 31 | 70 | rottingFord | #6a5234, #3d2d1e |
-| gallows | 1 | 110 x 89 | 55, 71 | 55 | drownedGallows | #10181a, #252b2a, #2e261e |
-| giantTrunk | 2 | 90 x 144 | 45, 144 | 45 | whisperingCanopy | #33291c, #2b2217, #4e893a |
+| footbridge | 1 | 139 x 39 | 70, 31 | 1 (70 px) | rottingFord | #6a5234, #3d2d1e |
+| gallows | 1 | 110 x 89 | 55, 71 | 1 (55 px) | drownedGallows | #10181a, #252b2a, #2e261e |
+| giantTrunk | 2 | 90 x 144 | 45, 144 | 1 (45 px) | whisperingCanopy | #33291c, #2b2217, #4e893a |
 | glowFungus | 4 | 28 x 17 | 13, 17 | 0.91-1.11 | broodmothersHollow | #d8e3d1, #c7f0d8, #c7eed6 |
 | glyphStone | 8 | 23 x 43 | 11, 43 | 0.83-1.09 | hollowZiggurat | #1e2124 |
 | gnarledTree | 33 | 68 x 83 | 35, 78 | 0.80-1.25 | wychwood | #1d3524, #2f2530, #2e242f |
-| gorgeEdge | 1 | 300 x 75 | 150, 83 | 150 | shamansPerch | #161917, #252a26, #070a09, #1d211e |
+| gorgeEdge | 1 | 300 x 75 | 150, 83 | 1 (150 px) | shamansPerch | #161917, #252a26, #070a09, #1d211e |
 | gravestone | 2 | 21 x 31 | 9, 30 | 0.83-1.02 | barrow | #5e5e58, #8a8a84 |
 | hangingVines | 5 | 30 x 63 | 15, 71 | 0.87-1.19 | whisperingCanopy | #2a5e2e, #4a8a40, #48883e |
-| ironBridge | 1 | 160 x 84 | 80, 81 | 80 | ironspan | #2e3337, #070a09, #242829, #141715 |
+| ironBridge | 1 | 160 x 84 | 80, 81 | 1 (80 px) | ironspan | #2e3337, #070a09, #242829, #141715 |
 | ironStake | 9 | 10 x 33 | 4, 33 | 0.80-1.18 | ironspan | #2e3338, #373b3a |
 | kiln | 2 | 60 x 33 | 30, 25 | 0.82-1.23 | charcoal | #3d332b, #594b3c, #463525, #1b120b |
 | lanternPole | 3 | 19 x 55 | 3, 53 | 0.85-1.02 | lanternFen | #2a2822, #544933, #463d2c, #4d4430 |
 | leechStones | 5 | 43 x 17 | 20, 12 | 0.66-0.99 | leechwaterPools | #3a423e, #5a645e, #1a1311, #2a2a26 |
 | lilyPads | 6 | 35 x 17 | 18, 9 | 1 | glasswaterBasin | #2a5e2e |
 | lizardTracks | 3 | 54 x 18 | 27, 9 | 0.82-1.11 | coilstoneCircle | #3b2d1b, #4a3a24, #2c2214, #231a0f |
-| mossGate | 1 | 188 x 146 | 94, 146 | 90 | mossCrownedGate | #4e5650, #2e3430, #86bc5a, #5a9a40 |
+| mossGate | 1 | 188 x 146 | 94, 146 | 1 (90 px) | mossCrownedGate | #4e5650, #2e3430, #86bc5a, #5a9a40 |
 | mossSteps | 1 | 53 x 19 | 27, 18 | 0.816 | emeraldGully | #6c766a, #2e3430, #434a45, #4f893a |
-| mound | 1 | 270 x 61 | 135, 61 | 135 | barrow | #5b6833, #7a8846, #1a1612 |
+| mound | 1 | 270 x 61 | 135, 61 | 1 (135 px) | barrow | #5b6833, #7a8846, #1a1612 |
 | mushrooms | 7 | 18 x 12 | 10, 12 | 0.82-1.21 | wychwood | #b48ce0, #d8d0c0, #7bb894, #c3cab5 |
-| observatoryDome | 1 | 168 x 98 | 84, 76 | 80 | drownedObservatory | #103a3e, #2e3430, #24504a |
-| oraclePerch | 1 | 72 x 68 | 36, 68 | 45 | shamansPerch | #262c2a, #464c46, #363a37 |
+| observatoryDome | 1 | 168 x 98 | 84, 76 | 1 (80 px) | drownedObservatory | #103a3e, #2e3430, #24504a |
+| oraclePerch | 1 | 72 x 68 | 36, 68 | 1 (45 px) | shamansPerch | #262c2a, #464c46, #363a37 |
 | orchardTree | 47 | 75 x 90 | 39, 85 | 0.82-1.22 | carrionOrchard | #25251d, #1c1518 |
-| ossuary | 1 | 99 x 67 | 44, 51 | 52 | sunkenOssuary | #0c1618, #7a7a72, #9c9a90, #141717 |
-| peatThrone | 1 | 84 x 112 | 42, 110 | 50 | bogKingsRest | #20170f, #2a1e14, #36271a, #2e2419 |
-| plagueCart | 3 | 85 x 46 | 39, 38 | 38.00-42.00 | plagueCarts | #4a3a26, #796343, #9a8a68, #695539 |
+| ossuary | 1 | 99 x 67 | 44, 51 | 1 (52 px) | sunkenOssuary | #0c1618, #7a7a72, #9c9a90, #141717 |
+| peatThrone | 1 | 84 x 112 | 42, 110 | 1 (50 px) | bogKingsRest | #20170f, #2a1e14, #36271a, #2e2419 |
+| plagueCart | 3 | 85 x 46 | 39, 38 | 0.95-1.05 (40 px) | plagueCarts | #4a3a26, #796343, #9a8a68, #695539 |
 | reedWall | 79 | 45 x 44 | 25, 43 | 0.94-1.26 | corpseReedbeds | #7a8a46, #3e5a2e, #3e3220 |
 | reeds | 203 | 26 x 23 | 13, 22 | 0.80-1.23 | weepingSluice | #55786a, #3e2e1e |
-| relicAltar | 1 | 100 x 65 | 50, 65 | 50 | scaleShrine | #2e3430, #363a32, #474838, #686955 |
-| relicPylon | 3 | 48 x 83 | 24, 83 | 24 | shamansPerch | #5c665a, #2c3036, #66736b, #626d65 |
+| relicAltar | 1 | 100 x 65 | 50, 65 | 1 (50 px) | scaleShrine | #2e3430, #363a32, #474838, #686955 |
+| relicPylon | 3 | 48 x 83 | 24, 83 | 1 (24 px) | shamansPerch | #5c665a, #2c3036, #66736b, #626d65 |
 | rock | 239 | 28 x 19 | 14, 17 | 0.80-1.25 | barrow | #8a8a84, #5d5d57, #aaaaa2 |
 | root | 5 | 78 x 34 | 39, 19 | 0.85 | heartwood | #3a2a20, #20160e, #5a4232, #35261c |
-| ropeBridge | 1 | 148 x 140 | 74, 140 | 70 | whisperingCanopy | #33291c, #1b4626, #6d5533 |
-| ruinedArch | 1 | 110 x 140 | 55, 140 | 60 | emeraldGully | #4e5650, #2e3430, #4f8a3a, #6d776b |
+| ropeBridge | 1 | 148 x 140 | 74, 140 | 1 (70 px) | whisperingCanopy | #33291c, #1b4626, #6d5533 |
+| ruinedArch | 1 | 110 x 140 | 55, 140 | 1 (60 px) | emeraldGully | #4e5650, #2e3430, #4f8a3a, #6d776b |
 | scaleOffering | 6 | 24 x 35 | 12, 35 | 0.83-1.24 | scaleShrine | #5a4630, #4f8a3a, #f0cc5c, #59462f |
 | scorchedStones | 3 | 46 x 14 | 23, 10 | 0.65-0.69 | causeway | #39332d, #5a524a, #1a1512, #beb4aa |
-| serpentStatue | 1 | 112 x 107 | 56, 91 | 55 | serpentsRest | #5d5a4c, #2e3430, #82806a, #3a3223 |
+| serpentStatue | 1 | 112 x 107 | 56, 91 | 1 (55 px) | serpentsRest | #5d5a4c, #2e3430, #82806a, #3a3223 |
 | slab | 1 | 36 x 22 | 18, 15 | 0.852 | barrow | #8a8a84, #5e5e58, #797973 |
-| sluiceGate | 1 | 110 x 75 | 55, 55 | 55 | weepingSluice | #3e2e1e, #0a1a1c, #6a5234, #1e3634 |
+| sluiceGate | 1 | 110 x 75 | 55, 55 | 1 (55 px) | weepingSluice | #3e2e1e, #0a1a1c, #6a5234, #1e3634 |
 | standingStone | 10 | 20 x 34 | 10, 34 | 0.6 | wychwood | #46445a, #6a6878 |
 | stump | 8 | 21 x 21 | 10, 21 | 0.83-1.15 | drowned | #1c1714, #622e1b |
-| sunkenBelfry | 1 | 102 x 107 | 51, 91 | 46 | drownedBellTower | #081418, #646a68, #3a3a36, #424846 |
+| sunkenBelfry | 1 | 102 x 107 | 51, 91 | 1 (46 px) | drownedBellTower | #081418, #646a68, #3a3a36, #424846 |
 | sunkenRoof | 13 | 50 x 24 | 23, 24 | 0.58-0.95 | drownedTannery | #4a3622, #795d39 |
 | tallowCandles | 8 | 30 x 18 | 14, 13 | 0.61-0.97 | tallowFen | #e8e0c7, #d6cbac, #ffe19a, #ccc2a5 |
-| tanneryVats | 1 | 120 x 63 | 60, 44 | 60 | drownedTannery | #1a1a10, #33301e, #382b18, #4a3622 |
+| tanneryVats | 1 | 120 x 63 | 60, 44 | 1 (60 px) | drownedTannery | #1a1a10, #33301e, #382b18, #4a3622 |
 | thornBush | 143 | 46 x 30 | 23, 30 | 0.80-1.25 | blackthorn | #7a4961, #3f2836, #74465d |
 | totem | 10 | 16 x 80 | 8, 80 | 0.84-1.02 | scaleShrine | #5a4630, #4a3a24, #58452d, #b04e2a |
 | tree | 1792 | 52 x 87 | 26, 87 | 0.80-1.25 | mossbound | #29502e, #3e3324 |
 | tribalStandard | 2 | 24 x 67 | 8, 67 | 0.98-1.00 | saurianCrossing | #a8462a, #5a4630, #ddd4bc |
 | violetGlow | 5 | 20 x 13 | 9, 13 | 0.82-1.25 | broodmothersDen | #a47ce0, #d4c8e0, #a37bde, #cab8e1 |
-| waterfall | 1 | 140 x 141 | 70, 123 | 70 | glasswaterBasin | #2e3430, #0e4442, #4e5650, #2a5a4e |
+| waterfall | 1 | 140 x 141 | 70, 123 | 1 (70 px) | glasswaterBasin | #2e3430, #0e4442, #4e5650, #2a5a4e |
 | web | 10 | 52 x 48 | 26, 48 | 0.85-1.22 | broodmothersDen | #26201a, #e6eaf1 |
-| widowTree | 1 | 47 x 79 | 24, 74 | 30 | widowsMire | #bdc8bf, #7b7f77, #2a2620 |
+| widowTree | 1 | 47 x 79 | 24, 74 | 1 (30 px) | widowsMire | #bdc8bf, #7b7f77, #2a2620 |
 | willowTree | 83 | 86 x 67 | 46, 62 | 0.80-1.25 | bonewhiteWillows | #a8a69a, #cbc7b9, #e4e0d2, #d8d4c6 |
 | wormwoodBush | 61 | 35 x 22 | 16, 20 | 0.81-1.25 | wormwoodHollow | #99a78d, #6a7a62, #74846b, #85947a |
-| ziggurat | 1 | 180 x 119 | 90, 119 | 90 | hollowZiggurat | #2e3430, #52594b, #3b4338 |
+| ziggurat | 1 | 180 x 119 | 90, 119 | 1 (90 px) | hollowZiggurat | #2e3430, #52594b, #3b4338 |
 
 Kinds the game can draw that no map uses yet are not listed.
 
