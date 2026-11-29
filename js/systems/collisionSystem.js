@@ -11,10 +11,17 @@ export function passing(a, b) {
 // Returns the first other enemy that a circle of `radius` at (x, y) would overlap, or null.
 // self: the enemy being moved (skipped, along with any enemy it is passing through), or null
 // when testing a spawn point.
+// Two enemies that already overlap (one came up on top of the other: a body rising where it fell,
+// a Thrall the Bog King raised) may make any move that doesn't bring them closer, so they can
+// separate; otherwise every step stays overlapping, is blocked, and both stand there for good.
 export function findBlocker(enemies, self, x, y, radius) {
   for (const other of enemies) {
     if (other === self || other.flying || other.stationary || (self && passing(self, other))) continue; // flyers pass over (M2h §3.1); egg sacs block nothing (M6b §5.1)
-    if (Math.hypot(other.x - x, other.y - y) < radius + other.collisionRadius) return other;
+    const touch = radius + other.collisionRadius;
+    const d = Math.hypot(other.x - x, other.y - y);
+    if (d >= touch) continue;
+    if (self && d >= Math.hypot(other.x - self.x, other.y - self.y)) continue; // already overlapping: moving apart (or alongside)
+    return other;
   }
   return null;
 }
