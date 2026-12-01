@@ -3,7 +3,8 @@
 // candidate spots, check marks and the selection.
 
 import * as C from '../js/config.js';
-import { drawFloor, drawStream, drawCorridors, drawFlats, drawMire, drawDecor, drawLaneGlow, drawAshFlecks, decorDrawable } from '../js/render/environment.js';
+import { drawFlats, drawMire, drawDecor, drawLaneGlow, drawAshFlecks, decorDrawable } from '../js/render/environment.js';
+import { drawGroundBase } from '../js/render/groundTextures.js';
 import { drawDruid, DRUID_REST_POSE, drawTurretSlot, drawSearchSpot, searchSpotBase } from '../js/render/entities.js';
 import { laneEntrance, COLORS } from '../js/renderer.js';
 import { drawLane, drawZones } from '../js/debug/debugOverlay.js';
@@ -103,9 +104,7 @@ export function drawView(ctx, scene, view) {
   if (layers.ground) {
     const opacity = view.bgOpacity ?? 1;
     if (!scene.background || opacity < 1) {
-      drawFloor(ctx, scene);
-      drawStream(ctx, scene);
-      drawCorridors(ctx, scene);
+      drawGroundBase(ctx, scene); // floor, stream and corridors, hand-painted where the data names textures
       for (const f of scene.flats) drawOrMark(ctx, level.palette, f.kind, () => drawFlats(ctx, { level, flats: [f] }), f.x, f.y);
     }
     if (scene.background) {

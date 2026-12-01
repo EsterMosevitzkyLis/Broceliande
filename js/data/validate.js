@@ -201,6 +201,28 @@ export function validateTables(t, problems, maps = {}) {
     }
   }
   for (const reg of regions) if (!t.levels.some((l) => l.region === reg)) err('levels', '', 'region', `region ${reg} has no levels`);
+
+  // groundTextures: a region or a level per row, settings in range, and every setting a named
+  // texture needs once a level's row is merged over its region's.
+  ids('groundTextures');
+  const textureRow = (id) => t.groundTextures.find((r) => r.id === id) ?? {};
+  for (const r of t.groundTextures) {
+    if (!regions.has(r.id) && !levels.has(r.id)) err('groundTextures', r, 'id', `"${r.id}" is neither a region nor a level`);
+    if (r.transitionStyle !== undefined && !['dither', 'smooth'].includes(r.transitionStyle)) err('groundTextures', r, 'transitionStyle', 'transitionStyle must be dither or smooth');
+    for (const c of ['groundTint', 'patchATint', 'patchBTint', 'laneTint']) if (r[c] !== undefined && !/^#[0-9a-fA-F]{6}$/.test(r[c])) err('groundTextures', r, c, 'a tint is a colour like #c8a080');
+    for (const c of ['groundOpacity', 'patchAOpacity', 'patchBOpacity', 'laneOpacity', 'patchACoverage', 'patchBCoverage']) if (r[c] !== undefined && !(r[c] >= 0 && r[c] <= 1)) err('groundTextures', r, c, `${c} must be between 0 and 1`);
+    for (const c of ['patchScale']) if (r[c] !== undefined && !(r[c] > 0)) err('groundTextures', r, c, `${c} must be above 0`);
+    for (const c of ['patchTransition', 'laneFadeWidth', 'laneEdgeNoise']) if (r[c] !== undefined && !(r[c] >= 0)) err('groundTextures', r, c, `${c} must be 0 or more`);
+  }
+  for (const r of t.levels.filter((l) => !isVillageRow(l))) {
+    const s = { ...textureRow(r.region), ...textureRow(r.id) };
+    const need = (cols, why) => { for (const c of cols) if (s[c] === undefined) err('groundTextures', textureRow(r.id).id ? textureRow(r.id) : textureRow(r.region), c, `${r.id}: ${c} is needed ${why}`); };
+    if (s.ground || s.lane) need(['transitionStyle'], 'with a ground or lane texture');
+    if (s.ground && (s.patchA || s.patchB)) need(['patchScale', 'patchTransition'], 'with a patch texture');
+    if (s.ground && s.patchA) need(['patchACoverage'], 'with patchA');
+    if (s.ground && s.patchB) need(['patchBCoverage'], 'with patchB');
+    if (s.lane) need(['laneFadeWidth', 'laneEdgeNoise'], 'with a lane texture');
+  }
   const laneIds = (level) => new Set((maps[level]?.lanes ?? []).map((l) => l.id));
 
   // waves and spawns

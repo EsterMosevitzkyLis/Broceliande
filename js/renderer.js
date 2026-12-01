@@ -3,7 +3,7 @@
 import * as C from './config.js';
 import { GameState, ActionState } from './states.js';
 import { drawDebugOverlay } from './debug/debugOverlay.js';
-import { drawFloor, drawCorridors, drawFlats, drawDecor, decorSprite, drawStream, drawAshFlecks, drawLaneGlow, drawMire, drawRelicPylon } from './render/environment.js';
+import { drawFlats, drawDecor, decorSprite, drawAshFlecks, drawLaneGlow, drawMire, drawRelicPylon } from './render/environment.js';
 import {
   drawTurretSlot, drawDruid, drawSearchSpot, searchSpotBase, searchSpotTop, drawEnemyHpBar, enemyBarY, drawArmorSpark, drawHealSparkle, drawCorrodeDrips, drawDruidHpBar, drawDustRing, drawLanePulse,
   drawTurret, drawToader, toaderMouthOpen, drawPellet, drawCloud, drawRange, drawProgressBar, drawFloatingText, drawPebble,
@@ -30,6 +30,7 @@ import { drawWisp, drawWispTarget, drawWispGhost, drawWispBurst, drawSlowSpiral 
 import { isSlowed, isCorroded, isBurning } from './systems/statusSystem.js';
 import { drawEnemyLook } from './render/enemyLook.js';
 import { pixelRatio, hiResCanvas } from './render/resolution.js';
+import { drawGroundBase } from './render/groundTextures.js';
 import { drawSpear, drawShieldBubble, drawShieldShatter, drawShamanThreads, drawTurretHpBar, drawWreck, drawDebris } from './render/vale.js'; // M6b
 import { drawEggHatch, drawRelicPulse, drawOracleWard, drawPylonLinks, drawLinkSnap, drawPylonBreak, drawPylonHpBar, drawIronCall } from './render/valeBosses.js'; // M6b §5–§6
 import { pylonCore, oracleChest, standingPylons } from './systems/oracleSystem.js'; // an enemy's look, Grims included (M2l §2.1)
@@ -78,9 +79,7 @@ export function createRenderer(canvas) {
     if (ground.scene !== scene || ground.ratio !== pixelRatio()) {
       const canvas = hiResCanvas(C.STAGE_WIDTH, C.STAGE_HEIGHT);
       const g = canvas.getContext('2d');
-      drawFloor(g, scene);
-      drawStream(g, scene); // M2f §4.2: under the corridors, which cross it as fords
-      drawCorridors(g, scene);
+      drawGroundBase(g, scene); // floor, stream and corridors: hand-painted textures where the data names them
       drawFlats(g, scene);
       ground = { scene, canvas, ratio: pixelRatio() };
     }

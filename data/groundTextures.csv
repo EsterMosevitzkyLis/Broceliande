@@ -1,0 +1,2 @@
+id,transitionStyle,ground,groundTint,groundOpacity,patchA,patchATint,patchAOpacity,patchACoverage,patchB,patchBTint,patchBOpacity,patchBCoverage,patchScale,patchTransition,lane,laneTint,laneOpacity,laneFadeWidth,laneEdgeNoise,notes
+cinderwood,dither,cinder_ground.png,,,cinder_patch_a.png,,,0.35,cinder_patch_b.png,,,0.2,420,140,cinder_lane.png,,,22,8,"TUNING - first test of the hand-painted ground. patchScale and patchTransition in px, coverages 0 to 1, laneFadeWidth and laneEdgeNoise in px"

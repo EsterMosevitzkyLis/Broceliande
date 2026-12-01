@@ -204,6 +204,22 @@ export const TABS = {
       facing: { type: 'id', required: true },
     },
   },
+  // Hand-painted ground (js/groundTextures.js): one row per region, and optional level rows that
+  // override their region's cells. Files are 512 x 512 seamless tiles in assets/textures/; a blank
+  // file (or one that doesn't load) keeps that part procedural. Tints are #rrggbb (multiplied in),
+  // opacities 0 to 1 (blank = 1); coverages 0 to 1; patchScale, patchTransition, laneFadeWidth and
+  // laneEdgeNoise in px; transitionStyle dither or smooth.
+  groundTextures: {
+    columns: {
+      id: { type: 'id', required: true }, transitionStyle: { type: 'id' },
+      ground: { type: 'text' }, groundTint: { type: 'text' }, groundOpacity: { type: 'number' },
+      patchA: { type: 'text' }, patchATint: { type: 'text' }, patchAOpacity: { type: 'number' }, patchACoverage: { type: 'number' },
+      patchB: { type: 'text' }, patchBTint: { type: 'text' }, patchBOpacity: { type: 'number' }, patchBCoverage: { type: 'number' },
+      patchScale: { type: 'number' }, patchTransition: { type: 'number' },
+      lane: { type: 'text' }, laneTint: { type: 'text' }, laneOpacity: { type: 'number' },
+      laneFadeWidth: { type: 'number' }, laneEdgeNoise: { type: 'number' },
+    },
+  },
   // Debug only: what Jump to region sets the run's resources to, one row per region and resource.
   debugLoadouts: { columns: { region: { type: 'id', required: true }, resource: { type: 'id', required: true }, amount: { type: 'int', required: true } } },
 };

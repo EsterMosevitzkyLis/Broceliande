@@ -13,6 +13,7 @@ import { NARRATIVE_TABS } from './data/schema.js';
 import { validateNarrative } from './data/validateNarrative.js';
 import { applyNarrative, loadPortraits } from './narrative.js';
 import { loadSpriteImages } from './sprites.js';
+import { loadGroundTextures } from './groundTextures.js';
 
 const loadingScreen = document.getElementById('loading-screen');
 
@@ -112,6 +113,8 @@ const portraits = problems.errors.length === 0 ? await loadPortraits(narrative.t
 // Hand-drawn sprites (sprites tab), always from the project (in ?live mode too). A missing file is a
 // warning: whatever names it is drawn procedurally.
 if (problems.errors.length === 0) await loadSpriteImages(tables.sprites ?? [], problems);
+// Hand-painted ground textures, the same way: a missing file keeps that part of the ground procedural.
+if (problems.errors.length === 0) await loadGroundTextures(tables.groundTextures ?? [], problems);
 if (problems.errors.length === 0) {
   try {
     C.applyData(tables, maps, backgrounds);

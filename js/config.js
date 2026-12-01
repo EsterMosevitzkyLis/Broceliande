@@ -585,6 +585,13 @@ export const ACID_SPLASH_TIME = 0.9;      // s, Acid's splash on the ground (vis
 export const POTION_FIELD_FADE_TIME = 0.6; // s, a flask's fire, cloud or vines fade out over their last this many seconds (visual only)
 export const ROOT_MARKER_SIZE = 1.25;     // a rooted enemy's vines reach this many times its radius round its feet (drawing only)
 // Hand-drawn enemy sprites (render/sprites.js), drawing only.
+// Hand-painted ground (render/groundTextures.js, the groundTextures tab), drawing only.
+export const GROUND_TEXTURE = {
+  laneCore: 0.4,       // of the corridor's width, always at the lane texture's full strength (the walkable middle stays readable)
+  octaves: 3,          // layers of detail in the patch noise (each half the size of the last)
+  edgeNoiseScale: 56,  // px, the length of one wobble along a lane's edge
+  fieldStep: 4,        // px, the grid the noise is worked out on (smooth in between)
+};
 export const SPRITE_HIT_FLASH = 'rgba(255, 236, 236, 0.5)';    // a hit's flash over the sprite
 export const SPRITE_STRIKE_FLASH = 'rgba(244, 240, 255, 0.85)'; // a Druid strike's white flash
 export const SPRITE_GRIM_TINT = 'rgba(28, 8, 12, 0.42)';        // a Grim drawn from its base type's sprite: darker
@@ -711,6 +718,9 @@ export let FEATURE_TYPES;
 // hitHeight, drops: [{ resource, chance, min, max }], and optional collisionRadius, windupTime,
 // flying, flyHeight, burstStagger, dropSpacing, keepSide, sideWander, boss, stepSoundInterval }
 export let ENEMY_TYPES;
+// groundTextures: id (a region or a level) → its row's settings (blank cells absent; a level's row
+// overrides its region's, js/groundTextures.js)
+export let GROUND_TEXTURES;
 // sprites tab: id → { file, frames, frameW, frameH, scale, anchorX, anchorY, stride, fps, facing (1 right, -1 left) }
 export let SPRITES;
 // turrets: id → { name, attack: 'projectile' | 'cloud' | 'cone', range (level 1), projectileSpeed (not for a cone),
@@ -836,6 +846,8 @@ export function applyData(t, maps = {}, backgrounds = {}) {
     }
     return { name: r.name, searchTime: r.searchTime, yields, mainResource: r.mainResource, sprites };
   });
+
+  GROUND_TEXTURES = byId(t.groundTextures ?? [], (r) => Object.fromEntries(Object.entries(r).filter(([k, v]) => v !== undefined && k !== 'id' && !k.startsWith('_'))));
 
   // Hand-drawn sprites (sprites.js): the anchor defaults to the frame's bottom centre.
   SPRITES = byId(t.sprites, (r) => ({ file: r.file, frames: r.frames, frameW: r.frameW, frameH: r.frameH, scale: r.scale ?? 1,

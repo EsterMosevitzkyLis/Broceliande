@@ -10,6 +10,7 @@ import { validateTables } from '../js/data/validate.js';
 import { loadLevelMaps, blankMap, lanesFromTab } from '../js/mapFile.js';
 import { parseCsv } from '../js/data/csv.js';
 import { loadSpriteImages } from '../js/sprites.js';
+import { loadGroundTextures } from '../js/groundTextures.js';
 
 const NEW_LEVEL_NEAR_RADIUS = 440; // px, a new level's near radius to start from (today's levels: 400–480)
 
@@ -59,6 +60,7 @@ try {
   }
   if (missing.length) C.applyData(tables, { ...maps, ...blanks }, backgrounds);
   await loadSpriteImages(tables.sprites ?? [], problems); // hand-drawn search spots in Preview a run
+  await loadGroundTextures(tables.groundTextures ?? [], problems); // hand-painted ground
   const { startEditor } = await import('./app.js');
   await startEditor({ levelRows: battleRows, laneRows: lanes, maps: { ...maps, ...blanks }, backgrounds, missing, dataProblems });
   loading.hidden = true;

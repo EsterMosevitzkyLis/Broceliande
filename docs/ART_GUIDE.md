@@ -32,6 +32,9 @@ counted; soft glows and ground shadows left out).
 3. Put its id in the thing's `sprite` column (the enemies tab for now; other tabs get the column as
    their art arrives). Feature spots name theirs per region instead: see below.
 
+Ground textures are different: tiles in `assets/textures/`, named in the `groundTextures` tab, not
+the sprites tab. See [Ground textures](#ground-textures).
+
 ## Enemies
 
 Anchor: the creature's feet on the ground, at its centre (the point it stands on). A flyer's body
@@ -152,6 +155,59 @@ is the given px below it. A soft glow fills the 38 px location circle under it (
 | pond | 62 x 40 | 31, 20 | 0 px | #3f6f8f, #56704a, #6c9ab7 |
 | peatBog | 54 x 40 | 27, 21 | 3 px | #2e2419, #3a2b1c, #1c2a2a |
 | saurianDen | 52 x 31 | 26, 14 | 5 px | #4a3b26, #5e4b30, #6c5233, #17110a |
+
+## Ground textures
+
+The battle ground can be hand-painted: tiled textures replace the procedural floor and corridors
+where the `groundTextures` tab names them. Decoration, search spots, mire, streams and flat patches
+(water, mist, ash) are still drawn by the game on top.
+
+| Slot | Column | Size | Where it goes |
+|---|---|---|---|
+| Ground | `ground` | 512 x 512, seamless | tiled over the whole stage |
+| Patch A | `patchA` | 512 x 512, seamless | blended into the ground in organic areas |
+| Patch B | `patchB` | 512 x 512, seamless | the same, with its own areas (drawn over patch A) |
+| Lane | `lane` | 512 x 512, seamless | the corridors and the Druid's clearing |
+
+Files go in `assets/textures/` (the Cinderwood's: `cinder_ground.png`, `cinder_patch_a.png`,
+`cinder_patch_b.png`, `cinder_lane.png`). Every tile is drawn **1:1 with world px** from the stage's
+top left, never scaled or rotated, so one painted pixel is one world px.
+
+**The tab.** One row per region (`id` = the region), plus optional rows for single levels (`id` =
+the level), whose filled cells override their region's. Per layer: the file, an optional `Tint`
+(`#rrggbb`, multiplied over the texture) and `Opacity` (0 to 1, blank = 1). Settings:
+
+- `transitionStyle`: `dither` (the two textures interleave pixel by pixel through an 8 x 8 Bayer
+  pattern, so the art stays crisp) or `smooth` (an alpha fade).
+- `patchScale`: px, the size of a typical patch area. `patchACoverage` / `patchBCoverage`: the share
+  of the stage (0 to 1) each patch texture covers. `patchTransition`: px, how wide the blend between
+  a patch and the ground is.
+- `laneFadeWidth`: px. The lane texture is at full strength in the corridor's middle, starts fading
+  this far inside the corridor's edge and is gone this far past it. The middle 40% of the corridor
+  always stays at full strength. `laneEdgeNoise`: px, a gentle wobble of the edge so it isn't a
+  perfect line.
+
+**How it is blended.** The patches follow a seeded noise field over the whole stage (each level gets
+its own, the same every time), so they are irregular areas with wide, gradual edges, never blobs.
+The lane follows the corridors' shape as one piece, so curves and joins have no seams, and it has no
+darker rim or outline. Every blend is worked out on the textures' own pixel grid, so a dither
+pattern lines up with your pixels. A blank file, or one that isn't there yet, keeps that part
+procedural (without a ground texture the patches are dropped too); the console says which files are
+missing. Corridors are 95 to 125 px wide, depending on the level.
+
+**Painting tips.**
+- Make every tile seamless: its left edge must continue into its right, its top into its bottom.
+  Avoid one striking detail that repeats visibly every 512 px.
+- Keep the contrast gentle. The ground sits under everything; units, spots and effects must read
+  on top of it.
+- Keep ground, patch and lane textures fairly close in value (lightness), told apart more by hue
+  and texture than by brightness, so the dithered transitions look like natural mixing rather than
+  a checkerboard.
+- The lane should still be clearly the walkable path: a little lighter or smoother than the ground
+  is enough.
+- Paint on a fully opaque tile (no transparency).
+- Shown at 1 or 2 screen px per world px, the pixels stay square. At an in-between window scale
+  (for example 1.5) some art pixels come out wider than others.
 
 ## Decoration
 
