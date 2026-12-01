@@ -5,9 +5,9 @@ import { GameState, ActionState } from './states.js';
 import { drawDebugOverlay } from './debug/debugOverlay.js';
 import { drawFloor, drawCorridors, drawFlats, drawDecor, decorSprite, drawStream, drawAshFlecks, drawLaneGlow, drawMire, drawRelicPylon } from './render/environment.js';
 import {
-  drawTurretSlot, drawDruid, drawFeature, drawEnemyHpBar, enemyBarY, drawArmorSpark, drawHealSparkle, drawCorrodeDrips, drawDruidHpBar, drawDustRing, drawLanePulse,
+  drawTurretSlot, drawDruid, drawSearchSpot, searchSpotBase, searchSpotTop, drawEnemyHpBar, enemyBarY, drawArmorSpark, drawHealSparkle, drawCorrodeDrips, drawDruidHpBar, drawDustRing, drawLanePulse,
   drawTurret, drawToader, toaderMouthOpen, drawPellet, drawCloud, drawRange, drawProgressBar, drawFloatingText, drawPebble,
-  drawVulture, drawVultureStatus, drawVultureGhost, featureBase, slotBase, drawDrop,
+  drawVulture, drawVultureStatus, drawVultureGhost, slotBase, drawDrop,
   drawSquirrel, drawSquirrelStatus, drawSquirrelGhost, drawSwipe, drawSpark, drawNextRange, DRUID_REST_POSE,
   drawDoubleWisp, drawDoublePuff, drawChip, drawDoubleFade, drawDoubleTargeting, drawFloater, drawSweepItem,
 } from './render/entities.js';
@@ -203,8 +203,8 @@ export function createRenderer(canvas) {
       ...decorOf(scene),
       ...(game.pylons ?? []).map((p) => ({ y: p.y, draw: () => drawRelicPylon(ctx, p, scene.level.palette, { anim, hit: recent(p.lastHitTime), broken: p.broken }) })), // M6b §6
       ...game.features.filter((f) => !isUnderFerns(game, 'feature', f.index)).map((f) => ({
-        y: featureBase(f).y,
-        draw: () => drawFeature(ctx, f, isPrep && hover?.kind === 'feature' && hover.index === f.index),
+        y: searchSpotBase(f, scene.level.region).y,
+        draw: () => drawSearchSpot(ctx, f, isPrep && hover?.kind === 'feature' && hover.index === f.index, scene.level.region),
       })),
       // M6c §1.2: fern clumps over hidden spots, parting or clearing once revealed.
       ...fernClumps(game).map(({ spot, progress }) => ({ y: spot.y + C.LOCATION_RADIUS * 0.45, draw: () => drawFernClump(ctx, spot.x, spot.y, now, progress, spot.cleared, isPrep && hover?.kind === 'hidden' && hover.index === spot.index) })),
@@ -516,7 +516,9 @@ function drawActionProgress(ctx, game, druidPos) {
   if (!isTimedAction(game.action)) return;
   const p = actionTargetPos(game);
   const druidTop = druidPos.y - C.DRUID_RADIUS * 2.55; // top of his HP bar in Combat
-  const y = Math.min(p.y - C.LOCATION_RADIUS - PROGRESS_GAP, druidTop - 16);
+  // A search spot's hand-drawn picture may stand taller than its footprint: above that.
+  const top = game.action.state === ActionState.SEARCHING ? searchSpotTop(p, game.scene.level.region) : p.y - C.LOCATION_RADIUS;
+  const y = Math.min(top - PROGRESS_GAP, druidTop - 16);
   drawProgressBar(ctx, p.x, y, game.action.elapsed / game.action.duration);
 }
 

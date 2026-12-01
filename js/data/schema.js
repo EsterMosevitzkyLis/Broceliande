@@ -64,9 +64,11 @@ export const TABS = {
   globals: { columns: { key: { type: 'text', required: true }, value: { type: 'value' } } },
   druid: { columns: { key: { type: 'id', required: true }, value: { type: 'value' } } },
   resources: { columns: { id: { type: 'id', required: true }, name: { type: 'text', required: true }, singular: { type: 'text', required: true }, plural: { type: 'text', required: true }, order: { type: 'number', required: true }, kind: { type: 'id', required: true } } },
+  // sprite_<region>: the feature's hand-drawn look in that region, sprites tab ids separated by
+  // commas, one variant each (picked per spot from the layout); blank: drawn procedurally there.
   features: {
     columns: { id: { type: 'id', required: true }, name: { type: 'text', required: true }, mainResource: { type: 'id', required: true }, searchTime: { type: 'number', required: true } },
-    pattern: [/^[a-z][a-zA-Z0-9]*_(min|max)$/, { type: 'int' }],
+    pattern: [[/^[a-z][a-zA-Z0-9]*_(min|max)$/, { type: 'int' }], [/^sprite_[a-z][a-zA-Z0-9]*$/, { type: 'text' }]],
   },
   // Variant rows (M2l §1.1, e.g. the Grims) name a baseType and leave blank every cell that matches
   // it, so the stats are only required on base rows (checked in validate.js).

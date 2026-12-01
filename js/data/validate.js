@@ -3,7 +3,7 @@
 // per-level start-up checks (candidates, corridors, zones, Ogre widths…) run later, on the applied
 // data, as before.
 
-import { RESOURCE_IDS, SUMMON_KINDS, SLOT_TYPES, NODE_TYPES, PLACE_PALETTES, TRADER_LINE_KINDS, TRADER_TABLES, POTION_TIERS, POTION_USES, POTION_LIQUID, isVillageRow } from '../config.js';
+import { RESOURCE_IDS, SUMMON_KINDS, SLOT_TYPES, NODE_TYPES, PLACE_PALETTES, TRADER_LINE_KINDS, TRADER_TABLES, POTION_TIERS, POTION_USES, POTION_LIQUID, isVillageRow, spriteList } from '../config.js';
 import { GLOBAL_TYPES, DRUID_KEYS } from './schema.js';
 
 const ENEMY_ROLES = ['swarm', 'brute', 'miniboss', 'flyer', 'boss', 'warrior', 'ranged', 'support', 'egg']; // M3b §1, M6b §4.1, §5.1
@@ -59,6 +59,13 @@ export function validateTables(t, problems, maps = {}) {
       const hi = r[`${res}_max`];
       if ((lo === undefined) !== (hi === undefined)) err('features', r, `${res}_min`, `${res}_min and ${res}_max must both be set or both blank`);
       else if (lo > hi) err('features', r, `${res}_min`, `${res}_min is more than ${res}_max`);
+    }
+    // sprite_<region>: a known region in the column name, known sprite ids in the cell.
+    for (const col of Object.keys(r)) {
+      const m = col.match(/^sprite_(.+)$/);
+      if (!m) continue;
+      if (!t.regions.some((g) => g.id === m[1])) err('features', r, col, `unknown region "${m[1]}" in the column name`);
+      for (const id of spriteList(r[col])) if (!t.sprites.some((s) => s.id === id)) err('features', r, col, `unknown sprite "${id}"`);
     }
   }
 

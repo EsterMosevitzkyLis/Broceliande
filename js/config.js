@@ -470,6 +470,9 @@ export const NODE_TYPES = {
 // A levels row that is a village (M6a §2.2), not a battle level.
 export const isVillageRow = (r) => r.nodeType === 'village';
 
+// A features tab sprite_<region> cell: its sprite ids, separated by commas (one variant each).
+export const spriteList = (cell) => String(cell ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+
 // M2e §4.6 (as revised): the map's ground runs across the whole screen; its nodes use the right
 // half (x ≥ EQUIP_PANEL_WIDTH), and it doesn't scroll.
 // The rows are spread evenly over the map's height (mapGen.js rowY): the top row's node, rim
@@ -702,7 +705,7 @@ export let DRUID_HP, DRUID_RADIUS, DRUID_MELEE_RADIUS, DRUID_MELEE_SLOTS, DRUID_
 // resources: id → { name, singular, plural, order, kind }; RESOURCE_ORDER: ids in display order;
 // MATERIAL_ORDER: the same without currency (M3e §2.1: gold is never part of a cost)
 export let RESOURCES, RESOURCE_ORDER, MATERIAL_ORDER;
-// features: id → { name, searchTime, yields: { resource: [min, max] }, mainResource }
+// features: id → { name, searchTime, yields: { resource: [min, max] }, mainResource, sprites: { region: [sprite ids] } }
 export let FEATURE_TYPES;
 // enemies + drops: id → { baseType (its own id for a base row), variant (e.g. 'grim', or null), name, plural, hp, speed, radius, damage, attackInterval, meleeSlotsUsed,
 // hitHeight, drops: [{ resource, chance, min, max }], and optional collisionRadius, windupTime,
@@ -825,7 +828,13 @@ export function applyData(t, maps = {}, backgrounds = {}) {
   FEATURE_TYPES = byId(t.features, (r) => {
     const yields = {};
     for (const res of RESOURCE_ORDER) if (r[`${res}_min`] !== undefined) yields[res] = [r[`${res}_min`], r[`${res}_max`]];
-    return { name: r.name, searchTime: r.searchTime, yields, mainResource: r.mainResource };
+    // sprite_<region> columns: region → its sprite ids (variants); a region without any is procedural.
+    const sprites = {};
+    for (const [col, cell] of Object.entries(r)) {
+      const m = col.match(/^sprite_(.+)$/);
+      if (m && spriteList(cell).length) sprites[m[1]] = spriteList(cell);
+    }
+    return { name: r.name, searchTime: r.searchTime, yields, mainResource: r.mainResource, sprites };
   });
 
   // Hand-drawn sprites (sprites.js): the anchor defaults to the frame's bottom centre.

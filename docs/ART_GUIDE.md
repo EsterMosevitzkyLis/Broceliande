@@ -30,7 +30,7 @@ counted; soft glows and ground shadows left out).
 2. Add a row to the `sprites` tab: `id`, `file`, `frames`, `frameW`, `frameH`, `scale`, `anchorX`,
    `anchorY`, `stride` (px walked per full walk cycle, for movers) or `fps` (for loops), `facing`.
 3. Put its id in the thing's `sprite` column (the enemies tab for now; other tabs get the column as
-   their art arrives).
+   their art arrives). Feature spots name theirs per region instead: see below.
 
 ## Enemies
 
@@ -132,8 +132,16 @@ Elder Squirrels (the Burrowcall potion) are the squirrel at 1.3x, in silver.
 
 ## Feature spots (searchable)
 
-Anchor: the location centre; the feature's base (where it meets the ground) is the given px below it.
-A soft glow fills the 38 px location circle under it (drawn by the game).
+**Hand-drawn spots:** the features tab's `sprite_<region>` columns (`sprite_cinderwood`,
+`sprite_hags`, `sprite_vale`) name a feature's sprite in that region; a region left blank keeps the
+procedural drawing. Several ids separated by commas are variants, one picked per spot by the layout.
+The picture is centred on the spot (at its scale, up to about 90 x 90 px), standing on its anchor
+(bottom centre by default); the game draws a highlight ring round its base (brighter on hover), dims
+it once searched, and a click anywhere on the picture or ring picks it. Today: ruins (`ruins1`) and
+pond (`pond1`) in every region.
+
+The procedural drawings: anchor the location centre; the feature's base (where it meets the ground)
+is the given px below it. A soft glow fills the 38 px location circle under it (drawn by the game).
 
 | Feature | Drawn size (w x h) | Anchor ax, ay | Base below anchor | Main colours |
 |---|---|---|---|---|

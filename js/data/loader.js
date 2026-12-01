@@ -34,12 +34,15 @@ function convert(type, raw) {
   }
 }
 
-// Column spec for a header in a tab, or null if unknown.
+// Column spec for a header in a tab, or null if unknown. A tab's pattern is one [regex, spec] pair
+// or a list of them.
 function columnSpec(tabs, tab, name) {
   const def = tabs[tab];
   if (def.columns[name]) return def.columns[name];
-  if (def.pattern && def.pattern[0].test(name)) {
-    const spec = def.pattern[1];
+  const patterns = !def.pattern ? [] : Array.isArray(def.pattern[0]) ? def.pattern : [def.pattern];
+  const match = patterns.find(([regex]) => regex.test(name));
+  if (match) {
+    const spec = match[1];
     if (spec.type === 'effect') return { type: name.endsWith('_value') ? 'number' : name.endsWith('_op') ? 'id' : 'text' };
     return spec;
   }

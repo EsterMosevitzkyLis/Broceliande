@@ -4,6 +4,8 @@
 import * as C from '../config.js';
 import { drawShadow } from './environment.js';
 import { pixelRatio } from './resolution.js';
+import { drawSprite } from './sprites.js';
+import { featureLook } from '../sprites.js';
 import { resourceIconImage } from '../icons.js';
 import { AttackState } from '../entities/enemy.js';
 
@@ -1184,6 +1186,40 @@ export function drawLanePulse(ctx, p, progress) {
 // Searchable feature, centred on its location (M1c §2.1). A soft glow filling the footprint
 // marks it as interactive; hovered: brighter glow; exhausted: dimmed, no glow (§8.4).
 export const drawFeature = spotDrawn(drawFeatureArt);
+
+// A search spot as it looks in its region: its hand-drawn sprite when the features tab names one
+// there (sprites.js featureLook), else the procedural drawing. The same states either way: the glow
+// (a ring round the sprite's base) brighter when hovered, none and dimmed once searched.
+export function drawSearchSpot(ctx, feature, hovered, region) {
+  const look = featureLook(feature, region);
+  if (!look) {
+    drawFeature(ctx, feature, hovered);
+    return;
+  }
+  ctx.save();
+  if (feature.exhausted) {
+    ctx.globalAlpha = 0.4;
+  } else {
+    const { x, y, rx, ry } = look.ring;
+    ctx.fillStyle = hovered ? COLORS.featureGlowHover : COLORS.featureGlow;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  drawSprite(ctx, look.sp, 0, look.base.x, look.base.y);
+  ctx.restore();
+}
+
+// The ground point a search spot stands on (its y-sort key), as drawn in its region.
+export function searchSpotBase(feature, region) {
+  return featureLook(feature, region)?.base ?? featureBase(feature);
+}
+
+// The top of a search spot's drawing (progress bars sit above it).
+export function searchSpotTop(feature, region) {
+  const look = featureLook(feature, region);
+  return Math.min(feature.y - C.LOCATION_RADIUS, look ? look.box.top : Infinity);
+}
 
 function drawFeatureArt(ctx, feature, hovered) {
   const { x, y } = featureArtBase(feature);

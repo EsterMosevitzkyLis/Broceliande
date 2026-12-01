@@ -49,6 +49,47 @@ export function spriteFrame(sp, { moving = false, distance = 0, time = 0 } = {})
   return 0;
 }
 
+// ---------------------------------------------------------------------------
+// Search spots (features) with a hand-drawn look: the features tab's sprite_<region> cell names the
+// sprites for that region, one variant each. Drawing (render/entities.js), clicking (picking.js) and
+// the editor all use the same look, so the ring, the click area and the picture always agree.
+// ---------------------------------------------------------------------------
+
+// Which variant a spot shows, from where the layout put it: the same layout always gives the same
+// variants, and picking one takes nothing from the run's RNG.
+function featureVariant(f) {
+  const h = Math.imul(Math.round(f.x), 73856093) ^ Math.imul(Math.round(f.y), 19349663) ^ Math.imul(f.candidate ?? 0, 83492791);
+  return (h >>> 0) % 9973;
+}
+
+// The hand-drawn look of feature f (a game or layout feature: type, x, y, candidate) in a region,
+// or null (none named there, or its file did not load: drawn procedurally). The sprite's box is
+// centred on the spot, so its anchor (bottom centre by default) is the ground point it stands on
+// and its y-sort key. ring: the highlight ellipse round its base; box: the area a click hits.
+export function featureLook(f, region) {
+  const ids = C.FEATURE_TYPES[f.type]?.sprites?.[region];
+  if (!ids?.length) return null;
+  const sp = spriteFor(ids[featureVariant(f) % ids.length]);
+  if (!sp) return null;
+  const w = sp.frameW * sp.scale;
+  const h = sp.frameH * sp.scale;
+  const left = f.x - w / 2;
+  const top = f.y - h / 2;
+  const base = { x: left + sp.anchorX * sp.scale, y: top + sp.anchorY * sp.scale };
+  const rx = w / 2 + FEATURE_RING_PAD;
+  const ry = Math.max(h * 0.24, rx * 0.36);
+  return { sp, base, box: { left, top, right: left + w, bottom: top + h }, ring: { x: base.x, y: base.y - ry * 0.75, rx, ry } };
+}
+
+const FEATURE_RING_PAD = 2; // px the ring reaches beyond the sprite's sides
+
+// Whether point p is on a feature's look: in its picture's box or its ring.
+export function onFeatureLook(look, p) {
+  const { box, ring } = look;
+  if (p.x >= box.left && p.x <= box.right && p.y >= box.top && p.y <= box.bottom) return true;
+  return ((p.x - ring.x) / ring.rx) ** 2 + ((p.y - ring.y) / ring.ry) ** 2 <= 1;
+}
+
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();

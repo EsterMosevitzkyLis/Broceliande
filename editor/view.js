@@ -4,7 +4,7 @@
 
 import * as C from '../js/config.js';
 import { drawFloor, drawStream, drawCorridors, drawFlats, drawMire, drawDecor, drawLaneGlow, drawAshFlecks, decorDrawable } from '../js/render/environment.js';
-import { drawDruid, DRUID_REST_POSE, drawTurretSlot, drawFeature, featureBase } from '../js/render/entities.js';
+import { drawDruid, DRUID_REST_POSE, drawTurretSlot, drawSearchSpot, searchSpotBase } from '../js/render/entities.js';
 import { laneEntrance, COLORS } from '../js/renderer.js';
 import { drawLane, drawZones } from '../js/debug/debugOverlay.js';
 import { geometricZone } from '../js/zones.js';
@@ -127,7 +127,7 @@ export function drawView(ctx, scene, view) {
   // Upright layer, y-sorted: the decoration, the Druid (and a previewed run's resource spots).
   const d = level.druidPos;
   const upright = [{ y: d.y + C.DRUID_RADIUS * 0.6, draw: () => drawDruid(ctx, d.x, d.y, false, 0, DRUID_REST_POSE) }];
-  if (preview) for (const f of preview.features) upright.push({ y: featureBase(f).y, draw: () => drawFeature(ctx, f, false) });
+  if (preview) for (const f of preview.features) upright.push({ y: searchSpotBase(f, level.region).y, draw: () => drawSearchSpot(ctx, f, false, level.region) });
   if (layers.decoration) for (const item of scene.decor) upright.push({ y: item.y, draw: () => drawOrMark(ctx, level.palette, item.kind, () => drawDecor(ctx, item, level), item.x, item.y) });
   upright.sort((a, b) => a.y - b.y);
   for (const u of upright) u.draw();

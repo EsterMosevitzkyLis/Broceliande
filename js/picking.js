@@ -3,11 +3,19 @@
 import * as C from './config.js';
 import { turretOnSlot } from './systems/buildSystem.js';
 import { isUnderFerns } from './systems/hiddenSpotSystem.js';
+import { featureLook, onFeatureLook } from './sprites.js';
 
 // Features, slots and turrets are all hit-tested on their location's footprint circle,
 // which contains everything drawn there (M1c §2.1).
 function hitsFootprint(loc, p) {
   return Math.hypot(p.x - loc.x, p.y - loc.y) <= C.LOCATION_RADIUS;
+}
+
+// A feature with a hand-drawn look (sprites.js) is also hit anywhere on its picture and ring.
+function hitsFeature(game, f, p) {
+  if (hitsFootprint(f, p)) return true;
+  const look = featureLook(f, game.scene.level.region);
+  return !!look && onFeatureLook(look, p);
 }
 
 // Returns { kind: 'feature' | 'slot' | 'turret' | 'hidden', index } or null. Footprints never
@@ -21,7 +29,7 @@ export function pick(game, p) {
   }
   game.features.forEach((f, index) => {
     if (isUnderFerns(game, 'feature', index)) return;
-    if (hitsFootprint(f, p) && (!best || f.y > best.y)) best = { kind: 'feature', index, y: f.y };
+    if (hitsFeature(game, f, p) && (!best || f.y > best.y)) best = { kind: 'feature', index, y: f.y };
   });
   game.slots.forEach((slot, index) => {
     if (isUnderFerns(game, 'slot', index)) return;
