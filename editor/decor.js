@@ -5,6 +5,7 @@
 import * as C from '../js/config.js';
 import { decorKinds, drawDecor, drawFlats, decorDrawable } from '../js/render/environment.js';
 import { decorFits, extentKind } from '../js/mapDraft.js';
+import { decorSprites } from '../js/sprites.js';
 
 export const VARIANTS = 3;             // shape variants per type (0–2), as the drawings use them
 export const FLAT_TYPES = ['water', 'mist', 'mere', 'ashPit', 'groundPatch'];
@@ -117,6 +118,16 @@ export function scaleDecor(d, up) {
 
 export function nextVariant(d) {
   if ('variant' in d) d.variant = (d.variant + 1) % VARIANTS;
+}
+
+// The hand-drawn sprite an object shows (the decor tab's sprites for its type in the region): auto
+// (none stored: picked from where it stands), then each sprite in turn, then auto again.
+export function nextSprite(d, region) {
+  const options = [undefined, ...decorSprites(d.type, region)];
+  if (options.length === 1) return;
+  const next = options[(options.indexOf(d.sprite) + 1) % options.length];
+  if (next) d.sprite = next;
+  else delete d.sprite;
 }
 
 // ---------------------------------------------------------------------------

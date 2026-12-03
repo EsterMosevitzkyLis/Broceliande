@@ -9,6 +9,7 @@ import { corridorWidth, regionTwist, occupiedRadius } from './levelSettings.js';
 import { corridorDistance, OCCUPIED_RADIUS } from './scene.js';
 import { mireFromBlobs } from './mire.js';
 import { createLanePath } from './lanePath.js';
+import { decorLook } from './sprites.js';
 import { zoneIds, zoneQuota, geometricZone } from './zones.js';
 
 // A draft of a scene's ground. scene: a scene (scene.js createScene: lanes, candidates, level);
@@ -48,6 +49,8 @@ export const extentKind = (kind) => (C.DECOR.extent[kind] ? kind : /Tree$/.test(
 // Whether a decor object of this kind and size, based at p, stays clear of corridors and of
 // every candidate. Tested on its drawn extent, not its base.
 export function decorFits(scene, kind, p, size) {
+  const look = decorLook({ kind, x: p.x, y: p.y, flip: p.flip, sprite: p.sprite }, scene.level.region);
+  if (look) return circleFits(scene, look.footprint, look.footprint.r); // a hand-drawn look: its visible pixels
   const e = C.DECOR.extent[extentKind(kind) ?? kind];
   return circleFits(scene, { x: p.x, y: p.y - e.lift * size }, e.r * size);
 }
@@ -77,7 +80,7 @@ export function decorOverlaps(scene) {
       if (!ellipseFits(scene, d.x, d.y - h * 0.5, d.size, h * 0.6, 0)) out.push(d);
       continue;
     }
-    const kind = extentKind(d.kind);
+    const kind = decorLook(d, scene.level.region) ? d.kind : extentKind(d.kind);
     if (kind && !decorFits(scene, kind, d, d.size)) out.push(d);
   }
   // Mist is a veil that may drift over anything (the drafts place it anywhere).

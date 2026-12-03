@@ -204,6 +204,11 @@ export const TABS = {
       facing: { type: 'id', required: true },
     },
   },
+  // Hand-drawn scenery (js/sprites.js decorLook): one row per decoration kind (the map files' type,
+  // e.g. tree). sprite_<region>: its sprites in that region, sprites tab ids separated by commas, one
+  // variant each (picked per object from where it stands, or set per object in the map editor);
+  // blank: drawn procedurally there.
+  decor: { columns: { id: { type: 'id', required: true } }, pattern: [/^sprite_[a-z][a-zA-Z0-9]*$/, { type: 'text' }] },
   // Hand-painted ground (js/groundTextures.js): one row per region, and optional level rows that
   // override their region's cells. Files are 512 x 512 seamless tiles in assets/textures/; a blank
   // file (or one that doesn't load) keeps that part procedural. Tints are #rrggbb (multiplied in),

@@ -7,6 +7,8 @@ import { corridorWidth } from '../levelSettings.js';
 import { hasMire } from '../mire.js';
 import { pixelRatio, hiResCanvas } from './resolution.js';
 import * as VD from './valeDecor.js'; // M6e: the Lost Vale's decoration
+import { decorLook } from '../sprites.js';
+import { drawSprite } from './sprites.js';
 
 // Scene colours come from the level's palette (M2a §5.5); only the ground shadow is shared, since
 // entities use it too.
@@ -70,7 +72,8 @@ export function drawShadow(ctx, x, y, rx, ry) {
 
 // One decoration object from the level's map file (M4a §1.2), by its kind: the tree and bush
 // styles (gnarled, bare, charred, willow, orchard; thorn, wormwood) are kinds of their own.
-// item.flip mirrors it about its base.
+// item.flip mirrors it about its base. A kind the decor tab gives sprites in the level's region is
+// drawn from one of them instead (js/sprites.js decorLook), its anchor on the base.
 const DECOR_DRAW = {
   tree: drawTree, gnarledTree: drawGnarledTree, bareTree: drawBareTree, charredTree: drawCharredTree,
   willowTree: drawWillowTree, orchardTree: drawOrchardTree,
@@ -79,6 +82,8 @@ const DECOR_DRAW = {
   rock: drawRock,
 };
 export function drawDecor(ctx, item, level) {
+  const look = level.region ? decorLook(item, level.region) : null;
+  if (look) return drawSprite(ctx, look.sp, 0, item.x, item.y, { facing: look.facing });
   const draw = DECOR_DRAW[item.kind] ?? THEMED[item.kind];
   if (!item.flip) return draw(ctx, item, level.palette);
   ctx.save();

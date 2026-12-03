@@ -67,10 +67,10 @@ export function createTools(api, canvas) {
     }
     if (ed.tool === 'lanes') return hitWaypoint(map, p, tol);
     if (ed.tool === 'spots') return hitCandidate(map, p);
-    if (ed.tool === 'place') return hitDecor(map, p, tol, { upright: ed.layers.decoration, flats: ed.layers.ground });
+    if (ed.tool === 'place') return hitDecor(map, p, tol, { upright: ed.layers.decoration, flats: ed.layers.ground, region: C.LEVELS[ed.levelId]?.region });
     if (BRUSHES.has(ed.tool)) return null;
     return hitCandidate(map, p) ?? hitDruid(map, p, tol)
-      ?? (ed.layers.decoration || ed.layers.ground ? hitDecor(map, p, tol, { upright: ed.layers.decoration, flats: ed.layers.ground }) : null);
+      ?? (ed.layers.decoration || ed.layers.ground ? hitDecor(map, p, tol, { upright: ed.layers.decoration, flats: ed.layers.ground, region: C.LEVELS[ed.levelId]?.region }) : null);
   }
 
   canvas.addEventListener('pointerdown', (e) => {

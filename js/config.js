@@ -718,6 +718,8 @@ export let FEATURE_TYPES;
 // hitHeight, drops: [{ resource, chance, min, max }], and optional collisionRadius, windupTime,
 // flying, flyHeight, burstStagger, dropSpacing, keepSide, sideWander, boss, stepSoundInterval }
 export let ENEMY_TYPES;
+// decor tab: decoration kind → { region: [sprite ids] } (its hand-drawn variants there; js/sprites.js decorLook)
+export let DECOR_SPRITES;
 // groundTextures: id (a region or a level) → its row's settings (blank cells absent; a level's row
 // overrides its region's, js/groundTextures.js)
 export let GROUND_TEXTURES;
@@ -847,6 +849,14 @@ export function applyData(t, maps = {}, backgrounds = {}) {
     return { name: r.name, searchTime: r.searchTime, yields, mainResource: r.mainResource, sprites };
   });
 
+  DECOR_SPRITES = byId(t.decor ?? [], (r) => {
+    const sprites = {};
+    for (const [col, cell] of Object.entries(r)) {
+      const m = col.match(/^sprite_(.+)$/);
+      if (m && spriteList(cell).length) sprites[m[1]] = spriteList(cell);
+    }
+    return sprites;
+  });
   GROUND_TEXTURES = byId(t.groundTextures ?? [], (r) => Object.fromEntries(Object.entries(r).filter(([k, v]) => v !== undefined && k !== 'id' && !k.startsWith('_'))));
 
   // Hand-drawn sprites (sprites.js): the anchor defaults to the frame's bottom centre.

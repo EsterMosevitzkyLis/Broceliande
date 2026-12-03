@@ -220,6 +220,24 @@ is in px (config.js `DECOR.landmarkSize`, shown in brackets): its `scale` is sti
 normally 1, never the px size. Colours are from the level named, since decoration takes its
 level's palette.
 
+**Hand-drawn scenery.** A decoration kind can be drawn from sprites, per region:
+- Save the PNG in `assets/sprites/` (a single still frame, transparent background) and add a row to
+  the `sprites` tab.
+- In the `decor` tab, the kind's row (`id` = the map files' type, e.g. `tree`) names its sprites in
+  that region's `sprite_<region>` column. Several ids separated by commas are variants. Each object
+  picks one from where it stands, so it looks the same every run, or the map editor sets one per
+  object (the Sprite button: auto or a named sprite). A blank cell keeps the procedural drawing there.
+- **Anchor convention:** put the anchor (`anchorX`, `anchorY`) where the object meets the ground:
+  a tree's trunk base, a rock's or stump's bottom middle, a building's front wall at the ground.
+  That point sits on the object's x, y in the map and is its depth: things whose ground point is
+  lower on the screen are drawn in front of it.
+- Leave transparent margin round the drawing if you like. Its footprint, which keeps decoration
+  off corridors and spots, comes from the visible pixels only (a circle round them).
+- It is drawn at the sprite's own `scale` and mirrored when the object is flipped. A map object's
+  scale is left out so the pixels stay crisp, so draw each variant at the size it should appear.
+- The Cinderwood's trees (`tree`) use `cinderTree1` (90 x 90 frame, about 56 x 56 visible, anchor
+  45, 71). The procedural tree they replace is about 52 x 87 at scale 1.
+
 | Kind | Objects in maps | Drawn size (w x h) | Anchor ax, ay | Scale range | Example level | Main colours |
 |---|---|---|---|---|---|---|
 | altarStone | 1 | 88 x 45 | 44, 29 | 1 (44 px) | blackwaterShrine | #040808, #141c1c, #5c625c, #7c827a |

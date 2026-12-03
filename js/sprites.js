@@ -90,6 +90,62 @@ export function onFeatureLook(look, p) {
   return ((p.x - ring.x) / ring.rx) ** 2 + ((p.y - ring.y) / ring.ry) ** 2 <= 1;
 }
 
+// ---------------------------------------------------------------------------
+// Scenery (decoration) with a hand-drawn look: the decor tab's sprite_<region> cell names the sprites
+// for a kind in that region, one variant each. A map object may name one of them (its `sprite`);
+// otherwise its variant comes from where it stands, so it is the same in every run and in the map
+// editor. Drawn at the sprite's own scale (an object's scale is left out, so the pixels stay crisp),
+// mirrored when the object is flipped, its anchor on the object's base (its y-sort point).
+// ---------------------------------------------------------------------------
+
+function decorVariant(d) {
+  const h = Math.imul(Math.round(d.x), 73856093) ^ Math.imul(Math.round(d.y), 19349663);
+  return (h >>> 0) % 9973;
+}
+
+// The sprites a decoration kind can show in a region ([] when it is procedural there).
+export const decorSprites = (kind, region) => C.DECOR_SPRITES?.[kind]?.[region] ?? [];
+
+// The hand-drawn look of decoration object d ({ kind, x, y, flip, sprite }) in a region, or null
+// (drawn procedurally): { sp, facing, footprint: { x, y, r } }, the footprint a circle round the
+// drawing's visible pixels (for the rules that keep decoration off corridors and spots).
+export function decorLook(d, region) {
+  const ids = decorSprites(d.kind, region);
+  if (!ids.length) return null;
+  const sp = (d.sprite && spriteFor(d.sprite)) || spriteFor(ids[decorVariant(d) % ids.length]);
+  if (!sp) return null;
+  const facing = (d.flip ? -1 : 1) * sp.facing;
+  const v = visibleBox(sp);
+  const k = sp.scale;
+  const cx = ((v.left + v.right + 1) / 2 - sp.anchorX) * k * (d.flip ? -1 : 1);
+  const cy = ((v.top + v.bottom + 1) / 2 - sp.anchorY) * k;
+  const r = (Math.max(v.right - v.left + 1, v.bottom - v.top + 1) / 2) * k;
+  return { sp, facing, footprint: { x: d.x + cx, y: d.y + cy, r } };
+}
+
+// The box of a sprite's first frame that has visible pixels, in frame px (worked out once).
+const boxes = new Map();
+function visibleBox(sp) {
+  if (!boxes.has(sp.file)) {
+    const c = Object.assign(document.createElement('canvas'), { width: sp.frameW, height: sp.frameH });
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(sp.img, 0, 0, sp.frameW, sp.frameH, 0, 0, sp.frameW, sp.frameH);
+    const { data } = g.getImageData(0, 0, sp.frameW, sp.frameH);
+    let left = sp.frameW, top = sp.frameH, right = -1, bottom = -1;
+    for (let y = 0; y < sp.frameH; y++) {
+      for (let x = 0; x < sp.frameW; x++) {
+        if (data[(y * sp.frameW + x) * 4 + 3] === 0) continue;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = y;
+      }
+    }
+    boxes.set(sp.file, right < 0 ? { left: 0, top: 0, right: sp.frameW - 1, bottom: sp.frameH - 1 } : { left, top, right, bottom });
+  }
+  return boxes.get(sp.file);
+}
+
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();

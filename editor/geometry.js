@@ -5,6 +5,7 @@
 // { kind: 'lane', id } and { kind: 'zone', zone }, which are only highlighted.
 
 import * as C from '../js/config.js';
+import { decorLook } from '../js/sprites.js';
 
 export const sameRef = (a, b) => a.kind === b.kind && a.index === b.index && a.lane === b.lane && a.id === b.id && a.zone === b.zone;
 export const MOVABLE = new Set(['candidate', 'waypoint', 'druid', 'decor']);
@@ -110,13 +111,20 @@ export function hitWaypoint(map, p, tol) {
   return best?.ref ?? null;
 }
 
-// The nearest upright object whose base is close (a landmark: within its size), else a flat patch
-// (water, mist, mere, ash pit) under p. Ground patches and streams aren't picked.
-export function hitDecor(map, p, tol, { upright = true, flats = true } = {}) {
+// The nearest upright object whose base is close (a landmark: within its size; a hand-drawn one:
+// anywhere on its drawing's visible box, in region), else a flat patch (water, mist, mere, ash pit)
+// under p. Ground patches and streams aren't picked.
+export function hitDecor(map, p, tol, { upright = true, flats = true, region = null } = {}) {
   let best = null;
   map.decor.forEach((d, index) => {
     if (!Number.isFinite(d.x) || d.type === 'groundPatch' || d.rx !== undefined) return;
     if (!upright) return;
+    const look = region && !d.type.startsWith('landmark:') ? decorLook({ ...d, kind: d.type }, region) : null;
+    if (look && dist(look.footprint, p) <= look.footprint.r + tol) {
+      const dd = dist(d, p) * 0.5; // on the drawing: preferred over a base that is merely near
+      if (!best || dd < best.d) best = { d: dd, index };
+      return;
+    }
     const reach = d.type.startsWith('landmark:') ? Math.max(24, d.scale * (C.DECOR.landmarkSize[d.type.slice(9)] ?? 60) * 0.5) : 18 + tol;
     const dd = dist(d, p);
     if (dd <= reach && (!best || dd < best.d)) best = { d: dd, index };

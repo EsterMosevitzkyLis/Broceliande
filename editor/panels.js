@@ -5,7 +5,8 @@
 
 import * as C from '../js/config.js';
 import { BACKGROUND_DIR } from '../js/mapFile.js';
-import { thumbnail, entryDrawable, flipDecor, scaleDecor, nextVariant, VARIANTS } from './decor.js';
+import { thumbnail, entryDrawable, flipDecor, scaleDecor, nextVariant, nextSprite, VARIANTS } from './decor.js';
+import { decorSprites } from '../js/sprites.js';
 
 const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -262,7 +263,19 @@ export function createPanels(api) {
     el('button', { type: 'button', textContent: '+10% (])', onclick: act((d) => scaleDecor(d, true)) }),
     el('button', { type: 'button', textContent: `Variant (N)`, title: `cycles 0–${VARIANTS - 1}`, onclick: act(nextVariant) }),
   );
-  const showActions = () => { actions.hidden = !ed.selection.some((r) => r.kind === 'decor'); };
+  // A hand-drawn type (the decor tab names its sprites in this level's region): which sprite the
+  // selection shows, auto (picked from where it stands) or one of them.
+  const region = () => C.LEVELS[ed.levelId]?.region;
+  const spriteButton = el('button', { type: 'button', title: 'auto (picked from where it stands), or one of the hand-drawn sprites in turn', onclick: () => { api.decorAction((d) => nextSprite(d, region())); showActions(); } });
+  actions.append(spriteButton);
+  const showActions = () => {
+    const decor = ed.selection.filter((r) => r.kind === 'decor').map((r) => ed.map.decor[r.index]).filter(Boolean);
+    actions.hidden = !decor.length;
+    const drawn = decor.filter((d) => decorSprites(d.type, region()).length);
+    spriteButton.hidden = !drawn.length;
+    const shown = new Set(drawn.map((d) => d.sprite ?? 'auto'));
+    spriteButton.textContent = `Sprite: ${shown.size === 1 ? [...shown][0] : 'mixed'}`;
+  };
 
   return { show, showActions };
 }

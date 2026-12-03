@@ -169,6 +169,7 @@ export function levelFromMap(map) {
       const size = (d.scale ?? 1) * (landmark ? C.DECOR.landmarkSize[kind] ?? 1 : 1);
       const item = { kind, x: d.x, y: d.y, size, variant: d.variant ?? 0, flip: !!d.flip, landmark, mapIndex };
       if (d.angle !== undefined) item.angle = d.angle;
+      if (d.sprite) item.sprite = d.sprite; // a hand-drawn variant chosen in the map editor (missing: auto)
       G.decor.push(item);
     }
   });
