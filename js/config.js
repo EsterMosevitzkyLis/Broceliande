@@ -595,7 +595,7 @@ export const GROUND_TEXTURE = {
 export const SPRITE_HIT_FLASH = 'rgba(255, 236, 236, 0.5)';    // a hit's flash over the sprite
 export const SPRITE_STRIKE_FLASH = 'rgba(244, 240, 255, 0.85)'; // a Druid strike's white flash
 export const SPRITE_GRIM_TINT = 'rgba(28, 8, 12, 0.42)';        // a Grim drawn from its base type's sprite: darker
-export const SPRITE_EYES = { wolfWalk: { x: 34, y: 7 } }; // by sprite id, px in the frame: where a Grim's red eye glow sits
+export const SPRITE_EYES = { wolfWalk: { x: 34, y: 7 }, bearWalk: { x: 62, y: 13 } }; // by sprite id, px in the frame: where a Grim's red eye glow sits
 export const ELDER_SQUIRREL_SCALE = 1.3;  // an Elder Squirrel (Burrowcall) is drawn this much larger (drawing only)
 
 

@@ -1,6 +1,6 @@
 id,name,plural,hp,speed,radius,collisionRadius,damage,attackInterval,windup,meleeSlots,flying,flyHeight,hitHeight,burstStagger,dropSpacing,keepSide,sideWander,boss,stepSoundInterval,baseType,variant,slowResist,armor,splashRatio,splashRadius,lifesteal,drawScale,soundPitch,role,rises,region,banner,attacksTurrets,attackRange,camouflage,stationary,venomDps,venomDuration,sprite,notes,
 wolf,Wolf,Wolves,17,82,16,,2,1.4,,1,,,10,,,,,,,,,,,,,,,,swarm,,cinderwood,,,,,,,,wolfWalk,,
-bear,Bear,Bears,90,48,26,,8,2,,2,,,20,,,,,,,,,,,,,,,,brute,,cinderwood,,,,,,,,,,
+bear,Bear,Bears,90,48,26,,8,2,,2,,,20,,,,,,,,,,,,,,,,brute,,cinderwood,,,,,,,,bearWalk,,
 ogre,Ogre,Ogres,450,30,52,30,25,3.5,0.8,3,,,46,,24,TRUE,4,TRUE,0.8,,,,,,,,,,miniboss,,cinderwood,An Ogre approaches!,,,,,,,,,
 stirge,Stirge,Stirges,6,144,12,,0.5,0.6,,0,TRUE,18,24,0.3,,,,,,,,,,,,,,,flyer,,,,,,,,,,,,
 grimWolf,Grim Wolf,Grim Wolves,25,,,,4,,,,,,,,,,,,,wolf,grim,0.5,,,,,1.1,0.85,,,,,,,,,,,,,

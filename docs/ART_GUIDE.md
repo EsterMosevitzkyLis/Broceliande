@@ -45,7 +45,7 @@ their own unless you want it.
 | Enemy | Drawn size (w x h) | Anchor ax, ay | Flies at | Main colours |
 |---|---|---|---|---|
 | wolf (current sprite) | 52 x 32 | 26, 32 |  | #656b7d, #545869, #3b373d, #7c8295 |
-| bear | 71 x 43 | 31, 43 |  | #3b2618, #24160d |
+| bear (current sprite) | 70 x 47 | 32, 47 |  | (hand-drawn) |
 | ogre | 110 x 111 | 35, 111 |  | #6f7f55, #4d5a3a, #6e4a2a, #859468 |
 | stirge | 35 x 18 | 15, 36 | 18-36 px up | #4a2e38, #3a222c, #c8a090 |
 | thrall | 28 x 37 | 13, 35 |  | #3e4a44, #46545d, #6f8290, #3e5835 |
@@ -76,7 +76,9 @@ their own unless you want it.
 | grimBroodmother | 113 x 71 | 55, 67 |  | #1b1121, #fd8727, #130b17, #271822 |
 | grimBroodEgg | 22 x 26 | 11, 23 |  | #ba9eaa, #ff8827, #b8a0b0, #b8a0ae |
 
-The wolf's numbers are its current sprite at scale 1.2 (the procedural wolf was about 53 x 37).
+The wolf's numbers are its current sprite at scale 1.2 (the procedural wolf was about 53 x 37). The
+bear's are its sprite at scale 1 (the procedural bear was 71 x 43, anchor 31, 43). The Grim rows were
+measured from the procedural drawings, before the sprites.
 
 ## Turrets
 
