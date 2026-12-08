@@ -3,7 +3,7 @@
 import * as C from './config.js';
 import { turretOnSlot } from './systems/buildSystem.js';
 import { isUnderFerns } from './systems/hiddenSpotSystem.js';
-import { featureLook, onFeatureLook } from './sprites.js';
+import { featureLook, onFeatureLook, onSpotOval } from './sprites.js';
 
 // Features, slots and turrets are all hit-tested on their location's footprint circle,
 // which contains everything drawn there (M1c §2.1).
@@ -11,10 +11,12 @@ function hitsFootprint(loc, p) {
   return Math.hypot(p.x - loc.x, p.y - loc.y) <= C.LOCATION_RADIUS;
 }
 
-// A feature with a hand-drawn look (sprites.js) is also hit anywhere on its picture and ring.
+// A feature is also hit anywhere on its oval (sprites.js spotOval), and one with a hand-drawn look
+// anywhere on its picture.
 function hitsFeature(game, f, p) {
-  if (hitsFootprint(f, p)) return true;
-  const look = featureLook(f, game.scene.level.region);
+  const region = game.scene.level.region;
+  if (hitsFootprint(f, p) || onSpotOval(f, region, p)) return true;
+  const look = featureLook(f, region);
   return !!look && onFeatureLook(look, p);
 }
 

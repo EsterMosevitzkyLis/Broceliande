@@ -203,7 +203,11 @@ export const TURRET_BASE_OFFSET = 18;     // px the slot pad sits below its loca
 // 17.7 Searchable features
 // ---------------------------------------------------------------------------
 
-export const SPOT_BASE_OVAL = { rx: 47, ry: 18, lift: 0.75 }; // px, the oval glow under every search spot (the hand-drawn spots' width, about a slot pad's height); its centre sits lift x ry above the spot's ground point
+export const SPOT_BASE_OVAL = { rx: 47, ry: 18 }; // px, the oval glow under every search spot (the hand-drawn spots' width, about a slot pad's height), centred on the spot's ground point; also its click area
+// px (design size, x SPOT_SCALE on screen) a procedural search spot's ground point (trunk base, water's
+// edge, foot) sits below its location centre, so each drawing's extent is centred on the location.
+// Visual only: gameplay (range, travel cost, targeting) uses the location centre.
+export const FEATURE_BASE_OFFSET = { tree: 36, reedPatch: 15, shrub: 20, ruins: 22, pond: 0, peatBog: 4, saurianDen: 6 };
 export const FEATURE_RADIUS = 32;         // TUNING — px, feature sprite scale (drawing only; sprites must fit SPOT_ART_RADIUS)
 
 // ---------------------------------------------------------------------------

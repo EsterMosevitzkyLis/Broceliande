@@ -140,13 +140,15 @@ Elder Squirrels (the Burrowcall potion) are the squirrel at 1.3x, in silver.
 **Hand-drawn spots:** the features tab's `sprite_<region>` columns (`sprite_cinderwood`,
 `sprite_hags`, `sprite_vale`) name a feature's sprite in that region; a region left blank keeps the
 procedural drawing. Several ids separated by commas are variants, one picked per spot by the layout.
-The picture is centred on the spot (at its scale, up to about 90 x 90 px), standing on its anchor
-(bottom centre by default); the game draws a highlight ring round its base (brighter on hover), dims
-it once searched, and a click anywhere on the picture or ring picks it. Today: ruins (`ruins1`) and
-pond (`pond1`) in every region.
+The picture is centred on the spot (at its scale, up to about 90 x 90 px). Put its anchor where the
+object stands on the ground (blank = bottom centre), in the middle of its footprint, not at the front
+edge of the picture: the game centres a flat 94 x 36 px oval on that point (brighter on hover, gone
+once searched), the same for every search spot, so the object stands in the middle of it. A click
+anywhere on the picture or oval picks it. Today: ruins (`ruins1`, anchor 45, 55) and pond (`pond1`,
+still the ruins art, anchor 45, 45) in every region.
 
 The procedural drawings: anchor the location centre; the feature's base (where it meets the ground)
-is the given px below it. A soft glow fills the 38 px location circle under it (drawn by the game).
+is the given px below it, and the same oval is centred on that base.
 
 | Feature | Drawn size (w x h) | Anchor ax, ay | Base below anchor | Main colours |
 |---|---|---|---|---|

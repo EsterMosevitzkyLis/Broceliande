@@ -122,10 +122,7 @@ const COLORS = {
 };
 
 // M1c §2.1: every feature and turret is drawn inside its location's footprint circle
-// (LOCATION_RADIUS around the location centre). Upright sprites therefore stand on a base
-// point below the centre; these offsets centre each sprite's drawn extent on the location.
-// Visual only: gameplay (range, travel cost, targeting) uses the location centre.
-const FEATURE_BASE_OFFSET = { tree: 36, reedPatch: 15, shrub: 20, ruins: 22, pond: 0, peatBog: 4, saurianDen: 6 };
+// (LOCATION_RADIUS around the location centre); features stand on config FEATURE_BASE_OFFSET.
 
 // Wolf drop idle effect (M1d §1.3), visual only: a slow bob and a soft pulsing glow.
 const DROP_BOB_PX = 1.5;
@@ -186,7 +183,7 @@ export function drawDrop(ctx, drop, t) {
 
 // Ground point a feature's sprite stands on (also its y-sort key), on screen.
 export function featureBase(feature) {
-  return { x: feature.x, y: feature.y + FEATURE_BASE_OFFSET[feature.type] * C.SPOT_SCALE };
+  return { x: feature.x, y: feature.y + C.FEATURE_BASE_OFFSET[feature.type] * C.SPOT_SCALE };
 }
 
 // Ground point a slot pad and its turret stand on, on screen.
@@ -214,7 +211,7 @@ export function artBase(slot) {
 }
 
 function featureArtBase(feature) {
-  return { x: feature.x, y: feature.y + FEATURE_BASE_OFFSET[feature.type] };
+  return { x: feature.x, y: feature.y + C.FEATURE_BASE_OFFSET[feature.type] };
 }
 
 // Turret slot: flat stone pad on the ground. Faint during Combat (spec §9.1), brighter when hovered.
@@ -1200,7 +1197,7 @@ export function drawSearchSpot(ctx, feature, hovered, region, muted = false) {
   const look = featureLook(feature, region);
   ctx.save();
   if (!feature.exhausted) {
-    const { x, y, rx, ry } = look ? look.ring : spotOval(featureBase(feature));
+    const { x, y, rx, ry } = spotOval(feature, region);
     ctx.fillStyle = hovered ? COLORS.featureGlowHover : COLORS.featureGlow;
     ctx.globalAlpha = muted ? C.SPOT_BASE_ALPHA : 1;
     ctx.beginPath();

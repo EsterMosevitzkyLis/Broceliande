@@ -65,7 +65,7 @@ function featureVariant(f) {
 // The hand-drawn look of feature f (a game or layout feature: type, x, y, candidate) in a region,
 // or null (none named there, or its file did not load: drawn procedurally). The sprite's box is
 // centred on the spot, so its anchor (bottom centre by default) is the ground point it stands on
-// and its y-sort key. ring: the highlight ellipse round its base; box: the area a click hits.
+// and its y-sort key. box: the picture's area (clickable, as is its oval: spotOval).
 export function featureLook(f, region) {
   const ids = C.FEATURE_TYPES[f.type]?.sprites?.[region];
   if (!ids?.length) return null;
@@ -76,21 +76,29 @@ export function featureLook(f, region) {
   const left = f.x - w / 2;
   const top = f.y - h / 2;
   const base = { x: left + sp.anchorX * sp.scale, y: top + sp.anchorY * sp.scale };
-  return { sp, base, box: { left, top, right: left + w, bottom: top + h }, ring: spotOval(base) };
+  return { sp, base, box: { left, top, right: left + w, bottom: top + h } };
 }
 
-// The flat oval glow under a search spot standing on ground point base (the same for every spot,
-// hand-drawn or procedural): { x, y, rx, ry }.
-export function spotOval(base) {
-  const { rx, ry, lift } = C.SPOT_BASE_OVAL;
-  return { x: base.x, y: base.y - ry * lift, rx, ry };
+// The flat oval under search spot f in a region (the same for every spot, hand-drawn or
+// procedural), centred on the ground point its drawing stands on: { x, y, rx, ry }. Its glow and
+// (with the picture and the location footprint) its click area.
+export function spotOval(f, region) {
+  const { rx, ry } = C.SPOT_BASE_OVAL;
+  const look = featureLook(f, region);
+  const base = look ? look.base : { x: f.x, y: f.y + C.FEATURE_BASE_OFFSET[f.type] * C.SPOT_SCALE };
+  return { x: base.x, y: base.y, rx, ry };
 }
 
-// Whether point p is on a feature's look: in its picture's box or its ring.
+// Whether point p is on search spot f's oval.
+export function onSpotOval(f, region, p) {
+  const o = spotOval(f, region);
+  return ((p.x - o.x) / o.rx) ** 2 + ((p.y - o.y) / o.ry) ** 2 <= 1;
+}
+
+// Whether point p is on a feature's look: in its picture's box.
 export function onFeatureLook(look, p) {
-  const { box, ring } = look;
-  if (p.x >= box.left && p.x <= box.right && p.y >= box.top && p.y <= box.bottom) return true;
-  return ((p.x - ring.x) / ring.rx) ** 2 + ((p.y - ring.y) / ring.ry) ** 2 <= 1;
+  const { box } = look;
+  return p.x >= box.left && p.x <= box.right && p.y >= box.top && p.y <= box.bottom;
 }
 
 // ---------------------------------------------------------------------------
