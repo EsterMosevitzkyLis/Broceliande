@@ -143,7 +143,8 @@ export function createRenderer(canvas) {
     for (const p of game.lanePulses) drawLanePulse(ctx, laneEntrance(game.lanes.find((l) => l.id === p.laneId)), p.age / C.BOSS_LANE_PULSE_TIME);
     game.slots.forEach((slot, i) => {
       if (isUnderFerns(game, 'slot', i)) return; // M6c §1.2: not shown until found
-      drawTurretSlot(ctx, slot, !isPrep, isPrep && hover?.kind === 'slot' && hover.index === i);
+      const hovered = isPrep && hover?.kind === 'slot' && hover.index === i;
+      drawTurretSlot(ctx, slot, !isPrep, hovered, !hovered && !slotHighlighted(game, view, i));
     });
     for (const w of game.wrecks) drawWreck(ctx, w); // M6b §2.2: collapsed turrets, on their slots
     for (const p of game.relicPulses) drawRelicPulse(ctx, p, p.age / C.RELIC_PULSE_TIME); // M6b §5.3, on the ground
@@ -203,7 +204,10 @@ export function createRenderer(canvas) {
       ...(game.pylons ?? []).map((p) => ({ y: p.y, draw: () => drawRelicPylon(ctx, p, scene.level.palette, { anim, hit: recent(p.lastHitTime), broken: p.broken }) })), // M6b §6
       ...game.features.filter((f) => !isUnderFerns(game, 'feature', f.index)).map((f) => ({
         y: searchSpotBase(f, scene.level.region).y,
-        draw: () => drawSearchSpot(ctx, f, isPrep && hover?.kind === 'feature' && hover.index === f.index, scene.level.region),
+        draw: () => {
+          const hovered = isPrep && hover?.kind === 'feature' && hover.index === f.index;
+          drawSearchSpot(ctx, f, hovered, scene.level.region, !hovered);
+        },
       })),
       // M6c §1.2: fern clumps over hidden spots, parting or clearing once revealed.
       ...fernClumps(game).map(({ spot, progress }) => ({ y: spot.y + C.LOCATION_RADIUS * 0.45, draw: () => drawFernClump(ctx, spot.x, spot.y, now, progress, spot.cleared, isPrep && hover?.kind === 'hidden' && hover.index === spot.index) })),
@@ -476,6 +480,15 @@ function doubleDrawables(ctx, game, anim) {
     list.push({ y: f.y + C.DRUID_RADIUS * 0.6, draw: () => drawDoubleFade(ctx, f, f.age / C.DOUBLE_FADE_TIME) });
   }
   return list;
+}
+
+// Whether slot i is shown at its full look rather than muted (SLOT_FILL_ALPHA, SLOT_OUTLINE_ALPHA):
+// hovered (any state), its build menu open, a Bough Double target, or during wall placement.
+function slotHighlighted(game, view, i) {
+  if (view.wallPlacement) return true;
+  if ((view.hover?.kind === 'slot' || view.hover?.kind === 'turret') && view.hover.index === i) return true;
+  if ((view.menu?.kind === 'build' || view.menu?.kind === 'doubleBuild') && view.menu.index === i) return true;
+  return isDoubleTargeting(game) && isDoubleTarget(game, i);
 }
 
 // Targeting overlay and the Double ghost: beside the hovered valid target, else at the cursor.

@@ -162,3 +162,7 @@ PHOENIX_IMMUNE_TIME,2,TUNING - s the Druid takes no damage after a Phoenix Draug
 POTION_TICK_INTERVAL,1,TUNING - s between the ticks of a potion that works over time (Regeneration)
 ROOTGRIP_INTERVAL,4,TUNING - s between a Rootgrip Aura's pulses (each roots every enemy in its radius)
 BEWILDER_REPEAT,6,TUNING - s before a Bewildering Aura can confuse the same enemy again
+# Spot markings,,
+SLOT_FILL_ALPHA,0.35,"TUNING - opacity of an empty building slot's filled circle, x its full look (1 = full). Full when hovered, highlighted for the build menu or Bough Double, during wall placement and in the editor"
+SLOT_OUTLINE_ALPHA,0.5,"TUNING - opacity of the dashed line round a building slot, x its full look (1 = full), full at the same times"
+SPOT_BASE_ALPHA,0.4,"TUNING - opacity of the oval ground shape under a search spot, x its full look (1 = full), full when hovered and in the editor"

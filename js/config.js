@@ -698,6 +698,7 @@ export let WALL_MIN_GAP, WALL_DRUID_CLEARANCE; // M6d §2.4
 export let POTION_COOLDOWN, POTION_SLOTS_BASE; // Potions §3.1, §4.1
 export let PHOENIX_IMMUNE_TIME, POTION_TICK_INTERVAL; // Potions §5: after a Phoenix save; Regeneration's and Thorn Aura's ticks
 export let ROOTGRIP_INTERVAL, BEWILDER_REPEAT; // Potions §5: the auras' pulse and repeat times
+export let SLOT_FILL_ALPHA, SLOT_OUTLINE_ALPHA, SPOT_BASE_ALPHA; // spot markings' opacity, x the full look (1 = full)
 export let HP_BETWEEN_BATTLES_PCT; // Potions §6: the share of his max HP the Druid regains before each battle
 export let POTION_RECIPES_KNOWN, SOVEREIGN_RECIPE_FIND_CHANCE; // Potions §7: recipes known from the start (potion keys); a boss find
 export let BELT_SLOT_ODDS; // Potions §3.1: rarity → chances of [2, 3, 4, 5] potion slots (BELT_SLOT_ODDS_R0-3)
@@ -818,6 +819,7 @@ export function applyData(t, maps = {}, backgrounds = {}) {
     REVEAL_RADIUS, REVEAL_LINGER, THROW_REVEAL, WISP_REVEAL, WALL_MIN_GAP, WALL_DRUID_CLEARANCE,
     POTION_COOLDOWN, POTION_SLOTS_BASE, HP_BETWEEN_BATTLES_PCT, POTION_RECIPES_KNOWN, SOVEREIGN_RECIPE_FIND_CHANCE,
     PHOENIX_IMMUNE_TIME, POTION_TICK_INTERVAL, ROOTGRIP_INTERVAL, BEWILDER_REPEAT,
+    SLOT_FILL_ALPHA, SLOT_OUTLINE_ALPHA, SPOT_BASE_ALPHA,
   } = keyed(t.globals));
   const g = keyed(t.globals);
   POTION_RECIPES_KNOWN = String(POTION_RECIPES_KNOWN ?? '').split(',').map((s) => s.trim()).filter(Boolean);
