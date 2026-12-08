@@ -203,6 +203,7 @@ export const TURRET_BASE_OFFSET = 18;     // px the slot pad sits below its loca
 // 17.7 Searchable features
 // ---------------------------------------------------------------------------
 
+export const SPOT_BASE_OVAL = { rx: 47, ry: 18, lift: 0.75 }; // px, the oval glow under every search spot (the hand-drawn spots' width, about a slot pad's height); its centre sits lift x ry above the spot's ground point
 export const FEATURE_RADIUS = 32;         // TUNING — px, feature sprite scale (drawing only; sprites must fit SPOT_ART_RADIUS)
 
 // ---------------------------------------------------------------------------

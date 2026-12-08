@@ -76,12 +76,15 @@ export function featureLook(f, region) {
   const left = f.x - w / 2;
   const top = f.y - h / 2;
   const base = { x: left + sp.anchorX * sp.scale, y: top + sp.anchorY * sp.scale };
-  const rx = w / 2 + FEATURE_RING_PAD;
-  const ry = Math.max(h * 0.24, rx * 0.36);
-  return { sp, base, box: { left, top, right: left + w, bottom: top + h }, ring: { x: base.x, y: base.y - ry * 0.75, rx, ry } };
+  return { sp, base, box: { left, top, right: left + w, bottom: top + h }, ring: spotOval(base) };
 }
 
-const FEATURE_RING_PAD = 2; // px the ring reaches beyond the sprite's sides
+// The flat oval glow under a search spot standing on ground point base (the same for every spot,
+// hand-drawn or procedural): { x, y, rx, ry }.
+export function spotOval(base) {
+  const { rx, ry, lift } = C.SPOT_BASE_OVAL;
+  return { x: base.x, y: base.y - ry * lift, rx, ry };
+}
 
 // Whether point p is on a feature's look: in its picture's box or its ring.
 export function onFeatureLook(look, p) {

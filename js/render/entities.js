@@ -5,7 +5,7 @@ import * as C from '../config.js';
 import { drawShadow } from './environment.js';
 import { pixelRatio } from './resolution.js';
 import { drawSprite } from './sprites.js';
-import { featureLook } from '../sprites.js';
+import { featureLook, spotOval } from '../sprites.js';
 import { resourceIconImage } from '../icons.js';
 import { AttackState } from '../entities/enemy.js';
 
@@ -1187,25 +1187,20 @@ export function drawLanePulse(ctx, p, progress) {
   ctx.fill();
 }
 
-// Searchable feature, centred on its location (M1c §2.1). A soft glow filling the footprint
-// marks it as interactive; hovered: brighter glow; exhausted: dimmed, no glow (§8.4).
-export const drawFeature = spotDrawn(drawFeatureArt);
+// Searchable feature, centred on its location (M1c §2.1); exhausted: dimmed (§8.4). Its glow is
+// drawn by drawSearchSpot.
+const drawFeature = spotDrawn(drawFeatureArt);
 
 // A search spot as it looks in its region: its hand-drawn sprite when the features tab names one
 // there (sprites.js featureLook), else the procedural drawing. The same states either way: the glow
 // (a ring round the sprite's base) brighter when hovered, none and dimmed once searched.
 // muted: the glow at SPOT_BASE_ALPHA of its full look (in a battle, unless hovered).
+// Every spot's glow is the same flat oval at its foot (sprites.js spotOval).
 export function drawSearchSpot(ctx, feature, hovered, region, muted = false) {
   const look = featureLook(feature, region);
-  if (!look) {
-    drawFeature(ctx, feature, hovered, muted);
-    return;
-  }
   ctx.save();
-  if (feature.exhausted) {
-    ctx.globalAlpha = 0.4;
-  } else {
-    const { x, y, rx, ry } = look.ring;
+  if (!feature.exhausted) {
+    const { x, y, rx, ry } = look ? look.ring : spotOval(featureBase(feature));
     ctx.fillStyle = hovered ? COLORS.featureGlowHover : COLORS.featureGlow;
     ctx.globalAlpha = muted ? C.SPOT_BASE_ALPHA : 1;
     ctx.beginPath();
@@ -1213,7 +1208,12 @@ export function drawSearchSpot(ctx, feature, hovered, region, muted = false) {
     ctx.fill();
     ctx.globalAlpha = 1;
   }
-  drawSprite(ctx, look.sp, 0, look.base.x, look.base.y);
+  if (look) {
+    if (feature.exhausted) ctx.globalAlpha = 0.4;
+    drawSprite(ctx, look.sp, 0, look.base.x, look.base.y);
+  } else {
+    drawFeature(ctx, feature);
+  }
   ctx.restore();
 }
 
@@ -1228,20 +1228,11 @@ export function searchSpotTop(feature, region) {
   return Math.min(feature.y - C.LOCATION_RADIUS, look ? look.box.top : Infinity);
 }
 
-function drawFeatureArt(ctx, feature, hovered, muted = false) {
+function drawFeatureArt(ctx, feature) {
   const { x, y } = featureArtBase(feature);
   const R = C.FEATURE_RADIUS;
   ctx.save();
-  if (feature.exhausted) {
-    ctx.globalAlpha = 0.4;
-  } else {
-    ctx.fillStyle = hovered ? COLORS.featureGlowHover : COLORS.featureGlow;
-    ctx.globalAlpha = muted ? C.SPOT_BASE_ALPHA : 1;
-    ctx.beginPath();
-    ctx.arc(feature.x, feature.y, C.SPOT_ART_RADIUS - 1, 0, Math.PI * 2); // −1: anti-aliased edge stays inside
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
+  if (feature.exhausted) ctx.globalAlpha = 0.4;
 
   switch (feature.type) {
     case 'tree': drawPeachTree(ctx, x, y, R); break;
