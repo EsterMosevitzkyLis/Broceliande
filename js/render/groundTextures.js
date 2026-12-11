@@ -119,15 +119,19 @@ function laneLayer(scene, tex) {
   const fade = tex.laneFadeWidth;
   const wobble = tex.laneEdgeNoise;
   const inner = Math.min(fade, Math.max(0, half * (1 - GT.laneCore) - wobble));
-  const edge = corridorEdgeDistance(scene, half, fade + wobble + 1);
-  const noise = wobble > 0 ? normalised(noiseField(seedOf(scene.levelId, 9), GT.edgeNoiseScale, 2)) : null;
+  const grid = corridorEdgeDistance(scene, half, fade + wobble + 1);
+  if (wobble > 0) {
+    const noise = normalised(noiseGrid(seedOf(scene.levelId, 9), GT.edgeNoiseScale, 2));
+    for (let k = 0; k < grid.length; k++) if (grid[k] < FAR) grid[k] += noise[k] * wobble;
+  }
+  const edge = upsample(grid);
   const img = new ImageData(W, H);
   const d = img.data;
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = y * W + x;
-      if (edge[i] === Infinity) continue;
-      const e = edge[i] + (noise ? noise[i] * wobble : 0);
+      const e = edge[i];
+      if (e >= fade) continue;
       const a = (1 - smoothstep(-inner, fade, e)) * tex.lane.opacity;
       const w = weight(a, dither, BAYER[((y & 7) << 3) | (x & 7)]);
       if (w <= 0) continue;
@@ -142,19 +146,20 @@ function laneLayer(scene, tex) {
   return toCanvas(img);
 }
 
-// Each pixel's distance to the nearest corridor edge, negative inside (Infinity beyond reach px of
-// any): the lanes' centrelines widened to half the corridor, and the Druid's clearing (the
-// procedural corridors' ellipse, render/environment.js).
+// The distance to the nearest corridor edge at each field grid point, negative inside (FAR beyond
+// reach px of any): the lanes' centrelines widened to half the corridor, and the Druid's clearing
+// (the procedural corridors' ellipse, render/environment.js).
 function corridorEdgeDistance(scene, half, reach) {
-  const edge = new Float32Array(W * H).fill(Infinity);
+  const S = GT.fieldStep;
+  const edge = new Float32Array(GW * GH).fill(FAR);
   const box = (x0, y0, x1, y1, f) => {
-    const left = Math.max(0, Math.floor(x0)), right = Math.min(W - 1, Math.ceil(x1));
-    const top = Math.max(0, Math.floor(y0)), bottom = Math.min(H - 1, Math.ceil(y1));
-    for (let y = top; y <= bottom; y++) {
-      for (let x = left; x <= right; x++) {
-        const e = f(x + 0.5, y + 0.5);
-        const i = y * W + x;
-        if (e < edge[i]) edge[i] = e;
+    const left = Math.max(0, Math.floor(x0 / S)), right = Math.min(GW - 1, Math.ceil(x1 / S));
+    const top = Math.max(0, Math.floor(y0 / S)), bottom = Math.min(GH - 1, Math.ceil(y1 / S));
+    for (let gy = top; gy <= bottom; gy++) {
+      for (let gx = left; gx <= right; gx++) {
+        const e = f(gx * S, gy * S);
+        const k = gy * GW + gx;
+        if (e < edge[k]) edge[k] = e;
       }
     }
   };
@@ -193,29 +198,30 @@ function segmentDistance(x, y, p, q) {
 // `coverage` of the stage above it, fading over `transition` px across that line (the distance to it
 // is worked out from the field's slope, so the fade is about that wide everywhere).
 function patchMask(seed, scale, coverage, transition) {
-  const n = noiseField(seed, scale, GT.octaves);
-  const sample = [];
-  for (let i = 0; i < n.length; i += 61) sample.push(n[i]);
-  sample.sort((a, b) => a - b);
+  const n = noiseGrid(seed, scale, GT.octaves);
+  const sample = Array.from(n).sort((a, b) => a - b);
   const level = sample[Math.min(sample.length - 1, Math.floor((1 - coverage) * sample.length))];
-  const mask = new Float32Array(W * H);
+  const mask = new Float32Array(GW * GH);
   const h = transition / 2;
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const i = y * W + x;
-      const gx = (n[y * W + Math.min(W - 1, x + 1)] - n[y * W + Math.max(0, x - 1)]) / 2;
-      const gy = (n[Math.min(H - 1, y + 1) * W + x] - n[Math.max(0, y - 1) * W + x]) / 2;
-      const dist = (n[i] - level) / Math.max(Math.hypot(gx, gy), 1e-6); // px to the line, + inside
-      mask[i] = smoothstep(-h, h, dist);
+  const S = GT.fieldStep;
+  for (let y = 0; y < GH; y++) {
+    for (let x = 0; x < GW; x++) {
+      const k = y * GW + x;
+      const gx = (n[y * GW + Math.min(GW - 1, x + 1)] - n[y * GW + Math.max(0, x - 1)]) / (2 * S);
+      const gy = (n[Math.min(GH - 1, y + 1) * GW + x] - n[Math.max(0, y - 1) * GW + x]) / (2 * S);
+      const dist = (n[k] - level) / Math.max(Math.hypot(gx, gy), 1e-6); // px to the line, + inside
+      mask[k] = smoothstep(-h, h, dist);
     }
   }
-  return mask;
+  return upsample(mask);
 }
 
 // ---------------------------------------------------------------------------
-// Seeded noise (rng.js): smooth value noise in several octaves, worked out on a GT.fieldStep px grid
-// and filled in between, one value (about 0 to 1) per stage pixel. Seeded from the level, so a level
-// always looks the same and nothing is taken from the run's RNG.
+// Seeded noise (rng.js): smooth value noise in several octaves (about 0 to 1), worked out on the
+// field grid. Seeded from the level, so a level always looks the same and nothing is taken from the
+// run's RNG. The smooth fields (noise, patch masks, the distance to the corridors' edge) are worked
+// out on a grid every GT.fieldStep px and filled in between for each stage pixel (upsample), which
+// keeps building a level's ground quick.
 // ---------------------------------------------------------------------------
 
 function seedOf(levelId, layer) {
@@ -242,13 +248,16 @@ function valueNoise(seed) {
   };
 }
 
-function noiseField(seed, scale, octaves) {
+const GW = Math.ceil(W / GT.fieldStep) + 2;
+const GH = Math.ceil(H / GT.fieldStep) + 2;
+const FAR = 1e4; // px: a grid point beyond the corridors' reach
+
+function noiseGrid(seed, scale, octaves) {
   const noise = valueNoise(seed);
   const S = GT.fieldStep;
-  const gw = Math.ceil(W / S) + 2, gh = Math.ceil(H / S) + 2;
-  const grid = new Float32Array(gw * gh);
-  for (let gy = 0; gy < gh; gy++) {
-    for (let gx = 0; gx < gw; gx++) {
+  const grid = new Float32Array(GW * GH);
+  for (let gy = 0; gy < GH; gy++) {
+    for (let gx = 0; gx < GW; gx++) {
       let sum = 0, amp = 1, total = 0, f = 1 / scale;
       for (let o = 0; o < octaves; o++) {
         sum += amp * noise(gx * S * f + o * 17.31, gy * S * f + o * 9.73);
@@ -256,24 +265,30 @@ function noiseField(seed, scale, octaves) {
         amp /= 2;
         f *= 2;
       }
-      grid[gy * gw + gx] = sum / total;
+      grid[gy * GW + gx] = sum / total;
     }
   }
+  return grid;
+}
+
+// A grid's values at every stage pixel, filled in between its points.
+function upsample(grid) {
+  const S = GT.fieldStep;
   const field = new Float32Array(W * H);
   for (let y = 0; y < H; y++) {
     const gy = Math.floor(y / S), v = (y % S) / S;
     for (let x = 0; x < W; x++) {
       const gx = Math.floor(x / S), u = (x % S) / S;
-      const k = gy * gw + gx;
+      const k = gy * GW + gx;
       const top = grid[k] + (grid[k + 1] - grid[k]) * u;
-      const bottom = grid[k + gw] + (grid[k + gw + 1] - grid[k + gw]) * u;
+      const bottom = grid[k + GW] + (grid[k + GW + 1] - grid[k + GW]) * u;
       field[y * W + x] = top + (bottom - top) * v;
     }
   }
   return field;
 }
 
-// The field stretched to -1 to 1.
+// The values stretched to -1 to 1.
 function normalised(field) {
   let lo = Infinity, hi = -Infinity;
   for (const v of field) {
