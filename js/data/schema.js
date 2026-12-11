@@ -56,6 +56,9 @@ export const DRUID_KEYS = {
   hp: 'number', radius: 'number', meleeRadius: 'number', meleeSlots: 'int', meleeDamage: 'number',
   meleeInterval: 'number', strikeWindupTime: 'number', strikeSwingTime: 'number',
   regenAmount: 'number', regenInterval: 'number',
+  // His hand-drawn look in battle: sprite (sprites tab id) for every action, and one per action
+  // (blank: sprite, with a small code motion). Blank sprite: drawn procedurally.
+  sprite: 'sprite', spriteIdle: 'sprite', spriteWalk: 'sprite', spriteStrike: 'sprite', spriteCast: 'sprite', spriteHit: 'sprite', spriteDeath: 'sprite',
 };
 
 const COST = { type: 'int' }; // cost_<resource> columns

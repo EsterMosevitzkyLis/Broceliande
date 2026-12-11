@@ -9,3 +9,10 @@ strikeWindupTime,0.12,"s, staff rotates back away from the target"
 strikeSwingTime,0.1,"s, staff swings through while the Druid lunges"
 regenAmount,0,HP regained every DRUID_REGEN_INTERVAL in Combat (Sap Pendant)
 regenInterval,4,TUNING - s
+sprite,druidStill,"His hand-drawn look in battle (Prep and Combat), for every action without its own sprite below (with a small code motion). Blank: drawn procedurally"
+spriteIdle,,"Standing still. Blank: sprite, with a slow breathing bob"
+spriteWalk,,"Travelling between spots. Blank: sprite, with a small bob and a lean in the travel direction"
+spriteStrike,,"His staff strike. Blank: sprite, with a quick lean forward and back"
+spriteCast,,"Placing a summon or using or throwing a potion. Blank: sprite, with a short lift"
+spriteHit,,"Just hit. Blank: sprite, with the hit flash"
+spriteDeath,,"Falling at a Defeat (frames play over the fall). Blank: sprite, tipping over and greying out"

@@ -599,6 +599,11 @@ export const GROUND_TEXTURE = {
 };
 export const SPRITE_HIT_FLASH = 'rgba(255, 236, 236, 0.5)';    // a hit's flash over the sprite
 export const SPRITE_STRIKE_FLASH = 'rgba(244, 240, 255, 0.85)'; // a Druid strike's white flash
+// The Druid's hand-drawn sprite in battle: the code motion for an action without its own sprite
+// (druid tab), in whole px. idle: a breathing bob of idleBob px every idlePeriod s; walk: a bob of
+// walkBob px per step of walkStep s, leaning walkLean px toward the way he goes; cast: a lift of
+// castLift px over castTime s. A strike uses the strike's lunge.
+export const DRUID_SPRITE_MOTION = { idleBob: 1, idlePeriod: 2.6, walkBob: 2, walkStep: 0.28, walkLean: 1, castLift: 4, castTime: 0.35 };
 export const SPRITE_GRIM_TINT = 'rgba(28, 8, 12, 0.42)';        // a Grim drawn from its base type's sprite: darker
 export const SPRITE_EYES = { wolfWalk: { x: 34, y: 7 }, bearWalk: { x: 62, y: 13 } }; // by sprite id, px in the frame: where a Grim's red eye glow sits
 export const ELDER_SQUIRREL_SCALE = 1.3;  // an Elder Squirrel (Burrowcall) is drawn this much larger (drawing only)
@@ -714,6 +719,7 @@ export let SHAMAN_SHIELD_INTERVAL, SHAMAN_SHIELD_TARGETS, SHAMAN_SHIELD_RANGE, S
 // druid tab
 export let DRUID_HP, DRUID_RADIUS, DRUID_MELEE_RADIUS, DRUID_MELEE_SLOTS, DRUID_MELEE_DAMAGE, DRUID_MELEE_INTERVAL,
   STRIKE_WINDUP_TIME, STRIKE_SWING_TIME, DRUID_REGEN_AMOUNT, DRUID_REGEN_INTERVAL;
+export let DRUID_SPRITES; // { base, idle, walk, strike, cast, hit, death }: sprites tab ids (or undefined)
 
 // resources: id → { name, singular, plural, order, kind }; RESOURCE_ORDER: ids in display order;
 // MATERIAL_ORDER: the same without currency (M3e §2.1: gold is never part of a cost)
@@ -839,6 +845,9 @@ export function applyData(t, maps = {}, backgrounds = {}) {
     meleeDamage: DRUID_MELEE_DAMAGE, meleeInterval: DRUID_MELEE_INTERVAL, strikeWindupTime: STRIKE_WINDUP_TIME,
     strikeSwingTime: STRIKE_SWING_TIME, regenAmount: DRUID_REGEN_AMOUNT, regenInterval: DRUID_REGEN_INTERVAL,
   } = keyed(t.druid));
+  const druidKeys = keyed(t.druid);
+  DRUID_SPRITES = { base: druidKeys.sprite };
+  for (const a of ['idle', 'walk', 'strike', 'cast', 'hit', 'death']) DRUID_SPRITES[a] = druidKeys[`sprite${a[0].toUpperCase()}${a.slice(1)}`];
 
   RESOURCES = byId(t.resources, (r) => ({ name: r.name, singular: r.singular, plural: r.plural, order: r.order, kind: r.kind }));
   RESOURCE_ORDER = [...t.resources].sort((a, b) => a.order - b.order).map((r) => r.id);

@@ -126,12 +126,21 @@ floats 27-61 px above its anchor.
 
 | Thing | Drawn size (w x h) | Anchor ax, ay | Faces | Main colours |
 |---|---|---|---|---|
-| Druid | 45 x 81 | 20, 62 | the viewer | #3d6b4a, #4c7f58, #7a5530, #d9b48f |
-| Bough Double (the Druid, brown and see-through) | 45 x 81 | 20, 62 | the viewer | #78532e, #89643f, #7a5530, #d9b48f |
+| Druid (current sprite) | 56 x 80 | 30, 80 (his feet) | right | (hand-drawn) |
+| Bough Double (the Druid's sprite, brown and see-through) | 56 x 80 | 30, 80 | right | (tinted by the game) |
 | Vulture, landed | 62 x 41 | 32, 35 | right | #4a3326, #2f2019, #e9e2d2, #d98b80 |
 | Vulture, flying | 62 x 34 | 32, 61 | right | #4a3326, #e9e2d2, #d98b80 |
 | Squirrel | 53 x 56 | 31, 49 | right | #a0623a, #8b5530, #c58a5a, #e6cfa6 |
 | Slow Wisp (a glowing orb) | 36 x 36 | 12, 18 | its flight direction | #c5daf2, #d7e6f4 |
+
+**The Druid's sprite** (`druidStill`, the druid tab's `sprite`): in battle only (Prep and Combat, and his
+Bough Doubles); the region map token, the scenes and the dialogue portraits keep their drawings. Anchor
+at his feet, facing right; the game flips him to face left. The procedural Druid was 45 x 81 with his
+staff, so the sprite is drawn at scale 1. The druid tab can name a sprite per action (`spriteIdle`,
+`spriteWalk`, `spriteStrike`, `spriteCast`, `spriteHit`, `spriteDeath`), each a sprites tab row with
+its frames (a walk with `stride`, the others with `fps`; a death plays its frames over the fall). An
+action left blank uses `sprite` with a small whole-pixel code motion: a breathing bob, a walking bob
+and lean, a lunge on a strike, a lift on a cast, the hit flash, and the old tip-over at a Defeat.
 
 Elder Squirrels (the Burrowcall potion) are the squirrel at 1.3x, in silver.
 

@@ -77,6 +77,10 @@ export function validateTables(t, problems, maps = {}) {
     if (r.stride !== undefined && r.fps !== undefined) err('sprites', r, 'fps', 'give stride (a mover) or fps (a loop), not both');
     if (!['left', 'right'].includes(r.facing)) err('sprites', r, 'facing', 'facing must be left or right');
   }
+  // druid: his sprite keys name known sprites.
+  for (const r of t.druid) {
+    if (DRUID_KEYS[r.key] === 'sprite' && r.value !== undefined && !sprites.has(r.value)) err('druid', r, 'value', `${r.key}: unknown sprite "${r.value}"`);
+  }
   // decor: sprite_<region> columns name known regions and sprites (the kinds are checked at start-up).
   ids('decor');
   for (const r of t.decor) {

@@ -5,7 +5,7 @@ import * as C from '../config.js';
 import { drawShadow } from './environment.js';
 import { pixelRatio } from './resolution.js';
 import { drawSprite } from './sprites.js';
-import { featureLook, spotOval } from '../sprites.js';
+import { featureLook, spotOval, spriteFor, spriteFrame } from '../sprites.js';
 import { resourceIconImage } from '../icons.js';
 import { AttackState } from '../entities/enemy.js';
 
@@ -273,6 +273,65 @@ export function drawDruid(ctx, x, y, hurt, defeat = 0, pose = DRUID_REST_POSE, l
   ctx.restore();
 }
 
+// The Druid in battle (Prep and Combat): his hand-drawn sprite when the druid tab names one
+// (C.DRUID_SPRITES), else the procedural drawDruid. motion (renderer.js druidMotion): { action:
+// 'idle' | 'walk' | 'strike' | 'cast', facing +/-1, time: s into it (the walk, the strike, the cast;
+// any clock for idle), distance: px walked }. An action's own sprite plays its frames; one without
+// uses the base sprite with a small whole-px motion (C.DRUID_SPRITE_MOTION). hurt: the hit sprite,
+// else the hit flash over him. defeat: the death sprite over the fall, else he tips over and greys
+// out as before. look: a tinted Double (drawDruid).
+export function drawBattleDruid(ctx, x, y, { hurt = false, defeat = 0, pose = DRUID_REST_POSE, motion = {}, look = null } = {}) {
+  const S = C.DRUID_SPRITES ?? {};
+  const action = defeat > 0 ? 'death' : hurt && spriteFor(S.hit) ? 'hit' : motion.action ?? 'idle';
+  const own = spriteFor(S[action]);
+  const sp = own ?? spriteFor(S.base);
+  if (!sp) {
+    drawDruid(ctx, x, y, hurt, defeat, pose, look);
+    return;
+  }
+  const draw = (g, gx, gy, flash) => drawSpriteDruid(g, gx, gy, sp, !!own, action, flash, defeat, pose, motion);
+  if (look) {
+    drawTintedDruid(ctx, x, y, pose, look, (m, ox, oy) => draw(m, ox, oy, false));
+    return;
+  }
+  const r = C.DRUID_RADIUS;
+  drawShadow(ctx, x, y + r * 0.6, r * 0.9, r * 0.3);
+  draw(ctx, x, y, hurt && action !== 'hit');
+}
+
+function drawSpriteDruid(ctx, x, y, sp, own, action, flash, defeat, pose, motion) {
+  const M = C.DRUID_SPRITE_MOTION;
+  const feet = y + C.DRUID_RADIUS * 0.6;
+  const facing = motion.facing ?? pose.facing ?? 1;
+  const t = motion.time ?? 0;
+  let dx = 0, dy = 0, frame = 0;
+  if (own) {
+    frame = action === 'death'
+      ? Math.min(sp.frames - 1, Math.floor(defeat * sp.frames))
+      : spriteFrame(sp, { moving: action === 'walk', distance: motion.distance ?? 0, time: t });
+  } else if (action === 'idle') {
+    dy = -Math.round((M.idleBob * (1 - Math.cos((t * Math.PI * 2) / M.idlePeriod))) / 2);
+  } else if (action === 'walk') {
+    dy = -Math.round(M.walkBob * Math.abs(Math.sin((t * Math.PI) / M.walkStep)));
+    dx = M.walkLean * facing;
+  } else if (action === 'strike') {
+    dx = Math.round(pose.lungeX);
+    dy = Math.round(pose.lungeY);
+  } else if (action === 'cast') {
+    dy = -Math.round(M.castLift * Math.sin(Math.PI * Math.min(1, t / M.castTime)));
+  }
+  ctx.save();
+  if (defeat > 0 && !own) { // M1e sec. 1.2: he tips over onto his back and greys out
+    ctx.translate(x, feet);
+    ctx.rotate(-defeat * 1.35);
+    ctx.translate(-x, -feet);
+    ctx.filter = `grayscale(${defeat})`;
+    ctx.globalAlpha *= 1 - 0.25 * defeat;
+  }
+  drawSprite(ctx, sp, frame, x + dx, feet + dy, { facing, tints: flash ? [COLORS.hitFlash] : [] });
+  ctx.restore();
+}
+
 // The tinted Druid is drawn on scratch canvases: his normal drawing (also kept as the outline
 // mask), then the tint laid over it with the 'color' blend (tint hue, the drawing's brightness),
 // then cut back to his outline in one step.
@@ -288,7 +347,7 @@ function scratchCanvas(dev) {
   return c;
 }
 
-function drawTintedDruid(ctx, x, y, pose, look) {
+function drawTintedDruid(ctx, x, y, pose, look, body = (m, ox, oy) => drawDruid(m, ox, oy, false, 0, pose)) {
   const k = pixelRatio();
   const dev = Math.ceil(TINT_CANVAS_SIZE * k);
   if (tintCanvas?.width !== dev) {
@@ -301,7 +360,7 @@ function drawTintedDruid(ctx, x, y, pose, look) {
   m.setTransform(1, 0, 0, 1, 0, 0);
   m.clearRect(0, 0, dev, dev);
   m.setTransform(k, 0, 0, k, 0, 0);
-  drawDruid(m, ox, oy, false, 0, pose);
+  body(m, ox, oy);
   const t = tintCanvas.getContext('2d');
   t.globalCompositeOperation = 'source-over';
   t.clearRect(0, 0, dev, dev);
@@ -388,7 +447,7 @@ export function drawChip(ctx, c, age) {
 
 // A Double fading out after its job, shedding a few leaf / moss particles. t: 0 … 1.
 export function drawDoubleFade(ctx, f, t) {
-  drawDruid(ctx, f.x, f.y, false, 0, DRUID_REST_POSE, { tint: C.DOUBLE_TINT, alpha: C.DOUBLE_ALPHA * (1 - t), scale: 1 + 0.08 * t });
+  drawBattleDruid(ctx, f.x, f.y, { look: { tint: C.DOUBLE_TINT, alpha: C.DOUBLE_ALPHA * (1 - t), scale: 1 + 0.08 * t } });
   ctx.save();
   for (let i = 0; i < 6; i++) {
     const a = -Math.PI / 2 + (i - 2.5) * 0.55;

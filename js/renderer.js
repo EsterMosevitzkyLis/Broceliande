@@ -5,7 +5,7 @@ import { GameState, ActionState } from './states.js';
 import { drawDebugOverlay } from './debug/debugOverlay.js';
 import { drawFlats, drawDecor, decorSprite, drawAshFlecks, drawLaneGlow, drawMire, drawRelicPylon } from './render/environment.js';
 import {
-  drawTurretSlot, drawDruid, drawSearchSpot, searchSpotBase, searchSpotTop, drawEnemyHpBar, enemyBarY, drawArmorSpark, drawHealSparkle, drawCorrodeDrips, drawDruidHpBar, drawDustRing, drawLanePulse,
+  drawTurretSlot, drawBattleDruid, drawSearchSpot, searchSpotBase, searchSpotTop, drawEnemyHpBar, enemyBarY, drawArmorSpark, drawHealSparkle, drawCorrodeDrips, drawDruidHpBar, drawDustRing, drawLanePulse,
   drawTurret, drawToader, toaderMouthOpen, drawPellet, drawCloud, drawRange, drawProgressBar, drawFloatingText, drawPebble,
   drawVulture, drawVultureStatus, drawVultureGhost, slotBase, drawDrop,
   drawSquirrel, drawSquirrelStatus, drawSquirrelGhost, drawSwipe, drawSpark, drawNextRange, DRUID_REST_POSE,
@@ -42,6 +42,7 @@ import { isDruidImmune, activeAuras } from './systems/potionSystem.js';
 import { drawPhoenixBurst, drawPhoenixWard, drawAuraRing, drawAuraPulse, drawConfusedStars, drawAimRing, drawFlask, drawPotionField, drawRootMarker } from './render/potions.js';
 import { isConfused, isRooted } from './systems/statusSystem.js';
 import { potionRow } from './potions.js';
+import { events } from './events.js';
 
 const HIT_FLASH_TIME = 0.15; // s of hit flash on the Druid (bite) or an enemy (pebble); visual only
 const PROGRESS_GAP = 12;     // px between the top of a location's footprint and its progress bar
@@ -215,7 +216,7 @@ export function createRenderer(canvas) {
       // M6d §2.7: Scale Bulwark walls across their lanes, rising from the ground.
       ...game.turrets.filter((t) => t.wall?.up).map((t) => ({ y: t.wall.y, draw: () => drawWall(ctx, t.wall, { rise: Math.min(1, t.wall.riseAge / C.WALL_RISE_TIME), frac: t.wall.hp / wallMaxHp(t), hit: game.combatTime - t.wall.lastHitTime < C.WALL_HIT_FLASH_TIME, seed: t.wall.id }) })),
       ...doubleDrawables(ctx, game, anim),
-      { y: druidPos.y + C.DRUID_RADIUS * 0.6, draw: () => drawDruid(ctx, druidPos.x, druidPos.y, hurt, defeatProgress(game), druidPose(game)) },
+      { y: druidPos.y + C.DRUID_RADIUS * 0.6, draw: () => drawBattleDruid(ctx, druidPos.x, druidPos.y, { hurt, defeat: defeatProgress(game), pose: druidPose(game), motion: druidMotion(game, druidPos) }) },
       ...game.enemies.filter((e) => !e.flying).map((e) => ({ // flyers: drawn after, above them
         y: e.y + e.radius * 0.5,
         draw: () => drawEnemy(e),
@@ -472,7 +473,7 @@ function doubleDrawables(ctx, game, anim) {
       y: p.y + C.DRUID_RADIUS * 0.6,
       draw: () => {
         if (appear < 1) drawDoublePuff(ctx, p.x, p.y + C.DRUID_RADIUS * 0.6, appear);
-        drawDruid(ctx, p.x, p.y + bob, false, 0, craftPose(d), { tint: C.DOUBLE_TINT, alpha: C.DOUBLE_ALPHA * appear, scale: 0.6 + 0.4 * appear });
+        drawBattleDruid(ctx, p.x, p.y + bob, { pose: craftPose(d), look: { tint: C.DOUBLE_TINT, alpha: C.DOUBLE_ALPHA * appear, scale: 0.6 + 0.4 * appear } });
       },
     });
   }
@@ -501,7 +502,7 @@ function drawTargeting(ctx, game, view) {
   const at = hovered
     ? { x: hovered.x + C.DRUID_ACTION_OFFSET.x, y: hovered.y + C.DRUID_ACTION_OFFSET.y }
     : { x: view.pointer.x, y: view.pointer.y - C.DRUID_RADIUS * 0.6 };
-  drawDruid(ctx, at.x, at.y, false, 0, DRUID_REST_POSE, { tint: C.DOUBLE_TINT, alpha: C.DOUBLE_ALPHA * 0.7 });
+  drawBattleDruid(ctx, at.x, at.y, { look: { tint: C.DOUBLE_TINT, alpha: C.DOUBLE_ALPHA * 0.7 } });
 }
 
 // Turret drawing per type (M1f §5): the Sprinkler, or the Toader with its mouth animation.
@@ -558,6 +559,34 @@ const STRIKE_WIND_BACK = 1.0;  // wind-up: staff top pulled back away from the t
 const STRIKE_FOLLOW = 1.5;     // swing: carried through past upright toward the target
 const STRIKE_FLASH_TIME = 0.1; // s the struck enemy flashes white
 const ease = (t) => t * t * (3 - 2 * t);
+
+// What the Druid's sprite shows (render/entities.js drawBattleDruid): striking, walking (facing the
+// way he goes), a moment after a cast (a summon placed, a potion used or thrown), else idle. He keeps
+// facing the way he last walked or struck; at a search or a build he faces it (it is on his right).
+// Visual only: the walk is timed by the travel, idle and cast by the clock.
+const druidLook = { game: null, last: null, facing: 1, distance: 0, castAt: -Infinity };
+for (const name of ['summonPlaced', 'potionUsed']) events.on(name, () => { druidLook.castAt = performance.now() / 1000; });
+
+function druidMotion(game, pos) {
+  const m = druidLook;
+  if (m.game !== game) Object.assign(m, { game, last: null, facing: 1, distance: 0 });
+  const dx = m.last ? pos.x - m.last.x : 0;
+  if (m.last) m.distance += Math.hypot(dx, pos.y - m.last.y);
+  m.last = { x: pos.x, y: pos.y };
+  const now = performance.now() / 1000;
+  const a = game.action;
+  if (game.druidStrike) {
+    m.facing = game.druidStrike.dirX < 0 ? -1 : 1;
+    return { action: 'strike', facing: m.facing, time: game.druidStrike.elapsed };
+  }
+  if (a.state === ActionState.TRAVELLING) {
+    if (Math.abs(dx) > 0.01) m.facing = Math.sign(dx);
+    return { action: 'walk', facing: m.facing, time: a.elapsed, distance: m.distance };
+  }
+  if (a.state === ActionState.SEARCHING || a.state === ActionState.BUILDING) m.facing = 1;
+  if (now - m.castAt < C.DRUID_SPRITE_MOTION.castTime) return { action: 'cast', facing: m.facing, time: now - m.castAt };
+  return { action: 'idle', facing: m.facing, time: now };
+}
 
 // Pose from the strike in progress: wind-up → swing + lunge → (impact) → recover.
 function druidPose(game) {
