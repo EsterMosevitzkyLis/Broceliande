@@ -4,4 +4,4 @@ ruins1,ruins1.png,1,90,74,1,,55,,,right,"Ruins search spot, a still frame (all r
 pond1,pond1.png,1,90,60,1,,45,,,right,"Pond search spot, a still frame (all regions). Anchor at the foot of the walls (45, 45), the art is the ruins for now"
 bearWalk,bear_walk_1.png,4,70,47,1,32,,20,,right,"Horned bear walk cycle, feet on the bottom row, anchorX under the body. TUNING - stride (its paws only swing about 5 px, so some slide)"
 cinderTree1,cinder_tree_01.png,1,90,90,1,45,71,,,right,"Cinderwood scenery tree, a still frame. Anchor at the trunk base (45, 71), visible about 56 x 56"
-druidStill,druidStill.png,1,56,80,1,30,,,,right,"The Druid in battle, a still frame. Anchor at his feet (30, 80, the bottom of the lowest painted row), staff tip at the top"
+druidStill,druidStill.png,1,84,120,1,45,,,,right,"The Druid in battle, a still frame. Anchor at his feet (45, 120, the bottom of the lowest painted row), staff tip at the top"

@@ -891,9 +891,16 @@ export function drawHpBar(ctx, x, y, width, fraction, fill = null) {
   ctx.fillRect(x - width / 2, y, width * f, h);
 }
 
-// Druid HP bar, always shown above his head; acid green while venom is on him.
+// Druid HP bar, always shown above his head; acid green while venom is on him. With his
+// hand-drawn sprite, 8 px above the top of its frame (his staff tip), whatever its size and scale.
 export function drawDruidHpBar(ctx, x, y, hp, maxHp = C.DRUID_HP, poisoned = false) {
-  drawHpBar(ctx, x, y - C.DRUID_RADIUS * 2.55, 56, hp / maxHp, poisoned ? C.VENOM_COLOR : null);
+  drawHpBar(ctx, x, druidHpBarY(y), 56, hp / maxHp, poisoned ? C.VENOM_COLOR : null);
+}
+
+// The top of the Druid's HP bar, for a Druid at y.
+export function druidHpBarY(y) {
+  const sp = spriteFor(C.DRUID_SPRITES?.base);
+  return sp ? Math.round(y + C.DRUID_RADIUS * 0.6 - sp.anchorY * sp.scale) - 14 : y - C.DRUID_RADIUS * 2.55;
 }
 
 // Enemy HP bars (§13, M1e §3.4): hidden until first damage; sized to the sprite.

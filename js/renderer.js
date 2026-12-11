@@ -5,7 +5,7 @@ import { GameState, ActionState } from './states.js';
 import { drawDebugOverlay } from './debug/debugOverlay.js';
 import { drawFlats, drawDecor, decorSprite, drawAshFlecks, drawLaneGlow, drawMire, drawRelicPylon } from './render/environment.js';
 import {
-  drawTurretSlot, drawBattleDruid, drawSearchSpot, searchSpotBase, searchSpotTop, drawEnemyHpBar, enemyBarY, drawArmorSpark, drawHealSparkle, drawCorrodeDrips, drawDruidHpBar, drawDustRing, drawLanePulse,
+  drawTurretSlot, drawBattleDruid, drawSearchSpot, searchSpotBase, searchSpotTop, drawEnemyHpBar, enemyBarY, drawArmorSpark, drawHealSparkle, drawCorrodeDrips, drawDruidHpBar, druidHpBarY, drawDustRing, drawLanePulse,
   drawTurret, drawToader, toaderMouthOpen, drawPellet, drawCloud, drawRange, drawProgressBar, drawFloatingText, drawPebble,
   drawVulture, drawVultureStatus, drawVultureGhost, slotBase, drawDrop,
   drawSquirrel, drawSquirrelStatus, drawSquirrelGhost, drawSwipe, drawSpark, drawNextRange, DRUID_REST_POSE,
@@ -528,7 +528,7 @@ function drawTurretOfType(ctx, t, upgrading, anim) {
 function drawActionProgress(ctx, game, druidPos) {
   if (!isTimedAction(game.action)) return;
   const p = actionTargetPos(game);
-  const druidTop = druidPos.y - C.DRUID_RADIUS * 2.55; // top of his HP bar in Combat
+  const druidTop = druidHpBarY(druidPos.y); // top of his HP bar in Combat
   // A search spot's hand-drawn picture may stand taller than its footprint: above that.
   const top = game.action.state === ActionState.SEARCHING ? searchSpotTop(p, game.scene.level.region) : p.y - C.LOCATION_RADIUS;
   const y = Math.min(top - PROGRESS_GAP, druidTop - 16);

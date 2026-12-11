@@ -126,8 +126,8 @@ floats 27-61 px above its anchor.
 
 | Thing | Drawn size (w x h) | Anchor ax, ay | Faces | Main colours |
 |---|---|---|---|---|
-| Druid (current sprite) | 56 x 80 | 30, 80 (his feet) | right | (hand-drawn) |
-| Bough Double (the Druid's sprite, brown and see-through) | 56 x 80 | 30, 80 | right | (tinted by the game) |
+| Druid (current sprite) | 84 x 120 | 45, 120 (his feet) | right | (hand-drawn) |
+| Bough Double (the Druid's sprite, brown and see-through) | 84 x 120 | 45, 120 | right | (tinted by the game) |
 | Vulture, landed | 62 x 41 | 32, 35 | right | #4a3326, #2f2019, #e9e2d2, #d98b80 |
 | Vulture, flying | 62 x 34 | 32, 61 | right | #4a3326, #e9e2d2, #d98b80 |
 | Squirrel | 53 x 56 | 31, 49 | right | #a0623a, #8b5530, #c58a5a, #e6cfa6 |
@@ -136,7 +136,7 @@ floats 27-61 px above its anchor.
 **The Druid's sprite** (`druidStill`, the druid tab's `sprite`): in battle only (Prep and Combat, and his
 Bough Doubles); the region map token, the scenes and the dialogue portraits keep their drawings. Anchor
 at his feet, facing right; the game flips him to face left. The procedural Druid was 45 x 81 with his
-staff, so the sprite is drawn at scale 1. The druid tab can name a sprite per action (`spriteIdle`,
+staff; the sprite (84 x 120) is drawn at scale 1, so he stands taller, and his HP bar sits above its frame. The druid tab can name a sprite per action (`spriteIdle`,
 `spriteWalk`, `spriteStrike`, `spriteCast`, `spriteHit`, `spriteDeath`), each a sprites tab row with
 its frames (a walk with `stride`, the others with `fps`; a death plays its frames over the fall). An
 action left blank uses `sprite` with a small whole-pixel code motion: a breathing bob, a walking bob
