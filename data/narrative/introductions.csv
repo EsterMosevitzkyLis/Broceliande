@@ -1,0 +1,56 @@
+region,row,level,name,nodeType,newEnemies,newAbilities,newResources,newSearchSpots,newTurrets,newSummons,newEquipment,newServices,newTwists,trigger,notes
+The Cinderwood,1,tornville,Tornville Haunt,wilds,"Wolf, Bear, Stirge",flying (Stirge),"Gold, Peach Pits, Reeds, Feathers, Mossy Boughs, Snail Shells","Tree search spot, Reed Patch search spot, Shrub search spot, Ruins search spot, Pond search spot","Pebble Sprinkler, Poison Toader, Cinderjaw","Vulture, Squirrel, Bough Double, Slow Wisp","hidden find after a battle (item or pattern), potion belt, Healing (Faint) recipe known",,death ends the run,"introAwakening (opening dialogue, prepStart)",
+The Cinderwood,2,gallows,Gallows Copse,wilds,,,,,,,,,,,
+The Cinderwood,2,blackthorn,Blackthorn Hollow,wilds,,,,,,,,,,,
+The Cinderwood,3,drowned,The Burnt Hamlet,wilds,,,,,,,,,,,
+The Cinderwood,3,wychwood,Wychwood Circle,wilds,,,,,,,,,,,
+The Cinderwood,3,barrow,Forgotten Barrow,fell,Ogre (mini-boss),,,,,,,,,,Fell Wilds (the map always leaves a path round it)
+The Cinderwood,4,charcoal,Charcoal Burner's Camp,wilds,Grim Wolf,slow resistance,,,,,,,,,
+The Cinderwood,4,stags,Stag's Crossing,wilds,Grim Wolf,slow resistance,,,,,,,,,
+The Cinderwood,5,briar,Briar Chapel,wilds,Grim Stirge,lifesteal,,,,,,,,,
+The Cinderwood,5,causeway,The Ember Road,wilds,Grim Stirge,lifesteal,,,,,,,,,
+The Cinderwood,5,widows,Blackbark Orchard,wilds,Grim Stirge,lifesteal,,,,,,,,,
+The Cinderwood,6,mossbound,Mossbound Cairn,wilds,Grim Bear,armor,,,,,,,,,
+The Cinderwood,6,ashen,The Ashen Glade,fell,Grim Bear,armor,,,,,,,,,Fell Wilds (the map always leaves a path round it)
+The Cinderwood,7,bone,Bone Orchard,wilds,,,,,,,,,,,
+The Cinderwood,7,weeping,The Weeping Stones,wilds,,,,,,,,,,,
+The Cinderwood,7,bells,Hollow of Bells,wilds,,,,,,,,,,,
+The Cinderwood,8,heartwood,The Heartwood,boss,Grim Ogre (mini-boss),splash damage,,,,,boss hidden find may be a Sovereign potion recipe,,,,
+Hag's Causeway,1,tallowFen,Tallow Fen,wilds,"Drowned Thrall, Mirebound Brute",rising dead,Peat,Peat Bog search spot,Peatjaw (replaces the Cinderjaw),,,,"mire ground (steps cost double), sinking drops, death sends you back to the region start, keeping part of your pack",,
+Hag's Causeway,2,lanternFen,The Lantern Fen,wilds,,,,,,,,,,,
+Hag's Causeway,2,rottingFord,The Rotting Ford,wilds,,,,,,,,,,,
+Hag's Causeway,2,bonewhiteWillows,Bonewhite Willows,wilds,,,,,,,,,,,
+Hag's Causeway,3,corpseReedbeds,The Corpse Reedbeds,wilds,Grim Drowned Thrall,,,,,,,,,,
+Hag's Causeway,3,drownedGallows,The Drowned Gallows,fell,"The Drowned Knight (mini-boss), Grim Drowned Thrall",,,,,,,,,,Fell Wilds (the map always leaves a path round it)
+Hag's Causeway,4,leechwaterPools,The Leechwater Pools,wilds,,,,,,,,,,,
+Hag's Causeway,4,wormwoodHollow,Wormwood Hollow,wilds,,,,,,,,,,,
+Hag's Causeway,4,sallowMere,The Sallow Mere,wilds,,,,,,,,,,,
+Hag's Causeway,5,drownedTannery,The Drowned Tannery,wilds,Grim Mirebound Brute,,,,,,,,,,
+Hag's Causeway,5,sunkenOssuary,The Sunken Ossuary,fell,,,,,,,,,,,Fell Wilds (the map always leaves a path round it)
+Hag's Causeway,6,widowsMire,The Widow's Mire,wilds,,,,,,,,,,,
+Hag's Causeway,6,plagueCarts,The Plague Carts,wilds,,,,,,,,,,,
+Hag's Causeway,6,weepingSluice,The Weeping Sluice,wilds,,,,,,,,,,,
+Hag's Causeway,7,carrionOrchard,Carrion Orchard,wilds,,,,,,,,,,,
+Hag's Causeway,7,drownedBellTower,The Drowned Bell Tower,fell,,,,,,,,,,,Fell Wilds (the map always leaves a path round it)
+Hag's Causeway,7,blackwaterShrine,The Blackwater Shrine,wilds,,,,,,,,,,,
+Hag's Causeway,8,bogKingsRest,Bog King's Rest,boss,"Grim Drowned Knight (mini-boss), The Bog King (boss)","raises Drowned Thralls, sinks and resurfaces in another lane",,,,,,,,,
+The Lost Vale,1,emeraldGully,Emerald Gully,wilds,"Spider, Lizardman, Lizard Hunter, Giant Lizard, Lizard Shaman","venom (poisons the Druid), ranged spears, turret damage, camouflage, shields on lizardfolk",Lizard Scales,Saurian Den search spot,Scale Bulwark (wall),,,,"hidden spots (revealed near the Druid), turret HP, Bough Double Repair job",,
+The Lost Vale,2,serpentsRest,Serpent's Rest,wilds,,,,,,,,,,,
+The Lost Vale,2,fernboundCourt,Fernbound Court,wilds,,,,,,,,,,,More hidden spots than the region default
+The Lost Vale,2,whisperingCanopy,The Whispering Canopy,wilds,,,,,,,,,,,
+The Lost Vale,3,blackstoneSteps,The Blackstone Steps,wilds,Grim Lizardman,,,,,,,,,,
+The Lost Vale,3,broodmothersHollow,Broodmother's Hollow,fell,"Grim Spider, The Broodmother (mini-boss), Egg Sac",egg sacs (hatch spiders),,,,,,,,,Fell Wilds (the map always leaves a path round it)
+The Lost Vale,4,sunkenAtrium,Sunken Atrium,wilds,,,,,,,,,,,
+The Lost Vale,4,mossCrownedGate,The Moss-Crowned Gate,wilds,Grim Lizard Shaman,,,,,,,,,,
+The Lost Vale,4,glasswaterBasin,Glasswater Basin,wilds,Grim Lizard Hunter,,,,,,,,,,
+The Lost Vale,5,scaleShrine,The Scale-Shrine,fell,The High-Shaman (mini-boss),speed aura,,,,,,,,,Fell Wilds (the map always leaves a path round it)
+The Lost Vale,5,drownedObservatory,The Drowned Observatory,wilds,,,,,,,,,,,
+The Lost Vale,5,coilstoneCircle,The Coilstone Circle,wilds,Grim Giant Lizard,,,,,,,,,,
+The Lost Vale,5,rootkeeperGrove,Rootkeeper Grove,village,,,,,,,,Village (trade and craft in one stop),,,Optional node (Trader and Tinker tabs)
+The Lost Vale,6,fallenColossus,The Fallen Colossus,wilds,,,,,,,,,,,
+The Lost Vale,6,fernsea,The Fernsea,wilds,,,,,,,,,,,More hidden spots than the region default
+The Lost Vale,6,broodmothersDen,Broodmother's Den,fell,"Grim Broodmother (mini-boss), Grim Egg Sac",,,,,,,,,,Fell Wilds (the map always leaves a path round it)
+The Lost Vale,7,saurianCrossing,The Saurian Crossing,wilds,,,,,,,,,,,
+The Lost Vale,7,hollowZiggurat,The Hollow Ziggurat,wilds,,,,,,,,,,,
+The Lost Vale,7,ironspan,The Ironspan,wilds,,,,,,,,,,,
+The Lost Vale,8,shamansPerch,The Shaman's Perch,boss,The Iron Oracle (boss),"relic pylons (invulnerable while they stand), Iron Call (shields all lizardfolk, brings lizardmen)",,,,,,,,,
