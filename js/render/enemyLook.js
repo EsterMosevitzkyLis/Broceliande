@@ -8,12 +8,15 @@
 // 'shadow' draws only the ground shadow, 'body' everything but it.
 // M3b: the undead's Grims glow cold green with pale mist; a risen enemy (§3.3) keeps a muddy green
 // tint and a slightly torn look, and pulls itself up out of the mire over RISE_ANIM_TIME.
+// A status tint (slowed, Corroded: renderer.js) is a canvas filter on the pasted body, so it also
+// goes through the scratch canvas: one filtered paste, not the filter on every shape.
 
 import * as C from '../config.js';
 import { drawWolf, drawBear, drawOgre, drawStirge, drawGrimSmoke } from './entities.js';
 import { drawThrall, drawBrute, drawKnight, drawBogKing } from './undead.js';
 import { drawSpriteEnemy, hasSprite } from './sprites.js';
 import { pixelRatio } from './resolution.js';
+import { scratchCanvas } from './scratch.js';
 import { drawSpider, drawLizardman, drawHunter, drawGiantLizard, drawShaman } from './vale.js';
 import { drawBroodmother, drawEggSac, drawHighShaman, drawIronOracle } from './valeBosses.js';
 
@@ -49,19 +52,10 @@ const SMOKE = {
 const SCRATCH_SIZE = 7;     // × radius: side of the square scratch canvas round one enemy
 const SCRATCH_ANCHOR = 0.62; // its ground point sits this far down the scratch canvas
 
-const scratches = new Map(); // size → { body, tint } canvases, reused every frame
-
-function scratchPair(size) {
-  if (!scratches.has(size)) {
-    const make = () => Object.assign(document.createElement('canvas'), { width: size, height: size });
-    scratches.set(size, { body: make(), tint: make() });
-  }
-  return scratches.get(size);
-}
-
 // Draws enemy e (an entity, or anything with its fields) with its look. smoke: false leaves out a
-// Grim's smoke (small icons, where it would only shrink the creature when cropped).
-export function drawEnemyLook(ctx, e, hit, lunging, anim, { smoke = true } = {}) {
+// Grim's smoke (small icons, where it would only shrink the creature when cropped). filter: a
+// canvas filter tinting the creature (not its shadow or smoke), or null.
+export function drawEnemyLook(ctx, e, hit, lunging, anim, { smoke = true, filter = null } = {}) {
   const t = C.ENEMY_TYPES[e.type];
   const s = t.drawScale ?? 1; // drawing only (M2l §2.1), enlarged about its feet
   const d = s === 1 ? e : { ...e, radius: e.radius * s, y: e.y + e.radius * 0.5 * (1 - s) };
@@ -78,7 +72,7 @@ export function drawEnemyLook(ctx, e, hit, lunging, anim, { smoke = true } = {})
     ctx.scale(1, 0.55 + 0.45 * rising);
     ctx.translate(-d.x, -feet);
   }
-  if (!grim && !e.risen) {
+  if (!grim && !e.risen && !filter) {
     draw(ctx, d, hit, lunging, anim);
     if (rising < 1) ctx.restore();
     return;
@@ -90,30 +84,39 @@ export function drawEnemyLook(ctx, e, hit, lunging, anim, { smoke = true } = {})
   const k = pixelRatio();
   const dev = Math.ceil(d.radius * SCRATCH_SIZE * k);
   const size = dev / k;
-  const { body, tint } = scratchPair(dev);
+  const raw = scratchCanvas(dev, dev);
   const ox = Math.round(dev / 2) / k;
   const oy = Math.round(dev * SCRATCH_ANCHOR) / k;
-  const bx = body.getContext('2d');
-  bx.setTransform(1, 0, 0, 1, 0, 0);
-  bx.clearRect(0, 0, dev, dev);
+  const bx = raw.getContext('2d');
   bx.setTransform(k, 0, 0, k, 0, 0);
   draw(bx, { ...d, x: ox, y: oy, part: 'body' }, hit, lunging, anim);
   if (e.risen) tornAndMuddy(bx, ox, oy, d.radius, e.id);
   bx.setTransform(1, 0, 0, 1, 0, 0);
-  const tx = tint.getContext('2d');
-  tx.globalCompositeOperation = 'copy';
-  tx.drawImage(body, 0, 0);
-  tx.globalCompositeOperation = 'source-in';
-  tx.fillStyle = undead ? C.UNDEAD_OUTLINE_COLOR : C.GRIM_OUTLINE_COLOR;
-  tx.fillRect(0, 0, dev, dev);
-  tx.globalCompositeOperation = 'source-over';
 
   // A sprite's scratch copy lands on whole device pixels, so its pixels stay crisp.
   const left = sprite ? Math.round((d.x - ox) * k) / k : d.x - ox;
   const top = sprite ? Math.round((d.y - oy) * k) / k : d.y - oy;
   const pulse = 0.5 + 0.5 * Math.sin((anim / C.GRIM_OUTLINE_PERIOD) * Math.PI * 2 + e.id);
   const [lo, hi] = C.GRIM_OUTLINE_ALPHA;
+  // The tint filter goes on the scratch copies (one paste each), never on the main canvas.
+  const tinted = (c) => {
+    if (!filter) return c;
+    const f = scratchCanvas(dev, dev);
+    const fx = f.getContext('2d');
+    fx.filter = filter;
+    fx.drawImage(c, 0, 0);
+    return f;
+  };
+  const body = tinted(raw);
   if (grim) {
+    const outline = scratchCanvas(dev, dev);
+    const tx = outline.getContext('2d');
+    tx.drawImage(raw, 0, 0);
+    tx.globalCompositeOperation = 'source-in';
+    tx.fillStyle = undead ? C.UNDEAD_OUTLINE_COLOR : C.GRIM_OUTLINE_COLOR;
+    tx.fillRect(0, 0, dev, dev);
+    tx.globalCompositeOperation = 'source-over';
+    const tint = tinted(outline);
     ctx.save();
     ctx.globalAlpha *= lo + (hi - lo) * pulse;
     const w = C.GRIM_OUTLINE_WIDTH;

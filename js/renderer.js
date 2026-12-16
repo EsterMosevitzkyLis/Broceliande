@@ -30,6 +30,7 @@ import { drawWisp, drawWispTarget, drawWispGhost, drawWispBurst, drawSlowSpiral 
 import { isSlowed, isCorroded, isBurning } from './systems/statusSystem.js';
 import { drawEnemyLook } from './render/enemyLook.js';
 import { pixelRatio, hiResCanvas } from './render/resolution.js';
+import { newScratchFrame, drawFiltered } from './render/scratch.js';
 import { drawGroundBase } from './render/groundTextures.js';
 import { drawSpear, drawShieldBubble, drawShieldShatter, drawShamanThreads, drawTurretHpBar, drawWreck, drawDebris } from './render/vale.js'; // M6b
 import { drawEggHatch, drawRelicPulse, drawOracleWard, drawPylonLinks, drawLinkSnap, drawPylonBreak, drawPylonHpBar, drawIronCall } from './render/valeBosses.js'; // M6b §5–§6
@@ -88,6 +89,7 @@ export function createRenderer(canvas) {
   };
 
   function render(game, view) {
+    newScratchFrame();
     ctx.setTransform(pixelRatio(), 0, 0, pixelRatio(), 0, 0); // world px onto the screen-resolution canvas
     if (game.state === GameState.MAP || game.state === GameState.CROSSING) {
       // The level map (M2a §4) instead of an encounter scene (M3a §3: under the crossing dialog too).
@@ -186,15 +188,7 @@ export function createRenderer(canvas) {
     // Corroded (M2m §2.5), a teal mix of the two while both.
     // M6c §2: a camouflaged hunter as its shimmer (camoShow set by camouflageSystem.js).
     const drawEnemy = (e) => {
-      const look = (c) => {
-        const filter = enemyTintFilter(e);
-        if (filter) {
-          c.save();
-          c.filter = filter;
-        }
-        drawEnemyLook(c, knockedBack(e, anim), strikeFlash(e, anim) ? 'strike' : recent(e.lastHitTime), recent(e.lastBiteTime), anim);
-        if (filter) c.restore();
-      };
+      const look = (c) => drawEnemyLook(c, knockedBack(e, anim), strikeFlash(e, anim) ? 'strike' : recent(e.lastHitTime), recent(e.lastBiteTime), anim, { filter: enemyTintFilter(e) });
       if (e.camoShow === undefined) look(ctx);
       else drawCamouflaged(ctx, e, anim, look);
     };
@@ -212,7 +206,7 @@ export function createRenderer(canvas) {
       })),
       // M6c §1.2: fern clumps over hidden spots, parting or clearing once revealed.
       ...fernClumps(game).map(({ spot, progress }) => ({ y: spot.y + C.LOCATION_RADIUS * 0.45, draw: () => drawFernClump(ctx, spot.x, spot.y, now, progress, spot.cleared, isPrep && hover?.kind === 'hidden' && hover.index === spot.index) })),
-      ...game.turrets.map((t) => ({ y: slotBase(t).y, draw: () => drawTurretHit(ctx, recent(t.lastHitTime), () => drawTurretOfType(ctx, t, isBeingUpgraded(game, t.slotIndex), anim)) })),
+      ...game.turrets.map((t) => ({ y: slotBase(t).y, draw: () => drawTurretHit(ctx, t, recent(t.lastHitTime), (g) => drawTurretOfType(g, t, isBeingUpgraded(game, t.slotIndex), anim)) })),
       // M6d §2.7: Scale Bulwark walls across their lanes, rising from the ground.
       ...game.turrets.filter((t) => t.wall?.up).map((t) => ({ y: t.wall.y, draw: () => drawWall(ctx, t.wall, { rise: Math.min(1, t.wall.riseAge / C.WALL_RISE_TIME), frac: t.wall.hp / wallMaxHp(t), hit: game.combatTime - t.wall.lastHitTime < C.WALL_HIT_FLASH_TIME, seed: t.wall.id }) })),
       ...doubleDrawables(ctx, game, anim),
@@ -612,16 +606,16 @@ function druidPose(game) {
 
 // Where an enemy is drawn: pushed back a few px just after a Druid strike, settling over
 // STRIKE_KNOCKBACK_TIME. Its simulation position is untouched (M1f §4).
-// M6b §2.1: a turret just hit by a spear flashes pale.
-function drawTurretHit(ctx, hit, draw) {
+// M6b §2.1: a turret just hit by a spear flashes pale (a filtered paste of its drawing, made in a
+// box round its slot: render/scratch.js).
+const TURRET_FLASH_BOX = { left: 130, up: 240, down: 90 }; // px round the slot's centre
+function drawTurretHit(ctx, t, hit, draw) {
   if (!hit) {
-    draw();
+    draw(ctx);
     return;
   }
-  ctx.save();
-  ctx.filter = 'brightness(1.8) saturate(0.4)';
-  draw();
-  ctx.restore();
+  const B = TURRET_FLASH_BOX;
+  drawFiltered(ctx, 'brightness(1.8) saturate(0.4)', { x: t.x - B.left, y: t.y - B.up, w: B.left * 2, h: B.up + B.down }, draw);
 }
 
 function knockedBack(e, anim) {
