@@ -18,7 +18,7 @@ export function addFloatingText(game, text, x, y, small = false, muted = false, 
 export function addHitNumber(game, target, damage) {
   if (!C.ENEMY_DAMAGE_NUMBERS) return;
   const y = target.pylon ? target.y - target.hitHeight - 12 : target.y - target.radius * 2;
-  addFloatingText(game, `-${Number(damage.toFixed(1))}`, target.x, y, true);
+  addFloatingText(game, `-${Number(damage.toFixed(1))}`, target.x, y, true, false, C.HIT_NUMBER_COLOR);
 }
 
 // Resource floaters (M2d §1), the one component for every resource gain: one rising icon + "×N"

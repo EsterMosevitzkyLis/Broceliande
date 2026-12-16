@@ -428,6 +428,7 @@ export const VENOM_TICK_INTERVAL = 1;   // s
 export const VENOM_COLOR = '#b6ec3c';    // his HP bars while poisoned (an acid lime, apart from the healthy green)
 export const VENOM_TEXT_COLOR = '#c4f25a'; // the small damage number each venom tick shows on him
 export const HEAL_TEXT_COLOR = '#ff8f8f';  // the "+20" a Healing potion shows over him (Potions §5)
+export const HIT_NUMBER_COLOR = '#c8c8c8'; // the small damage number over an enemy on a direct hit (effects.js addHitNumber), a quiet light grey
 export const DEBUG_GRANT_GOLD = 50; // M3e §8: debug G also grants this much gold
 export const DEBUG_GRANT_AMOUNT = 10;   // G key: +this many of each resource
 export const DEBUG_DROP_MULT = 10;      // X key toggles wolf drop chances between ×1 and ×this (M1d §3)
