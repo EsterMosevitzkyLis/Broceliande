@@ -19,6 +19,7 @@ import { canTarget } from './camouflageSystem.js';
 import { wallById, damageWall } from './wallSystem.js';
 import { isDruidImmune, savedByPhoenix } from './potionSystem.js';
 import { applyVenom } from './venomSystem.js';
+import { addHitNumber } from '../effects.js';
 
 const TIMER_EPSILON = 1e-9; // s, so timers built from 1/60 s steps fire on time
 
@@ -109,9 +110,9 @@ function breatheFire(game, turret, target) {
   });
   for (const e of inCone) {
     applyBurn(game, e, stats.cone.burn, turret.id, turret.level);
-    damageEnemy(game, e, stats.damage, `${turret.type}:impact:${turret.level}`);
+    hitTarget(game, e, stats.damage, `${turret.type}:impact:${turret.level}`);
   }
-  if (target.pylon) damagePylon(game, target, stats.damage, `${turret.type}:impact:${turret.level}`); // M6b §6
+  if (target.pylon) hitTarget(game, target, stats.damage, `${turret.type}:impact:${turret.level}`); // M6b §6
   game.coneBursts.push({ x: turret.x, y: turret.y, aim, half, range, level: turret.level, type: turret.type, age: 0 }); // type: its look (M3c §4.2)
   turret.aim = aim;
   events.emit('turretFired', { type: turret.type, x: turret.x, y: turret.y });
@@ -246,8 +247,10 @@ export function damagePylon(game, pylon, damage, source = null) {
   return taken;
 }
 
-// A hit on what a turret or Vulture aims at: an enemy or a relic pylon.
+// A hit on what a turret or Vulture aims at: an enemy or a relic pylon, with its damage number
+// (none on the bound Iron Oracle or a broken pylon, which take no damage).
 export function hitTarget(game, target, damage, source = null) {
+  if (!target.bound && !target.broken) addHitNumber(game, target, damage);
   return target.pylon ? damagePylon(game, target, damage, source) : damageEnemy(game, target, damage, source);
 }
 

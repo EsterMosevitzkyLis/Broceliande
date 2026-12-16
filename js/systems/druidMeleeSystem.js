@@ -10,7 +10,7 @@ import { ActionState } from '../states.js';
 import { EnemyState } from '../entities/enemy.js';
 import { damageEnemy } from './combatSystem.js';
 import { applyItemBurn } from './statusSystem.js';
-import { addFloatingText } from '../effects.js';
+import { addHitNumber } from '../effects.js';
 import { canTarget } from './camouflageSystem.js';
 import { events } from '../events.js';
 
@@ -88,7 +88,7 @@ function impact(game) {
   target.lastKnockTime = game.combatTime; // visual knock-back only; position is not touched
   events.emit('druidImpact', { x: target.x, y: target.y });
   const damage = C.DRUID_MELEE_DAMAGE * game.stats['druid.strikeDamageMult']; // Potions §5: Fury
-  addFloatingText(game, `-${Number(damage.toFixed(1))}`, target.x, target.y - target.radius * 2, true);
+  addHitNumber(game, target, damage);
   applyItemBurn(game, target, game.stats['druid.strikeBurnDuration']); // M3c §5: Ashen Censer (first, so a killing strike burns)
   damageEnemy(game, target, damage);
 }

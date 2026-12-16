@@ -166,3 +166,5 @@ BEWILDER_REPEAT,6,TUNING - s before a Bewildering Aura can confuse the same enem
 SLOT_FILL_ALPHA,0.35,"TUNING - opacity of an empty building slot's filled circle, x its full look (1 = full). Full when hovered, highlighted for the build menu or Bough Double, during wall placement and in the editor"
 SLOT_OUTLINE_ALPHA,0.5,"TUNING - opacity of the dashed line round a building slot, x its full look (1 = full), full at the same times"
 SPOT_BASE_ALPHA,0.4,"TUNING - opacity of the oval ground shape under a search spot, x its full look (1 = full), full when hovered and in the editor"
+# Damage numbers,,
+ENEMY_DAMAGE_NUMBERS,TRUE,"Show a small damage number over an enemy (or relic pylon) on each direct hit: a Druid strike, a Squirrel bite, a turret's shot, Cinderjaw's fire cone, a Vulture's dive. Damage over time (burn, clouds, thorns, potions) never shows one. false = no damage numbers on enemies"

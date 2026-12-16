@@ -12,6 +12,15 @@ export function addFloatingText(game, text, x, y, small = false, muted = false, 
   game.floatingTexts.push({ text, x, y, age: 0, small, muted, color });
 }
 
+// The small damage number over an enemy or relic pylon on a direct hit (a Druid strike, a Squirrel
+// bite, a turret's shot or fire cone, a Vulture's dive), the hit's damage before armor. Damage over
+// time shows none. Off when globals ENEMY_DAMAGE_NUMBERS is false.
+export function addHitNumber(game, target, damage) {
+  if (!C.ENEMY_DAMAGE_NUMBERS) return;
+  const y = target.pylon ? target.y - target.hitHeight - 12 : target.y - target.radius * 2;
+  addFloatingText(game, `-${Number(damage.toFixed(1))}`, target.x, y, true);
+}
+
 // Resource floaters (M2d §1), the one component for every resource gain: one rising icon + "×N"
 // per resource gained, in resource order, FLOATER_STAGGER apart, each starting FLOATER_STACK_PX
 // higher than the last. Zero amounts are not shown; nothing at all shows "Nothing found".

@@ -4,7 +4,7 @@
 import * as C from '../config.js';
 import { SquirrelState } from '../entities/squirrel.js';
 import { add } from '../resources.js';
-import { addFloatingText, addResourceFloaters } from '../effects.js';
+import { addFloatingText, addHitNumber, addResourceFloaters } from '../effects.js';
 import { isLanded } from './dropSystem.js';
 import { events } from '../events.js';
 import { damageEnemy } from './combatSystem.js';
@@ -103,7 +103,7 @@ function strike(game, s, target) {
   game.swipes.push({ x1: s.x, y1: s.y, x2: target.x, y2: target.y, age: 0, small: true });
   target.lastStruckTime = game.combatTime;
   const damage = game.stats['squirrel.damage']; // effective (M2p, Thornwood Grip)
-  addFloatingText(game, `-${damage}`, target.x, target.y - target.radius * 2, true);
+  addHitNumber(game, target, damage);
   events.emit('squirrelStrikes', { x: s.x, y: s.y });
   damageEnemy(game, target, damage, 'squirrel');
 }
