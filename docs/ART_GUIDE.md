@@ -8,6 +8,26 @@
 > resolution (devicePixelRatio, at most 2) and scales sprites up with smoothing off, so art pixels
 > stay square and sharp.
 
+## Export checklist
+
+1. **Canvas** at the final size from the start, never resized. Draw at 1:1, using the size in this
+   guide. Search spots fit within the 90 x 90 rule.
+2. **Crisp pixels:** use a hard-edged pixel brush, with no soft or anti-aliased edges.
+3. **Transparent background:** hide or delete the Background layer before exporting.
+4. **Export:** File > Export > PNG, with "Store alpha channel" ticked.
+5. **No shadows:** don't paint shadows under creatures, allies or turrets. The game draws those, and
+   it draws the flat oval under search spots too.
+6. **Facing:** creatures face right; the game flips them. Spots and scenery are drawn as they stand.
+7. **Ground point:** know where the object touches the ground and tell Claude Code. For search spots,
+   that's the middle of the object's base, which the game centres on the oval. For creatures and
+   scenery, it's the feet or trunk base.
+8. **File name:** all lowercase, no spaces, region first if it's region-specific, for example
+   `spot_tree_01.png`, `spot_reeds_01.png`, `spot_shrub_01.png`.
+9. **Where to save it:** the PNG goes in `assets/sprites/`. Keep the .kra file elsewhere, outside the
+   game folder.
+10. **Then** tell Claude Code the file name, what it is and its ground point. It adds the sprites row
+    and links it to the right tab. Re-import whichever tabs it lists.
+
 Everything in the itch release (The Cinderwood, Hag's Causeway, The Lost Vale) that is drawn, one row
 each, built from the game's code and data. Sizes were measured from the game's drawings: each thing
 drawn alone at 1:1, its painted pixels counted (soft glows, see-through effects and ground shadows
