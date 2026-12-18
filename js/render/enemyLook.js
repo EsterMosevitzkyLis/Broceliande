@@ -57,9 +57,11 @@ const SCRATCH_ANCHOR = 0.62; // its ground point sits this far down the scratch 
 // canvas filter tinting the creature (not its shadow or smoke), or null.
 export function drawEnemyLook(ctx, e, hit, lunging, anim, { smoke = true, filter = null } = {}) {
   const t = C.ENEMY_TYPES[e.type];
-  const s = t.drawScale ?? 1; // drawing only (M2l §2.1), enlarged about its feet
-  const d = s === 1 ? e : { ...e, radius: e.radius * s, y: e.y + e.radius * 0.5 * (1 - s) };
   const sprite = hasSprite(e.type);
+  // Drawing only (M2l §2.1), enlarged about its feet. A sprite is never enlarged (pixel scale
+  // policy, docs/ART_GUIDE.md: art is drawn 1:1), so a Grim drawn from a sprite keeps its size.
+  const s = sprite ? 1 : t.drawScale ?? 1;
+  const d = s === 1 ? e : { ...e, radius: e.radius * s, y: e.y + e.radius * 0.5 * (1 - s) };
   const draw = sprite ? drawSpriteEnemy : ENEMY_DRAW[t.baseType]; // a hand-drawn sprite (enemies tab), else procedural
   const grim = t.variant === 'grim';
   const undead = UNDEAD.has(t.baseType);

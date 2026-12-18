@@ -55,8 +55,8 @@ function isWalking(e) {
   return (e.state === EnemyState.WALKING || e.state === EnemyState.APPROACHING) && e.statuses?.slowed?.mult !== 0;
 }
 
-// An enemy from its sprite: on the procedural creature's ground point and shadow; a larger drawn
-// radius (a Grim's drawScale) scales it up; a lunge on a bite moves it forward. A Grim drawn from its
+// An enemy from its sprite: on the procedural creature's ground point and shadow, at the sprite's
+// own size (a Grim's drawScale is left out, enemyLook.js); a lunge on a bite moves it forward. A Grim drawn from its
 // base type's sprite (until it has its own) is darker, with a red glow on the eye (SPRITE_EYES).
 export function drawSpriteEnemy(ctx, e, hit, lunging) {
   const t = C.ENEMY_TYPES[e.type];
