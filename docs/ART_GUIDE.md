@@ -1,5 +1,13 @@
 # Art Guide
 
+> **Pixel scale policy (decided): all world art is drawn 1:1.** One art pixel = one world pixel of
+> the 1920 x 1080 stage. This covers creatures, the Druid, summons, turrets, spots, decor, landmarks
+> and ground textures. Full-screen art (region maps, scenes, title) is drawn at 1920 x 1080. Every
+> sprite's `scale` in the sprites tab is 1 (the start-up checks warn otherwise): to make a thing
+> bigger or smaller, redraw it at the size it should show. The game renders at the screen's real
+> resolution (devicePixelRatio, at most 2) and scales sprites up with smoothing off, so art pixels
+> stay square and sharp.
+
 What every thing in the game is drawn at now, so new hand-drawn art can match it. All numbers were
 measured from the game's current procedural drawings (each thing drawn alone, its painted pixels
 counted; soft glows and ground shadows left out).
@@ -10,8 +18,8 @@ counted; soft glows and ground shadows left out).
   but the canvas renders at the screen's real resolution (up to 2 device px per CSS px), so art is
   drawn sharp at any window size rather than blurred by the browser. At a 1920 x 1080 window on a
   normal screen, 1 world px is 1 screen px; on a high-DPI screen, up to 2.
-- **Crisp pixel art:** draw at the size listed and set the sprite's `scale` to 1, or draw at exactly
-  half and set `scale` to 2. Other scales (like 1.2) make some of your pixels 1 px wide and some 2.
+- **Crisp pixel art:** draw at the size listed and leave the sprite's `scale` at 1 (the pixel scale
+  policy above). Other scales (like 1.2) make some of your pixels 1 px wide and some 2.
 - **Facing:** every procedural creature is drawn facing **right**; the game flips it when it moves
   left. Draw right-facing and put `facing` = right in the sprites tab.
 - **Anchor:** the point of the drawing that sits on the thing's position in the game. In the sprites
@@ -44,7 +52,7 @@ their own unless you want it.
 
 | Enemy | Drawn size (w x h) | Anchor ax, ay | Flies at | Main colours |
 |---|---|---|---|---|
-| wolf (current sprite) | 52 x 32 | 26, 32 |  | #656b7d, #545869, #3b373d, #7c8295 |
+| wolf (current sprite) | 44 x 27 | 22, 27 |  | #656b7d, #545869, #3b373d, #7c8295 |
 | bear (current sprite) | 70 x 47 | 32, 47 |  | (hand-drawn) |
 | ogre | 110 x 111 | 35, 111 |  | #6f7f55, #4d5a3a, #6e4a2a, #859468 |
 | stirge | 35 x 18 | 15, 36 | 18-36 px up | #4a2e38, #3a222c, #c8a090 |
@@ -76,7 +84,9 @@ their own unless you want it.
 | grimBroodmother | 113 x 71 | 55, 67 |  | #1b1121, #fd8727, #130b17, #271822 |
 | grimBroodEgg | 22 x 26 | 11, 23 |  | #ba9eaa, #ff8827, #b8a0b0, #b8a0ae |
 
-The wolf's numbers are its current sprite at scale 1.2 (the procedural wolf was about 53 x 37). The
+The wolf's numbers are its current sprite at scale 1 (it was shown at 1.2 before the pixel scale
+policy, about 52 x 32; the procedural wolf is about 54 x 28, so it now looks small: redraw it at about
+53 x 33). The
 bear's are its sprite at scale 1 (the procedural bear was 71 x 43, anchor 31, 43). The Grim rows were
 measured from the procedural drawings, before the sprites.
 
