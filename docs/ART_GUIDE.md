@@ -227,7 +227,7 @@ centre, its ground point a few px lower).
 | Name (id) | Category | Region(s) | Art now | Frame | Visible | Facing | Anchor (frame px) | Main colours | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | Tree (`tree`) | search spot | all | procedural | 50 x 72 | 46 x 68 | - | 25, 39 | #3f6e2c, #f0a066, #5a3d26, #416e2c |  |
-| Reed Patch (`reedPatch`) | search spot | all | `reeds1` | 90 x 90 | 74 x 84 | - | 45, 83 | teal pool, dark green-grey stems, brown heads | No variants yet. Anchor: the middle of the pool at its base. The procedural reed patch is 54 x 51; the sprite is taller. |
+| Reed Patch (`reedPatch`) | search spot | all | `reeds1` | 65 x 90 | 53 x 84 | - | 34, 83 | teal pool, dark green-grey stems, brown heads | No variants yet. Anchor: the middle of the pool at its base. The procedural reed patch is 54 x 51; the sprite is taller. |
 | Shrub (`shrub`) | search spot | all | procedural | 62 x 50 | 58 x 46 | - | 31, 26 | #35602f, #ece6da, #34602e, #345f2e |  |
 | Ruins (`ruins`) | search spot | all | `ruins1` | 90 x 74 | 90 x 73 | - | 45, 55 | #22272e, #21262d, #23282f, #20252c | No variants yet. The procedural ruins is 54 x 45. The sprite is about 1.7x as big: redraw smaller if it should match. |
 | Pond (`pond`) | search spot | all | `pond1` | 90 x 60 | 80 x 36 | - | 45, 45 | #2e5571, #4e5c71, #66595a, #696e81 | No variants yet. The procedural pond is 61 x 40. The sprite is wider and flatter, close in size. |
