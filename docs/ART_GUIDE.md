@@ -8,182 +8,150 @@
 > resolution (devicePixelRatio, at most 2) and scales sprites up with smoothing off, so art pixels
 > stay square and sharp.
 
-What every thing in the game is drawn at now, so new hand-drawn art can match it. All numbers were
-measured from the game's current procedural drawings (each thing drawn alone, its painted pixels
-counted; soft glows and ground shadows left out).
+Everything in the itch release (The Cinderwood, Hag's Causeway, The Lost Vale) that is drawn, one row
+each, built from the game's code and data. Sizes were measured from the game's drawings: each thing
+drawn alone at 1:1, its painted pixels counted (soft glows, see-through effects and ground shadows
+left out). Hand-drawn things show their sprite; procedural things show what the code draws today,
+which is the size to draw the art at.
 
-## How sizes work
+## How to read the tables
 
-- **World px = stage px.** The game is laid out on a 1920 x 1080 stage scaled to fit the window,
-  but the canvas renders at the screen's real resolution (up to 2 device px per CSS px), so art is
-  drawn sharp at any window size rather than blurred by the browser. At a 1920 x 1080 window on a
-  normal screen, 1 world px is 1 screen px; on a high-DPI screen, up to 2.
-- **Crisp pixel art:** draw at the size listed and leave the sprite's `scale` at 1 (the pixel scale
-  policy above). Other scales (like 1.2) make some of your pixels 1 px wide and some 2.
-- **Facing:** every procedural creature is drawn facing **right**; the game flips it when it moves
-  left. Draw right-facing and put `facing` = right in the sprites tab.
-- **Anchor:** the point of the drawing that sits on the thing's position in the game. In the sprites
-  tab, `anchorX` / `anchorY` are frame px from the frame's top left (blank = bottom centre). The
-  tables below give where the anchor falls in each measured drawing: **ax** px from the drawing's
-  left edge, **ay** px from its top edge.
-- **Shadows** are drawn by the game under creatures, so don't paint a ground shadow into a sprite.
-- **Effects** (hit flash, slow, burning, corrosion, roots, shields, the Grim outline, HP bars) are
-  drawn by the game on top of the sprite.
-- **Colours** are the drawing's main colours today, most used first. Decoration colours come from
-  the level's palette, so the same kind can be recoloured per region.
+- **Art now:** the sprite id if it is hand-drawn (sprites tab), else *procedural* (drawn by code).
+- **Frame / Visible:** *Visible* is the painted area to draw. *Frame* is the PNG frame: for a sprite,
+  its sprites tab size; for a procedural thing, a suggestion with 2 px of transparent margin on each
+  side (any margin works).
+- **Anchor (frame px):** the point that sits on the thing's position in the game, as `anchorX`,
+  `anchorY` from the frame's top left (for the suggested frames, with that 2 px margin). What the
+  point is differs per group and is said at the top of each.
+- **Facing:** draw creatures facing **right** (`facing` = right); the game flips them. Turrets and
+  scenery are drawn as they stand.
+- **Main colours:** the drawing's most-used colours today, most used first. Scenery takes its
+  level's palette, so its colours are from the level named.
+- **Shadows** under creatures, allies and turrets are drawn by the game: don't paint them in.
+  **Effects** (hit flash, slow, burning, Corrode, roots, shields, the Grim outline and smoke, HP bars,
+  range rings) are drawn by the game over the art.
 
 ## How to add art
 
 1. Save the PNG in `assets/sprites/`: a horizontal strip of frames, transparent background.
-2. Add a row to the `sprites` tab: `id`, `file`, `frames`, `frameW`, `frameH`, `scale`, `anchorX`,
-   `anchorY`, `stride` (px walked per full walk cycle, for movers) or `fps` (for loops), `facing`.
-3. Put its id in the thing's `sprite` column (the enemies tab for now; other tabs get the column as
-   their art arrives). Feature spots name theirs per region instead: see below.
+2. Add a row to the `sprites` tab: `id`, `file`, `frames`, `frameW`, `frameH`, `scale` (1),
+   `anchorX`, `anchorY`, `stride` (px walked per full walk cycle, for movers) or `fps` (for loops),
+   `facing`.
+3. Put its id where the thing names its art: the enemies tab's `sprite` column, the druid tab's
+   `sprite` keys, the features tab's `sprite_<region>` columns, or the decor tab's
+   `sprite_<region>` columns. Other things (turrets, summons, landmarks, scenes, icons) have no art
+   column yet: they need a small code change when their art arrives.
 
-Ground textures are different: tiles in `assets/textures/`, named in the `groundTextures` tab, not
-the sprites tab. See [Ground textures](#ground-textures).
+Ground textures are tiles in `assets/textures/`, named in the `groundTextures` tab instead; see
+[Ground textures](#ground-textures).
 
-## Enemies
+## 1. Creatures
 
-Anchor: the creature's feet on the ground, at its centre (the point it stands on). A flyer's body
-floats above that point (see "Flies at"). Grim variants are drawn from their base type's art with a
-glowing outline, smoke and a darker look; they are listed after the base types and don't need art of
-their own unless you want it.
+Anchor: the creature's ground point, under its centre, where its feet meet the ground. A flyer's body
+floats above its ground point, so its anchor lies below the drawing (an `anchorY` bigger than the
+frame is fine). **Grims** use their base type's art: a sprite-drawn Grim is drawn at its base
+sprite's size with a darker tint, red eye, ember outline and smoke added by the game; a procedural
+Grim is drawn larger (its `drawScale`, 1.1 for most). Their rows show the procedural Grim, for art of
+their own later.
 
-| Enemy | Drawn size (w x h) | Anchor ax, ay | Flies at | Main colours |
-|---|---|---|---|---|
-| wolf (current sprite) | 44 x 27 | 22, 27 |  | #656b7d, #545869, #3b373d, #7c8295 |
-| bear (current sprite) | 70 x 47 | 32, 47 |  | (hand-drawn) |
-| ogre | 110 x 111 | 35, 111 |  | #6f7f55, #4d5a3a, #6e4a2a, #859468 |
-| stirge | 35 x 18 | 15, 36 | 18-36 px up | #4a2e38, #3a222c, #c8a090 |
-| thrall | 28 x 37 | 13, 35 |  | #3e4a44, #46545d, #6f8290, #3e5835 |
-| brute | 52 x 55 | 24, 54 |  | #5c5e4a, #3b3c2d, #5e4127, #2b251a |
-| knight | 75 x 138 | 22, 136 |  | #7a4e30, #4a3020, #8a8a84 |
-| bogKing | 133 x 178 | 76, 172 |  | #211b14, #253836 |
-| spider | 34 x 19 | 17, 18 |  | #2a1f33, #1d1525, #120c18 |
-| lizardman | 42 x 47 | 21, 45 |  | #3f5224, #6e893d, #c4b27a, #b5542c |
-| hunter | 37 x 48 | 19, 46 |  | #3f5224, #6e893d, #c8a04a |
-| giantLizard | 79 x 28 | 43, 25 |  | #6f8a3e, #3f5224 |
-| shaman | 31 x 49 | 17, 47 |  | #6e5238, #3f5224, #4d371f, #6e883d |
-| broodmother | 109 x 67 | 53, 65 |  | #2a1c30, #1e1424, #120a16, #c8bca8 |
-| highShaman | 82 x 155 | 47, 151 |  | #5a3e2a, #7a3a24, #4e3820, #b5552c |
-| broodEgg | 18 x 22 | 9, 21 |  | #e6dcc4 |
-| ironOracle | 94 x 190 | 56, 186 |  | #26272c, #3a3e45, #1c1f24, #3f5224 |
-| grimWolf (current sprite) | 62 x 40 | 31, 38 |  | #fe8927, #48424e, #544d59, #2e2328 |
-| grimBear | 81 x 64 | 35, 62 |  | #3b2617, #24160d, #452b17, #fb8626 |
-| grimOgre | 115 x 140 | 37, 135 |  | #6f7f55, #4d5a3a, #fe8827, #6e4a2a |
-| grimStirge | 41 x 22 | 18, 39 | 17-39 px up | #fd8626, #563436, #4d2c2b, #c96926 |
-| grimThrall | 35 x 44 | 16, 40 |  | #7bdca4, #4b5d69, #2f3a42, #7ce1a6 |
-| grimBrute | 61 x 67 | 28, 64 |  | #3e4334, #28291e, #5d4127, #7cdda5 |
-| grimKnight | 78 x 156 | 24, 152 |  | #2e2018, #4e3424, #8a8a84, #7de1a7 |
-| grimSpider | 41 x 29 | 21, 26 |  | #fb8626, #261922, #1b1320, #1c131f |
-| grimLizardman | 50 x 57 | 25, 53 |  | #fb8626, #293318 |
-| grimHunter | 44 x 56 | 22, 52 |  | #fd8726, #283318, #485729, #793a23 |
-| grimGiantLizard | 91 x 36 | 49, 30 |  | #475829, #fc8726, #293318 |
-| grimShaman | 37 x 61 | 20, 57 |  | #4b3725, #fd8726, #543c26, #293318 |
-| grimBroodmother | 113 x 71 | 55, 67 |  | #1b1121, #fd8727, #130b17, #271822 |
-| grimBroodEgg | 22 x 26 | 11, 23 |  | #ba9eaa, #ff8827, #b8a0b0, #b8a0ae |
+| Name (id) | Category | Region(s) | Art now | Frame | Visible | Facing | Anchor (frame px) | Main colours | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| Wolf (`wolf`) | regular | Cinderwood | `wolfWalk` | 44 x 30 (4 frames) | 44 x 27 | right | 22, 28 | #656b7d, #7d8395, #3c383f, #666c7e | Walk cycle (4 frames, stride 34). Too small next to the procedural wolf (54 x 38): redraw at about that size. |
+| Bear (`bear`) | regular | Cinderwood | `bearWalk` | 70 x 47 (4 frames) | 70 x 47 | right | 32, 47 | #3e3c41, #2f2c31, #484247, #474247 | Walk cycle (4 frames, stride 20). The procedural bear was 70 x 43. |
+| Stirge (`stirge`) | regular, flies | Cinderwood, Hag's Causeway | procedural | 39 x 31 | 35 x 27 | right | 17, 46 | #4a2e38, #492d37, #4a2d37, #c8a090 | Flies 18 px up, bobbing. Also in Hag's Causeway. |
+| Ogre (`ogre`) | mini-boss | Cinderwood | procedural | 114 x 115 | 110 x 111 | right | 37, 113 | #6f7f55, #4d5a3a, #6e4a2a, #859468 | Swings a club (wind-up and blow). Also ends the Cinderwood: the Heartwood has no boss creature of its own, it ends with an Ogre and a Grim Ogre. |
+| Grim Wolf (`grimWolf`) | Grim regular | Cinderwood | base sprite `wolfWalk` | 44 x 30 (4 frames) | 44 x 27 | right | 22, 28 | #656b7d, #7d8395, #3c383f, #666c7e | Grim of the Wolf: drawn from `wolfWalk` at its size, nothing to draw unless it gets its own art (the procedural Grim is 63 x 46). |
+| Grim Bear (`grimBear`) | Grim regular | Cinderwood | base sprite `bearWalk` | 70 x 47 (4 frames) | 70 x 47 | right | 32, 47 | #3e3c41, #2f2c31, #484247, #474247 | Grim of the Bear: drawn from `bearWalk` at its size, nothing to draw unless it gets its own art (the procedural Grim is 81 x 64). |
+| Grim Stirge (`grimStirge`) | Grim regular, flies | Cinderwood, Hag's Causeway | procedural (from its base type) | 45 x 40 | 41 x 36 | right | 20, 50 | #4d2c2c, #4d2c2b, #533337, #4e3037 | Grim of the Stirge. Flies too. |
+| Grim Ogre (`grimOgre`) | Grim mini-boss | Cinderwood | procedural (from its base type) | 119 x 144 | 115 x 140 | right | 39, 137 | #6f7f55, #4d5a3a, #6e4a2a, #5a4430 | Grim of the Ogre. |
+| Drowned Thrall (`thrall`) | regular | Hag's Causeway | procedural | 32 x 41 | 28 x 37 | right | 15, 37 | #3e4a44, #6f8290, #46545e, #3f5e30 | Rises again from its body once (risen dead, muddy tint added by the game). Raised by the Bog King. |
+| Mirebound Brute (`brute`) | regular | Hag's Causeway | procedural | 56 x 59 | 52 x 55 | right | 26, 56 | #5c5e4a, #3b3d2e, #5e4026, #2c2419 | Splash blow. Rises again like the Thrall. |
+| The Drowned Knight (`knight`) | mini-boss | Hag's Causeway | procedural | 78 x 142 | 74 x 138 | right | 24, 138 | #7a4e30, #4a3020, #8a8a84, #a06a40 | Rises again like the Thrall. |
+| The Bog King (`bogKing`) | boss | Hag's Causeway | procedural | 137 x 182 | 133 x 178 | right | 78, 174 | #211b14, #5a3e24, #3a3024, #cfc4a8 | Region boss. Rises out of the peat at his entrance (code), raises Thralls. |
+| Grim Drowned Thrall (`grimThrall`) | Grim regular | Hag's Causeway | procedural (from its base type) | 39 x 48 | 35 x 44 | right | 18, 42 | #2f3a42, #4c5d6a, #4b5c69, #3e4a44 | Grim of the Drowned Thrall. |
+| Grim Mirebound Brute (`grimBrute`) | Grim regular | Hag's Causeway | procedural (from its base type) | 65 x 71 | 61 x 67 | right | 30, 66 | #3e4234, #272a1f, #5e4026, #2c2419 | Grim of the Mirebound Brute. |
+| Grim Drowned Knight (`grimKnight`) | Grim mini-boss | Hag's Causeway | procedural (from its base type) | 82 x 160 | 78 x 156 | right | 26, 154 | #2e2018, #4e3424, #8a8a84, #7ee0a8 | Grim of the Drowned Knight. |
+| Spider (`spider`) | regular | Lost Vale | procedural | 38 x 23 | 34 x 19 | right | 19, 20 | #2a1f33, #1e1626, #291e32, #1d1525 | Swarm. Its bite poisons the Druid (venom, code). |
+| Lizardman (`lizardman`) | regular | Lost Vale | procedural | 46 x 51 | 42 x 47 | right | 23, 47 | #3f5224, #6f8a3e, #c4b27a, #8c8a80 |  |
+| Lizard Hunter (`hunter`) | regular | Lost Vale | procedural | 41 x 51 | 37 x 47 | right | 21, 47 | #3f5224, #6f8a3e, #c8a04a, #c4b27a | Throws spears that also hit turrets (see projectiles). Camouflaged: fades in the ferns (code). |
+| Giant Lizard (`giantLizard`) | regular | Lost Vale | procedural | 83 x 32 | 79 x 28 | right | 45, 27 | #6f8a3e, #3f5224, #b5552c, #c4b27a |  |
+| Lizard Shaman (`shaman`) | regular | Lost Vale | procedural | 35 x 52 | 31 x 48 | right | 19, 49 | #6e5238, #3f5224, #6f8a3e, #9b7941 | Shields allies (the bubble and threads are code). |
+| Egg Sac (`broodEgg`) | egg sac (stationary) | Lost Vale | procedural | 22 x 27 | 18 x 23 | right | 11, 24 | #e6dcc4, #c3ae9a, #c0aa96, #dbcdb7 | Laid by the Broodmother, stands still and hatches Spiders (the hatch is code). |
+| The Broodmother (`broodmother`) | mini-boss | Lost Vale | procedural | 113 x 71 | 109 x 67 | right | 55, 67 | #2a1c30, #1e1424, #120a16, #c8bca8 | Lays egg sacs. Its bite poisons. |
+| The High-Shaman (`highShaman`) | mini-boss | Lost Vale | procedural | 86 x 159 | 82 x 155 | right | 49, 153 | #5a3e2a, #4e3820, #7a3a24, #c8a04a | Raises the relic (pulse is code). |
+| The Iron Oracle (`ironOracle`) | boss | Lost Vale | procedural | 98 x 193 | 94 x 189 | right | 58, 188 | #26272c, #3a3f46, #1c1f24, #6f8a3e | Region boss. Stands on his perch, linked to the relic pylons (links are code). |
+| Grim Spider (`grimSpider`) | Grim regular | Lost Vale | procedural (from its base type) | 45 x 34 | 41 x 30 | right | 23, 29 | #1a1220, #1e1626, #1a121f, #120c18 | Grim of the Spider. |
+| Grim Lizardman (`grimLizardman`) | Grim regular | Lost Vale | procedural (from its base type) | 54 x 61 | 50 x 57 | right | 27, 55 | #283318, #7a2f1c, #e2d6b6, #46582a | Grim of the Lizardman. |
+| Grim Lizard Hunter (`grimHunter`) | Grim regular | Lost Vale | procedural (from its base type) | 48 x 60 | 44 x 56 | right | 24, 54 | #283318, #46582a, #283317, #7a3a24 | Grim of the Lizard Hunter. |
+| Grim Giant Lizard (`grimGiantLizard`) | Grim regular | Lost Vale | procedural (from its base type) | 95 x 39 | 91 x 35 | right | 51, 32 | #46582a, #283318, #465829, #997429 | Grim of the Giant Lizard. |
+| Grim Lizard Shaman (`grimShaman`) | Grim regular | Lost Vale | procedural (from its base type) | 41 x 65 | 37 x 61 | right | 22, 59 | #4a3626, #283318, #ff8928, #4e3820 | Grim of the Lizard Shaman. |
+| Grim Egg Sac (`grimBroodEgg`) | Grim egg sac (stationary) | Lost Vale | procedural (from its base type) | 26 x 30 | 22 x 26 | right | 13, 25 | #b8a0b0, #b89fae, #b99fac, #b8a0af | Grim of the Egg Sac. |
+| Grim Broodmother (`grimBroodmother`) | Grim mini-boss | Lost Vale | procedural (from its base type) | 117 x 75 | 113 x 71 | right | 57, 69 | #1a1020, #1e1424, #120a16, #e6dcc4 | Grim of the Broodmother. |
+| Pebble (`pebble`) | projectile | all | procedural | 18 x 16 | 14 x 12 | its flight direction | 9, 8 | #c9c2b2, #4a443a, #b5afa0, #686157 | The Pebble Sprinkler's shot, with a short trail (code). Anchor: its centre. |
+| Toader pellet (`pellet`) | projectile | all | procedural | 14 x 14 | 10 x 10 | - | 7, 7 | #8f4fc4, #d6b3f0, #9151c5, #cca5ea | The Poison Toader's shot; bursts into a poison cloud (code). Anchor: its centre. |
+| Hunter spear (`spear`) | projectile | Lost Vale | procedural | 36 x 10 | 32 x 6 | its flight direction (drawn pointing right) | 23, 5 | #dcd0af, #d1c5a4, #dbcfae, #d0c4a4 | Thrown by Lizard Hunters; it can hit turrets. Anchor: near the tip. |
+| Relic pylon (`relicPylon`) | boss prop | Lost Vale (Shaman's Perch) | procedural | 52 x 87 | 48 x 83 | - | 26, 85 | #5c665a, #2c3036, #7c8a74, #cfd8e2 | Three stand in the Iron Oracle's level; they take hits and break. Anchor: its base. |
+| Relic pylon, broken | boss prop | Lost Vale (Shaman's Perch) | procedural | 94 x 45 | 90 x 41 | - | 26, 39 | #5c665a, #2c3036, #7c8a74, #383d44 | Its rubble once broken, same anchor. |
 
-The wolf's numbers are its current sprite at scale 1 (it was shown at 1.2 before the pixel scale
-policy, about 52 x 32; the procedural wolf is about 54 x 28, so it now looks small: redraw it at about
-53 x 33). The
-bear's are its sprite at scale 1 (the procedural bear was 71 x 43, anchor 31, 43). The Grim rows were
-measured from the procedural drawings, before the sprites.
+## 2. The Druid and allies
 
-## Turrets
+Anchor for the Druid and summons: the ground point under them (a flying Vulture floats above it).
+Anchor for turrets, the slot pad and wrecks: the **build location's centre** (each location is a
+38 px radius circle; turret art is designed for a 45 px footprint and scaled to it by the game today,
+so a sprite should simply be drawn at the size listed).
 
-Turrets stand on a slot pad at a build location. Anchor for both: the **location centre**. The pad
-is drawn under every turret. Turret drawings grow with level (bands, rings and crowns are added);
-levels 4 and 5 are mostly the same size. Sizes are on screen (the spot art is designed for a 45 px
-footprint and scaled by 0.844 to the 38 px location radius).
+| Name (id) | Category | Region(s) | Art now | Frame | Visible | Facing | Anchor (frame px) | Main colours | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| Druid (`druidStill`) | the Druid | all | `druidStill` | 73 x 104 | 51 x 104 | right | 39, 104 | #454a51, #454d56, #1c1c1c, #646973 | In battle only (Prep and Combat). The druid tab can name a sprite per action (`spriteIdle`, `spriteWalk`, `spriteStrike`, `spriteCast`, `spriteHit`, `spriteDeath`); until then the game moves the still frame. The procedural Druid is 45 x 80. |
+| Bough Double (`double`) | summon | all | `druidStill` (tinted by the game) | 73 x 104 | 51 x 104 | right | 39, 104 | #454a51, #454d56, #1c1c1c, #646973 | The Druid's sprite, brown and see-through. No art of its own needed. |
+| Vulture, landed (`vulture`) | summon | all | procedural | 66 x 45 | 62 x 41 | right | 34, 37 | #2f2019, #4a3326, #e9e2d2, #d98b80 | Pecks while landed. |
+| Vulture, flying | summon | all | procedural | 66 x 38 | 62 x 34 | right | 34, 63 | #4a3326, #e9e2d2, #d98b80, #e3c15a | Flies 26 px up and dives; wings beat (code). |
+| Squirrel (`squirrel`) | summon | all | procedural | 55 x 60 | 51 x 56 | right | 31, 51 | #a0623a, #8b5530, #c58a5a, #e6cfa6 | Runs to drops and bites enemies. |
+| Elder Squirrel | summon (potion) | all | procedural | 69 x 78 | 65 x 74 | right | 39, 67 | #b4b0aa, #8e8a86, #f1ede4, #efe9dc | From the Burrowcall potion: the Squirrel at 1.3x in silver with a faint glow. |
+| Slow Wisp (`slowWisp`) | summon | all | procedural | 38 x 38 | 34 x 34 | its flight direction | 13, 19 | #cddff1, #d3e3f3, #deeaf6, #dbe8f5 | A glowing orb with a fading trail (code). Anchor: its centre. |
+| Reeva | familiar | all | none on the battlefield | - | - | - | - | - | The Druid's raven, a telepathic voice in dialogue only: Reeva's art is the dialogue portrait (group 4). |
+| Slot pad (empty build spot) | turret base | all | procedural | 56 x 41 | 52 x 37 | - | 28, 5 | (see-through) | Drawn under every turret, see-through (its opacity is set in globals). |
+| Pebble Sprinkler level 1 (`sprinkler`) | turret | all | procedural | 46 x 56 | 42 x 52 | as it stands | 23, 35 | #5b3d22, #8a6236, #4a3a2c, #896235 | Turns to aim (drawn facing up). One sprite per level. |
+| Pebble Sprinkler level 2 (`sprinkler`) | turret | all | procedural | 54 x 70 | 50 x 66 | as it stands | 27, 35 | #e8c547, #5b3d22, #4a3a2c, #8a6236 | One sprite per level. |
+| Pebble Sprinkler level 3 (`sprinkler`) | turret | all | procedural | 62 x 74 | 58 x 70 | as it stands | 31, 36 | #8fd8ff, #5b3d22, #4a3a2c, #8a6236 | One sprite per level. |
+| Pebble Sprinkler level 4 (`sprinkler`) | turret | all | procedural | 72 x 77 | 68 x 73 | as it stands | 36, 36 | #8fd8ff, #d9dee6, #5b3d22, #8a6236 | One sprite per level. Level name: Hailstone. |
+| Pebble Sprinkler level 5 (`sprinkler`) | turret | all | procedural | 72 x 77 | 68 x 73 | as it stands | 36, 36 | #8fd8ff, #ffd23f, #5b3d22, #8a6236 | One sprite per level. Level name: Stormspinner. Levels 4 and 5 are the same size today. |
+| Poison Toader level 1 (`toader`) | turret | all | procedural | 44 x 36 | 40 x 32 | as it stands | 22, 18 | #4f8a3c, #9cc46a, #a173c4, #2b4a22 | Mouth opens on each shot. One sprite per level. |
+| Poison Toader level 2 (`toader`) | turret | all | procedural | 54 x 53 | 50 x 49 | as it stands | 27, 18 | #4f8a3c, #9cc46a, #a173c4, #2b4a22 | One sprite per level. |
+| Poison Toader level 3 (`toader`) | turret | all | procedural | 62 x 64 | 58 x 60 | as it stands | 31, 26 | #4f8a3c, #9cc46a, #a173c4, #6c3d8c | One sprite per level. |
+| Poison Toader level 4 (`toader`) | turret | all | procedural | 72 x 70 | 68 x 66 | as it stands | 36, 29 | #4f8a3c, #9cc46a, #a173c4, #6c3d8c | One sprite per level. Level name: Bog Belcher. |
+| Poison Toader level 5 (`toader`) | turret | all | procedural | 72 x 70 | 68 x 66 | as it stands | 36, 29 | #9cc46a, #4f8a3c, #a173c4, #9cdb6a | One sprite per level. Level name: Rotmaw. Levels 4 and 5 are the same size today. |
+| Cinderjaw level 1 (`cinderjaw`) | turret | Cinderwood, Lost Vale | procedural | 44 x 41 | 40 x 37 | as it stands | 19, 22 | #6d675c, #6f6c4c, #4d4b34, #8c867a | Turns to aim; breathes a fire cone (code). One sprite per level. |
+| Cinderjaw level 2 (`cinderjaw`) | turret | Cinderwood, Lost Vale | procedural | 54 x 57 | 50 x 53 | as it stands | 27, 22 | #6d675c, #4d4b34, #8c867a, #6f6c4c | One sprite per level. |
+| Cinderjaw level 3 (`cinderjaw`) | turret | Cinderwood, Lost Vale | procedural | 62 x 62 | 58 x 58 | as it stands | 31, 24 | #6d675c, #4d4b34, #8c867a, #6f6c4c | One sprite per level. |
+| Cinderjaw level 4 (`cinderjaw`) | turret | Cinderwood, Lost Vale | procedural | 72 x 65 | 68 x 61 | as it stands | 36, 24 | #6d675c, #4d4b34, #8c867a, #ffb260 | One sprite per level. Level name: Searing Maw. |
+| Cinderjaw level 5 (`cinderjaw`) | turret | Cinderwood, Lost Vale | procedural | 72 x 65 | 68 x 61 | as it stands | 36, 24 | #6d675c, #8c867a, #4d4b34, #ffb260 | One sprite per level. Level name: Inferno Jaw. Levels 4 and 5 are the same size today. |
+| Peatjaw level 1 (`peatjaw`) | turret | Hag's Causeway (replaces the Cinderjaw) | procedural | 44 x 41 | 40 x 37 | as it stands | 19, 22 | #4a3c2e, #4e4632, #342e20, #6a8a4a | The Cinderjaw's Hag's Causeway form. One sprite per level. |
+| Peatjaw level 2 (`peatjaw`) | turret | Hag's Causeway (replaces the Cinderjaw) | procedural | 54 x 57 | 50 x 53 | as it stands | 27, 22 | #4a3c2e, #342e20, #6a8a4a, #4e4632 | One sprite per level. |
+| Peatjaw level 3 (`peatjaw`) | turret | Hag's Causeway (replaces the Cinderjaw) | procedural | 62 x 62 | 58 x 58 | as it stands | 31, 24 | #4a3c2e, #342e20, #6a8a4a, #4e4632 | One sprite per level. |
+| Peatjaw level 4 (`peatjaw`) | turret | Hag's Causeway (replaces the Cinderjaw) | procedural | 72 x 65 | 68 x 61 | as it stands | 36, 24 | #4a3c2e, #342e20, #6a8a4a, #d86a3a | One sprite per level. Level name: Smoulder Maw. |
+| Peatjaw level 5 (`peatjaw`) | turret | Hag's Causeway (replaces the Cinderjaw) | procedural | 72 x 65 | 68 x 61 | as it stands | 36, 24 | #4a3c2e, #6a8a4a, #342e20, #d86a3a | One sprite per level. Level name: Bogfire Jaw. Levels 4 and 5 are the same size today. |
+| Scale Bulwark level 1 (`bulwark`) | turret | Lost Vale (region 3 on) | procedural | 40 x 38 | 36 x 34 | as it stands | 20, 19 | #6b675d, #8a8576, #66803c, #4f6a34 | Raises a wall across its lane (below). One sprite per level. |
+| Scale Bulwark level 2 (`bulwark`) | turret | Lost Vale (region 3 on) | procedural | 54 x 54 | 50 x 50 | as it stands | 27, 19 | #6b675d, #8a8576, #66803c, #4f6a34 | One sprite per level. |
+| Scale Bulwark level 3 (`bulwark`) | turret | Lost Vale (region 3 on) | procedural | 62 x 62 | 58 x 58 | as it stands | 31, 24 | #6b675d, #8a8576, #c8d888, #66803c | One sprite per level. |
+| Scale Bulwark level 4 (`bulwark`) | turret | Lost Vale (region 3 on) | procedural | 72 x 65 | 68 x 61 | as it stands | 36, 24 | #6b675d, #c8d888, #8a8576, #66803c | One sprite per level. Level name: Shieldscale Rampart. |
+| Scale Bulwark level 5 (`bulwark`) | turret | Lost Vale (region 3 on) | procedural | 72 x 70 | 68 x 66 | as it stands | 36, 29 | #6b675d, #c8d888, #8a8576, #66803c | One sprite per level. Level name: Thornscale Bastion. Levels 4 and 5 are the same size today. |
+| Scale Bulwark wall | turret wall | Lost Vale | procedural | 130 x 47 | 126 x 43 | across the lane | 65, 35 | #66803c, #94884a, #7f8f42, #4f6a34 | Rows of overlapping 15 px scales along a curve spanning the corridor (95 to 125 px wide), 30 px high, rising from the ground; it follows the lane's direction, so art would be one scale (about 15 x 15) the game repeats. Measured across a 110 px corridor. Cracks as it weakens (code). |
+| Turret wreck | turret, broken | Lost Vale (turrets hit by spears) | procedural | 37 x 21 | 33 x 17 | - | 21, 0 | #7a766c, #3a2c1e, #4c4942, #5e4a34 | Planks, stones and a bent cup on the slot once a turret is destroyed; the same for every turret type. Anchor: the location centre (the pile lies just below it). |
 
-| Thing | Drawn size (w x h) | Anchor ax, ay | Main colours |
-|---|---|---|---|
-| Slot pad (empty build spot) | 52 x 38 | 26, 4 | #e5dbb3, #ddd3ac, #d5cba5, #b4aa89 |
-| Pebble Sprinkler level 1 | 42 x 52 | 21, 33 | #5b3d22, #8a6236, #4a3a2c |
-| Pebble Sprinkler level 2 | 50 x 66 | 25, 33 | #e8c547, #5b3d22, #8a6236, #4a3a2c |
-| Pebble Sprinkler level 3 | 58 x 70 | 29, 34 | #8fd8ff, #5b3d22, #8a6236, #4a3a2c |
-| Pebble Sprinkler level 4 | 68 x 73 | 34, 34 | #8fd8ff, #d9dee6, #5b3d22, #8a6236 |
-| Pebble Sprinkler level 5 | 68 x 73 | 34, 34 | #8fd8ff, #ffd23f, #5b3d22, #8a6236 |
-| Poison Toader level 1 | 40 x 32 | 20, 16 | #4f8a3c, #9cc46a, #a173c4, #2b4a22 |
-| Poison Toader level 2 | 50 x 49 | 25, 16 | #4f8a3c, #9cc46a, #a173c4, #9cd96b |
-| Poison Toader level 3 | 58 x 60 | 29, 24 | #4f8a3c, #a173c4, #9cc46a, #9cd96b |
-| Poison Toader level 4 | 68 x 66 | 34, 27 | #4f8a3c, #a173c4, #9cc46a, #9cd96b |
-| Poison Toader level 5 | 68 x 66 | 34, 27 | #a173c3, #4f8a3c, #9cc46a, #9cd96b |
-| Cinderjaw level 1 | 43 x 37 | 17, 20 | #6d675c, #6e6b4c, #4d4b34, #8b8579 |
-| Cinderjaw level 2 | 51 x 53 | 25, 20 | #6d675c, #766d49, #4d4b34, #6e6b4b |
-| Cinderjaw level 3 | 58 x 58 | 29, 22 | #6d675c, #c2642b, #4d4b34, #f8a859 |
-| Cinderjaw level 4 | 68 x 61 | 34, 22 | #c2632a, #6d675c, #f8a859, #4d4b34 |
-| Cinderjaw level 5 | 68 x 61 | 34, 22 | #c2632a, #6d675c, #f8a859, #4d4b34 |
-| Peatjaw level 1 | 43 x 37 | 17, 20 | #483c2d, #4e4632, #342e20, #6a894a |
-| Peatjaw level 2 | 51 x 53 | 25, 20 | #493b2d, #4e4632, #342e20, #6a894a |
-| Peatjaw level 3 | 58 x 58 | 29, 22 | #483b2c, #8a3a1a, #d56839, #342e20 |
-| Peatjaw level 4 | 68 x 61 | 34, 22 | #483b2c, #8a3a19, #d56839, #a74c25 |
-| Peatjaw level 5 | 68 x 61 | 34, 22 | #493b2c, #8a3a19, #d56839, #392b1b |
-| Scale Bulwark level 1 | 36 x 34 | 18, 17 | #6b675d, #898476, #3a4622, #47562a |
-| Scale Bulwark level 2 | 50 x 50 | 25, 17 | #6b675d, #898476, #3a4622, #859a48 |
-| Scale Bulwark level 3 | 58 x 58 | 29, 22 | #6b675d, #7e9943, #c6d686, #849b47 |
-| Scale Bulwark level 4 | 68 x 61 | 34, 22 | #7e9943, #6b675d, #c5d685, #849b47 |
-| Scale Bulwark level 5 | 68 x 66 | 34, 27 | #6b675d, #7e9943, #c5d685, #849b47 |
+## 3. World
 
-Turrets that aim (the Pebble Sprinkler, the Cinderjaw) turn toward their target; the measured
-drawing faces up.
-
-## The Druid and summons
-
-Anchor: the thing's position. The Druid's feet are about 19 px below his anchor; a flying Vulture
-floats 27-61 px above its anchor.
-
-| Thing | Drawn size (w x h) | Anchor ax, ay | Faces | Main colours |
-|---|---|---|---|---|
-| Druid (current sprite) | 73 x 104 | 39, 104 (his feet) | right | (hand-drawn) |
-| Bough Double (the Druid's sprite, brown and see-through) | 73 x 104 | 39, 104 | right | (tinted by the game) |
-| Vulture, landed | 62 x 41 | 32, 35 | right | #4a3326, #2f2019, #e9e2d2, #d98b80 |
-| Vulture, flying | 62 x 34 | 32, 61 | right | #4a3326, #e9e2d2, #d98b80 |
-| Squirrel | 53 x 56 | 31, 49 | right | #a0623a, #8b5530, #c58a5a, #e6cfa6 |
-| Slow Wisp (a glowing orb) | 36 x 36 | 12, 18 | its flight direction | #c5daf2, #d7e6f4 |
-
-**The Druid's sprite** (`druidStill`, the druid tab's `sprite`): in battle only (Prep and Combat, and his
-Bough Doubles); the region map token, the scenes and the dialogue portraits keep their drawings. Anchor
-at his feet, facing right; the game flips him to face left. The procedural Druid was 45 x 81 with his
-staff; the sprite (73 x 104) is drawn at scale 1, so he stands taller, and his HP bar sits above its frame. The druid tab can name a sprite per action (`spriteIdle`,
-`spriteWalk`, `spriteStrike`, `spriteCast`, `spriteHit`, `spriteDeath`), each a sprites tab row with
-its frames (a walk with `stride`, the others with `fps`; a death plays its frames over the fall). An
-action left blank uses `sprite` with a small whole-pixel code motion: a breathing bob, a walking bob
-and lean, a lunge on a strike, a lift on a cast, the hit flash, and the old tip-over at a Defeat.
-
-Elder Squirrels (the Burrowcall potion) are the squirrel at 1.3x, in silver.
-
-## Feature spots (searchable)
-
-**Hand-drawn spots:** the features tab's `sprite_<region>` columns (`sprite_cinderwood`,
-`sprite_hags`, `sprite_vale`) name a feature's sprite in that region; a region left blank keeps the
-procedural drawing. Several ids separated by commas are variants, one picked per spot by the layout.
-The picture is centred on the spot (at its scale, up to about 90 x 90 px). Put its anchor where the
-object stands on the ground (blank = bottom centre), in the middle of its footprint, not at the front
-edge of the picture: the game centres a flat 94 x 36 px oval on that point (brighter on hover, gone
-once searched), the same for every search spot, so the object stands in the middle of it. A click
-anywhere on the picture or oval picks it. Today: ruins (`ruins1`, anchor 45, 55) and pond (`pond1`,
-still the ruins art, anchor 45, 45) in every region.
-
-The procedural drawings: anchor the location centre; the feature's base (where it meets the ground)
-is the given px below it, and the same oval is centred on that base.
-
-| Feature | Drawn size (w x h) | Anchor ax, ay | Base below anchor | Main colours |
-|---|---|---|---|---|
-| tree | 46 x 74 | 23, 37 | 30 px | #3f6e2c, #f0a066, #4a4530, #593d26 |
-| reedPatch | 54 x 52 | 27, 27 | 13 px | #3f6f8f, #6f8f3a, #6b4428, #44728a |
-| shrub | 58 x 48 | 29, 24 | 17 px | #35602f, #ece6da, #4a4530 |
-| ruins | 54 x 52 | 27, 26 | 19 px | #8a877c, #4a4530, #5f5d55 |
-| pond | 62 x 40 | 31, 20 | 0 px | #3f6f8f, #56704a, #6c9ab7 |
-| peatBog | 54 x 40 | 27, 21 | 3 px | #2e2419, #3a2b1c, #1c2a2a |
-| saurianDen | 52 x 31 | 26, 14 | 5 px | #4a3b26, #5e4b30, #6c5233, #17110a |
-
-## Ground textures
+### Ground textures
 
 The battle ground can be hand-painted: tiled textures replace the procedural floor and corridors
 where the `groundTextures` tab names them. Decoration, search spots, mire, streams and flat patches
 (water, mist, ash) are still drawn by the game on top.
+
+| Region | Art now | Tiles | Main colours today | Notes |
+|---|---|---|---|---|
+| Cinderwood | hand-painted (`groundTextures` row `cinderwood`) | `cinder_ground.png`, `cinder_patch_a.png`, `cinder_patch_b.png`, `cinder_lane.png`, 512 x 512 each | - | Transition `smooth`. |
+| Hag's Causeway | procedural | ground, patch A, patch B, lane: 512 x 512 each, seamless | floor #2c3a32, corridor #5a5c4c, edge #2a2c24 (from Tallow Fen) | Each level has its own palette in its map file; a region row covers them all, a level row overrides it. |
+| Lost Vale | procedural | ground, patch A, patch B, lane: 512 x 512 each, seamless | floor #20402a, corridor #5a5434, edge #263220 (from Emerald Gully) | Each level has its own palette in its map file; a region row covers them all, a level row overrides it. |
 
 | Slot | Column | Size | Where it goes |
 |---|---|---|---|
@@ -192,9 +160,7 @@ where the `groundTextures` tab names them. Decoration, search spots, mire, strea
 | Patch B | `patchB` | 512 x 512, seamless | the same, with its own areas (drawn over patch A) |
 | Lane | `lane` | 512 x 512, seamless | the corridors and the Druid's clearing |
 
-Files go in `assets/textures/` (the Cinderwood's: `cinder_ground.png`, `cinder_patch_a.png`,
-`cinder_patch_b.png`, `cinder_lane.png`). Every tile is drawn **1:1 with world px** from the stage's
-top left, never scaled or rotated, so one painted pixel is one world px.
+Every tile is drawn **1:1 with world px** from the stage's top left, never scaled or rotated.
 
 **The tab.** One row per region (`id` = the region), plus optional rows for single levels (`id` =
 the level), whose filled cells override their region's. Per layer: the file, an optional `Tint`
@@ -207,163 +173,256 @@ the level), whose filled cells override their region's. Per layer: the file, an 
   a patch and the ground is.
 - `laneFadeWidth`: px. The lane texture is at full strength in the corridor's middle, starts fading
   this far inside the corridor's edge and is gone this far past it. The middle 40% of the corridor
-  always stays at full strength. `laneEdgeNoise`: px, a gentle wobble of the edge so it isn't a
-  perfect line.
+  always stays at full strength. `laneEdgeNoise`: px, a gentle wobble of the edge.
 
 **How it is blended.** The patches follow a seeded noise field over the whole stage (each level gets
-its own, the same every time), so they are irregular areas with wide, gradual edges, never blobs.
-The lane follows the corridors' shape as one piece, so curves and joins have no seams, and it has no
-darker rim or outline. Every blend is worked out on the textures' own pixel grid, so a dither
-pattern lines up with your pixels. A blank file, or one that isn't there yet, keeps that part
-procedural (without a ground texture the patches are dropped too); the console says which files are
-missing. Corridors are 95 to 125 px wide, depending on the level.
+its own, the same every time), so they are irregular areas with wide, gradual edges. The lane
+follows the corridors' shape as one piece, so curves and joins have no seams, and it has no darker
+rim. Every blend is worked out on the textures' own pixel grid, so a dither pattern lines up with
+your pixels. A blank file, or one that isn't there yet, keeps that part procedural (without a ground
+texture the patches are dropped too). Corridors are 95 to 125 px wide, depending on the level.
 
-**Painting tips.**
-- Make every tile seamless: its left edge must continue into its right, its top into its bottom.
-  Avoid one striking detail that repeats visibly every 512 px.
-- Keep the contrast gentle. The ground sits under everything; units, spots and effects must read
-  on top of it.
-- Keep ground, patch and lane textures fairly close in value (lightness), told apart more by hue
-  and texture than by brightness, so the dithered transitions look like natural mixing rather than
-  a checkerboard.
-- The lane should still be clearly the walkable path: a little lighter or smoother than the ground
-  is enough.
-- Paint on a fully opaque tile (no transparency).
-- Shown at 1 or 2 screen px per world px, the pixels stay square. At an in-between window scale
-  (for example 1.5) some art pixels come out wider than others.
+**Painting tips.** Make every tile seamless and avoid one striking detail that repeats visibly every
+512 px. Keep the contrast gentle: units, spots and effects must read on top. Keep ground, patch and
+lane textures close in value, told apart more by hue and texture, so dithered transitions look like
+natural mixing. The lane should still read as the walkable path. Paint fully opaque tiles.
 
-## Decoration
+### The mire and other ground shapes
 
-Anchor: the object's base point (its x, y in the map file). Sizes are for the median object of each
-kind in the map files. Every object's `scale` in its map file is a multiplier of its kind's default
-size, 1 at the default ("Scale range" shows the spread in the map files). A landmark's default size
-is in px (config.js `DECOR.landmarkSize`, shown in brackets): its `scale` is still a multiplier,
-normally 1, never the px size. Colours are from the level named, since decoration takes its
-level's palette.
+| Thing | Region(s) | Art now | Size | Notes |
+|---|---|---|---|---|
+| Mire | Hag's Causeway | procedural | patches on a 16 px cell grid, each cell a round dab, deeper cells darker, with bubbles | Placed per level in its map file (the map editor paints it). Drops sink into it (the sink is code). A texture for it would be a new ground slot (code). |
+| Ground patches, mist, water, streams, the Sallow Mere, ash pits | all (ash pits: Cinderwood) | procedural | per object in the map files | Flat shapes on the ground under everything, coloured by the level's palette. |
 
-**Hand-drawn scenery.** A decoration kind can be drawn from sprites, per region:
-- Save the PNG in `assets/sprites/` (a single still frame, transparent background) and add a row to
-  the `sprites` tab.
-- In the `decor` tab, the kind's row (`id` = the map files' type, e.g. `tree`) names its sprites in
-  that region's `sprite_<region>` column. Several ids separated by commas are variants. Each object
-  picks one from where it stands, so it looks the same every run, or the map editor sets one per
-  object (the Sprite button: auto or a named sprite). A blank cell keeps the procedural drawing there.
-- **Anchor convention:** put the anchor (`anchorX`, `anchorY`) where the object meets the ground:
-  a tree's trunk base, a rock's or stump's bottom middle, a building's front wall at the ground.
-  That point sits on the object's x, y in the map and is its depth: things whose ground point is
-  lower on the screen are drawn in front of it.
-- Leave transparent margin round the drawing if you like. Its footprint, which keeps decoration
-  off corridors and spots, comes from the visible pixels only (a circle round them).
-- It is drawn at the sprite's own `scale` and mirrored when the object is flipped. A map object's
-  scale is left out so the pixels stay crisp, so draw each variant at the size it should appear.
-- The Cinderwood's trees (`tree`) use `cinderTree1` (90 x 90 frame, about 56 x 56 visible, anchor
-  45, 71). The procedural tree they replace is about 52 x 87 at scale 1.
+### Search spots
 
-| Kind | Objects in maps | Drawn size (w x h) | Anchor ax, ay | Scale range | Example level | Main colours |
-|---|---|---|---|---|---|---|
-| altarStone | 1 | 88 x 45 | 44, 29 | 1 (44 px) | blackwaterShrine | #040808, #141c1c, #5c625c, #7c827a |
-| bareTree | 27 | 52 x 89 | 28, 85 | 0.81-1.25 | bone | #f2ece0, #d8d2c4, #f2ecdf |
-| basaltSteps | 1 | 140 x 50 | 70, 49 | 1 (70 px) | blackstoneSteps | #16181a, #232629, #2a2d30 |
-| baskingStones | 9 | 60 x 20 | 32, 12 | 0.90-1.24 | serpentsRest | #82806a, #2e3430, #a19a77 |
-| bell | 1 | 131 x 81 | 56, 61 | 1 (60 px) | bells | #4a381a, #284426, #8a6a34 |
-| boneLitter | 4 | 37 x 10 | 20, 6 | 0.90-1.24 | broodmothersDen | #d7ceb6, #eee7d7, #9c968b, #c4bca5 |
-| brokenFence | 11 | 34 x 19 | 17, 17 | 0.64-0.95 | blackwaterShrine | #2c261e, #4b4232 |
-| bronzeRing | 1 | 48 x 35 | 24, 31 | 1.086 | drownedObservatory | #4f893a, #8e6c36 |
-| bush | 2055 | 40 x 29 | 20, 27 | 0.80-1.25 | widowsMire | #2e4238, #566e5a |
-| cairn | 1 | 160 x 70 | 80, 62 | 1 (90 px) | mossbound | #a2a49a, #76786e, #5a8a34 |
-| caveMouth | 1 | 160 x 93 | 80, 93 | 1 (80 px) | broodmothersDen | #2e3430, #080a0c, #4f8a3a, #1b1825 |
-| chapelWall | 1 | 220 x 54 | 110, 52 | 1 (110 px) | briar | #555552, #141a12, #7a7a76, #2c4a26 |
-| charredBeams | 2 | 41 x 15 | 21, 13 | 0.70-0.88 | drowned | #151110, #13100f, #362b24, #2b231d |
-| charredRoof | 1 | 57 x 27 | 27, 22 | 0.774 | drowned | #141110, #382c24, #c8c3bc, #13100f |
-| charredTree | 42 | 57 x 79 | 29, 74 | 0.81-1.25 | widows | #161210, #15110f, #74623a |
-| cocoons | 4 | 38 x 63 | 17, 61 | 0.82-1.18 | broodmothersDen | #26201a, #e1ded2, #251f19 |
-| coilStone | 6 | 24 x 42 | 12, 42 | 1 | coilstoneCircle | #2e3430, #565a50, #4f893a, #787e70 |
-| dryFountain | 1 | 100 x 66 | 50, 54 | 1 (50 px) | fernboundCourt | #2e3430, #4e5650, #1d2820, #6e786c |
-| dryingRack | 1 | 46 x 38 | 23, 36 | 1.142 | drownedTannery | #7a5e42, #4a3622 |
-| elderColumn | 5 | 18 x 49 | 9, 49 | 0.82-1.00 | sunkenAtrium | #4e5650, #2e3430, #6e786c, #616a60 |
-| fallenColossus | 1 | 297 x 63 | 150, 54 | 1 (150 px) | fallenColossus | #363c36, #5a6058, #4f8a3a |
-| fernBush | 1634 | 44 x 15 | 22, 11 | 0.80-1.62 | mossCrownedGate | #48873e, #4a8a40, #295d2d, #3b7636 |
-| fernTree | 1121 | 75 x 66 | 30, 62 | 0.80-1.25 | serpentsRest | #174124, #3c3222, #2e622e, #153f23 |
-| flagstones | 4 | 60 x 31 | 28, 20 | 1.04-1.23 | fernboundCourt | #4e5650, #4c544d, #434b45, #4f893a |
-| footbridge | 1 | 139 x 39 | 70, 31 | 1 (70 px) | rottingFord | #6a5234, #3d2d1e |
-| gallows | 1 | 110 x 89 | 55, 71 | 1 (55 px) | drownedGallows | #10181a, #252b2a, #2e261e |
-| giantTrunk | 2 | 90 x 144 | 45, 144 | 1 (45 px) | whisperingCanopy | #33291c, #2b2217, #4e893a |
-| glowFungus | 4 | 28 x 17 | 13, 17 | 0.91-1.11 | broodmothersHollow | #d8e3d1, #c7f0d8, #c7eed6 |
-| glyphStone | 8 | 23 x 43 | 11, 43 | 0.83-1.09 | hollowZiggurat | #1e2124 |
-| gnarledTree | 33 | 68 x 83 | 35, 78 | 0.80-1.25 | wychwood | #1d3524, #2f2530, #2e242f |
-| gorgeEdge | 1 | 300 x 75 | 150, 83 | 1 (150 px) | shamansPerch | #161917, #252a26, #070a09, #1d211e |
-| gravestone | 2 | 21 x 31 | 9, 30 | 0.83-1.02 | barrow | #5e5e58, #8a8a84 |
-| hangingVines | 5 | 30 x 63 | 15, 71 | 0.87-1.19 | whisperingCanopy | #2a5e2e, #4a8a40, #48883e |
-| ironBridge | 1 | 160 x 84 | 80, 81 | 1 (80 px) | ironspan | #2e3337, #070a09, #242829, #141715 |
-| ironStake | 9 | 10 x 33 | 4, 33 | 0.80-1.18 | ironspan | #2e3338, #373b3a |
-| kiln | 2 | 60 x 33 | 30, 25 | 0.82-1.23 | charcoal | #3d332b, #594b3c, #463525, #1b120b |
-| lanternPole | 3 | 19 x 55 | 3, 53 | 0.85-1.02 | lanternFen | #2a2822, #544933, #463d2c, #4d4430 |
-| leechStones | 5 | 43 x 17 | 20, 12 | 0.66-0.99 | leechwaterPools | #3a423e, #5a645e, #1a1311, #2a2a26 |
-| lilyPads | 6 | 35 x 17 | 18, 9 | 1 | glasswaterBasin | #2a5e2e |
-| lizardTracks | 3 | 54 x 18 | 27, 9 | 0.82-1.11 | coilstoneCircle | #3b2d1b, #4a3a24, #2c2214, #231a0f |
-| mossGate | 1 | 188 x 146 | 94, 146 | 1 (90 px) | mossCrownedGate | #4e5650, #2e3430, #86bc5a, #5a9a40 |
-| mossSteps | 1 | 53 x 19 | 27, 18 | 0.816 | emeraldGully | #6c766a, #2e3430, #434a45, #4f893a |
-| mound | 1 | 270 x 61 | 135, 61 | 1 (135 px) | barrow | #5b6833, #7a8846, #1a1612 |
-| mushrooms | 7 | 18 x 12 | 10, 12 | 0.82-1.21 | wychwood | #b48ce0, #d8d0c0, #7bb894, #c3cab5 |
-| observatoryDome | 1 | 168 x 98 | 84, 76 | 1 (80 px) | drownedObservatory | #103a3e, #2e3430, #24504a |
-| oraclePerch | 1 | 72 x 68 | 36, 68 | 1 (45 px) | shamansPerch | #262c2a, #464c46, #363a37 |
-| orchardTree | 47 | 75 x 90 | 39, 85 | 0.82-1.22 | carrionOrchard | #25251d, #1c1518 |
-| ossuary | 1 | 99 x 67 | 44, 51 | 1 (52 px) | sunkenOssuary | #0c1618, #7a7a72, #9c9a90, #141717 |
-| peatThrone | 1 | 84 x 112 | 42, 110 | 1 (50 px) | bogKingsRest | #20170f, #2a1e14, #36271a, #2e2419 |
-| plagueCart | 3 | 85 x 46 | 39, 38 | 0.95-1.05 (40 px) | plagueCarts | #4a3a26, #796343, #9a8a68, #695539 |
-| reedWall | 79 | 45 x 44 | 25, 43 | 0.94-1.26 | corpseReedbeds | #7a8a46, #3e5a2e, #3e3220 |
-| reeds | 203 | 26 x 23 | 13, 22 | 0.80-1.23 | weepingSluice | #55786a, #3e2e1e |
-| relicAltar | 1 | 100 x 65 | 50, 65 | 1 (50 px) | scaleShrine | #2e3430, #363a32, #474838, #686955 |
-| relicPylon | 3 | 48 x 83 | 24, 83 | 1 (24 px) | shamansPerch | #5c665a, #2c3036, #66736b, #626d65 |
-| rock | 239 | 28 x 19 | 14, 17 | 0.80-1.25 | barrow | #8a8a84, #5d5d57, #aaaaa2 |
-| root | 5 | 78 x 34 | 39, 19 | 0.85 | heartwood | #3a2a20, #20160e, #5a4232, #35261c |
-| ropeBridge | 1 | 148 x 140 | 74, 140 | 1 (70 px) | whisperingCanopy | #33291c, #1b4626, #6d5533 |
-| ruinedArch | 1 | 110 x 140 | 55, 140 | 1 (60 px) | emeraldGully | #4e5650, #2e3430, #4f8a3a, #6d776b |
-| scaleOffering | 6 | 24 x 35 | 12, 35 | 0.83-1.24 | scaleShrine | #5a4630, #4f8a3a, #f0cc5c, #59462f |
-| scorchedStones | 3 | 46 x 14 | 23, 10 | 0.65-0.69 | causeway | #39332d, #5a524a, #1a1512, #beb4aa |
-| serpentStatue | 1 | 112 x 107 | 56, 91 | 1 (55 px) | serpentsRest | #5d5a4c, #2e3430, #82806a, #3a3223 |
-| slab | 1 | 36 x 22 | 18, 15 | 0.852 | barrow | #8a8a84, #5e5e58, #797973 |
-| sluiceGate | 1 | 110 x 75 | 55, 55 | 1 (55 px) | weepingSluice | #3e2e1e, #0a1a1c, #6a5234, #1e3634 |
-| standingStone | 10 | 20 x 34 | 10, 34 | 0.6 | wychwood | #46445a, #6a6878 |
-| stump | 8 | 21 x 21 | 10, 21 | 0.83-1.15 | drowned | #1c1714, #622e1b |
-| sunkenBelfry | 1 | 102 x 107 | 51, 91 | 1 (46 px) | drownedBellTower | #081418, #646a68, #3a3a36, #424846 |
-| sunkenRoof | 13 | 50 x 24 | 23, 24 | 0.58-0.95 | drownedTannery | #4a3622, #795d39 |
-| tallowCandles | 8 | 30 x 18 | 14, 13 | 0.61-0.97 | tallowFen | #e8e0c7, #d6cbac, #ffe19a, #ccc2a5 |
-| tanneryVats | 1 | 120 x 63 | 60, 44 | 1 (60 px) | drownedTannery | #1a1a10, #33301e, #382b18, #4a3622 |
-| thornBush | 143 | 46 x 30 | 23, 30 | 0.80-1.25 | blackthorn | #7a4961, #3f2836, #74465d |
-| totem | 10 | 16 x 80 | 8, 80 | 0.84-1.02 | scaleShrine | #5a4630, #4a3a24, #58452d, #b04e2a |
-| tree | 1792 | 52 x 87 | 26, 87 | 0.80-1.25 | mossbound | #29502e, #3e3324 |
-| tribalStandard | 2 | 24 x 67 | 8, 67 | 0.98-1.00 | saurianCrossing | #a8462a, #5a4630, #ddd4bc |
-| violetGlow | 5 | 20 x 13 | 9, 13 | 0.82-1.25 | broodmothersDen | #a47ce0, #d4c8e0, #a37bde, #cab8e1 |
-| waterfall | 1 | 140 x 141 | 70, 123 | 1 (70 px) | glasswaterBasin | #2e3430, #0e4442, #4e5650, #2a5a4e |
-| web | 10 | 52 x 48 | 26, 48 | 0.85-1.22 | broodmothersDen | #26201a, #e6eaf1 |
-| widowTree | 1 | 47 x 79 | 24, 74 | 1 (30 px) | widowsMire | #bdc8bf, #7b7f77, #2a2620 |
-| willowTree | 83 | 86 x 67 | 46, 62 | 0.80-1.25 | bonewhiteWillows | #a8a69a, #cbc7b9, #e4e0d2, #d8d4c6 |
-| wormwoodBush | 61 | 35 x 22 | 16, 20 | 0.81-1.25 | wormwoodHollow | #99a78d, #6a7a62, #74846b, #85947a |
-| ziggurat | 1 | 180 x 119 | 90, 119 | 1 (90 px) | hollowZiggurat | #2e3430, #52594b, #3b4338 |
+Anchor: the object's ground point, in the middle of its footprint (not the front edge). The game
+centres a flat 94 x 36 px oval on it (brighter on hover, gone once searched), the same for every
+spot. A hand-drawn spot is named per region in the features tab's `sprite_<region>` columns; several
+ids separated by commas are **variants**, one picked per spot from where the layout put it. Every
+spot draws the same in every region today (the regions differ only by which spots they use). For a
+procedural spot the anchor is given at its ground point too (the code draws it round the location
+centre, its ground point a few px lower).
 
-Kinds the game can draw that no map uses yet are not listed.
+| Name (id) | Category | Region(s) | Art now | Frame | Visible | Facing | Anchor (frame px) | Main colours | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| Tree (`tree`) | search spot | all | procedural | 50 x 72 | 46 x 68 | - | 25, 39 | #3f6e2c, #f0a066, #5a3d26, #416e2c |  |
+| Reed Patch (`reedPatch`) | search spot | all | procedural | 58 x 55 | 54 x 51 | - | 29, 28 | #3f6f8f, #6f8f3a, #6b4428, #427189 |  |
+| Shrub (`shrub`) | search spot | all | procedural | 62 x 50 | 58 x 46 | - | 31, 26 | #35602f, #ece6da, #34602e, #345f2e |  |
+| Ruins (`ruins`) | search spot | all | `ruins1` | 90 x 74 | 90 x 73 | - | 45, 55 | #22272e, #21262d, #23282f, #20252c | No variants yet. The procedural ruins is 54 x 45. The sprite is about 1.7x as big: redraw smaller if it should match. |
+| Pond (`pond`) | search spot | all | `pond1` | 90 x 60 | 80 x 36 | - | 45, 45 | #2e5571, #4e5c71, #66595a, #696e81 | No variants yet. The procedural pond is 61 x 40. The sprite is wider and flatter, close in size. |
+| Peat Bog (`peatBog`) | search spot | Hag's Causeway | procedural | 58 x 44 | 54 x 40 | - | 29, 23 | #2e2419, #3e2c1c, #1c2a2a, #9a9a92 |  |
+| Saurian Den (`saurianDen`) | search spot | Lost Vale | procedural | 56 x 35 | 52 x 31 | - | 28, 16 | #4a3b26, #5e4b30, #16110a, #6e5232 |  |
+| Fern clump (hidden spot) | search spot cover | Lost Vale | procedural | 68 x 67 | 64 x 63 | - | 34, 45 | #4a7f36, #2c4f26, #79ad4e, #a3cc6a | Covers a hidden search spot until revealed; sways, parts while being searched and clears (code). Anchor: the location centre. |
 
-## Portraits
+### Scenery per region
 
-| Where | Size | Notes |
-|---|---|---|
-| Dialogue portraits | 380 x 480 frame | One per character. The `portrait` column of the narrative `characters` tab already takes an image file from `data/narrative/portraits/`; blank = the drawn placeholder. A telepathic speaker's frame tilts at the shoulders (about 80% down). |
-| Equipment panel Druid | 260 x 400 box | The Druid behind the equipment slots; his belt carries the potion sockets. |
-| Place scenes (Trader, Tinker's Rest, villages) | characters at 2.4x their battle size | The Druid stands on the left at stage (400, 640), the host on the right at (1520, 600), anchored at their feet. The Druid comes to about 108 x 194 there. |
-| Menu portraits (build and summon menus) | 40 x 40 (34 x 34 on tiles) | Made from the battlefield drawing, cropped and fitted, so new battlefield art shows here by itself. |
-| Wave preview icons | 30 x 30 | The same, from the enemy's drawing. |
+Anchor: the object's base point (its x, y in the map file), where it meets the ground: a tree's
+trunk base, a rock's bottom middle. That point is also its depth (lower on screen = in front). Sizes
+are for the median object of each kind in that region's maps; *Scale range* is the spread of the
+map objects' `scale` (a multiplier of the kind's default size). A hand-drawn kind is drawn at its
+sprite's own size (a map object's scale is left out so pixels stay crisp), so draw each variant at
+the size it should show, and give a kind several variants to vary it.
 
-## HUD and menu icons
+**How to add scenery art:** save the PNG in `assets/sprites/` (one still frame), add a sprites tab
+row, and name it in the decor tab: the kind's row (`id` = the map files' type), the region's
+`sprite_<region>` column. Several ids separated by commas are variants; each object picks one from
+where it stands, or the map editor sets one per object. A blank cell keeps the procedural drawing.
+Leave transparent margin round the drawing if you like: the footprint that keeps scenery off
+corridors and spots comes from the visible pixels only.
 
-| Icon | Size (px) | Where |
-|---|---|---|
-| Gold | 28 | HUD resource panel |
-| Materials (pits, reeds, feathers, boughs, shells, peat, scales) | 20 | HUD two-row grid |
-| Materials in cost rows | 18 (14 on build tiles) | Build, summon and craft menus |
-| Drops on the ground | about 20 | Battlefield, before the sweep |
-| Resource floaters | 28 | Rising from a searched spot |
-| Item icons | 60 in an equipment slot (an 88 px circle), 40 in popover rows, 26 in the Tinker book, 52 on Trader cards, 92 in the Trader's deal | Framed by rarity |
-| Item found floater | 40 | Rising from the spot where an item was found |
-| Potions | 38 in a 44 px belt socket, 30 for active effects by the HP bar, 30 on the map belt, 40 in the inventory | Vessel shape by tier, liquid colour by potion |
+**Cinderwood**
 
+| Name (id) | Category | Region(s) | Art now | Frame | Visible | Facing | Anchor (frame px) | Main colours | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| `bush` | scenery | Cinderwood | procedural | 44 x 33 | 40 x 29 | - | 22, 29 | #3d5348, #566d60, #3c5247, #3c5248 | 994 in maps, scale 0.80-1.25, colours from Gallows Copse. |
+| `tree` | scenery | Cinderwood | `cinderTree1` | 90 x 90 | 56 x 56 | - | 45, 71 | #554029, #4c5f48, #615141, #71776a | 593 in maps, scale 0.80-1.25, colours from Mossbound Cairn. The procedural one is 52 x 87; the sprite is shorter. |
+| `thornBush` | scenery | Cinderwood | procedural | 50 x 34 | 46 x 30 | - | 25, 32 | #3f2836, #7a4a62, #794961, #794a61 | 143 in maps, scale 0.80-1.25, colours from Blackthorn Hollow. |
+| `rock` | scenery | Cinderwood | procedural | 32 x 23 | 28 x 19 | - | 16, 19 | #6d6f68, #4d4f49, #8d8f86, #6c6e67 | 56 in maps, scale 0.80-1.25, colours from Tornville Haunt. |
+| `charredTree` | scenery | Cinderwood | procedural | 60 x 83 | 56 x 79 | - | 31, 76 | #161210, #74623a, #15110f, #151110 | 42 in maps, scale 0.81-1.25, colours from Blackbark Orchard. |
+| `gnarledTree` | scenery | Cinderwood | procedural | 72 x 87 | 68 x 83 | - | 37, 80 | #1d3524, #2f2530, #2f5838, #2e242f | 33 in maps, scale 0.80-1.25, colours from Wychwood Circle. |
+| `bareTree` | scenery | Cinderwood | procedural | 56 x 93 | 52 x 89 | - | 30, 87 | #f2ece0, #d8d2c4, #f2ecdf, #f2ebe0 | 27 in maps, scale 0.81-1.25, colours from Bone Orchard. |
+| `standingStone` | scenery | Cinderwood | procedural | 24 x 38 | 20 x 34 | - | 12, 36 | #46445a, #6a6878, #605f70, #4c4a5f | 10 in maps, scale 0.60, colours from Wychwood Circle. |
+| `stump` | scenery | Cinderwood | procedural | 25 x 25 | 21 x 21 | - | 12, 23 | #1c1714, #622e1b, #1b1613, #251915 | 8 in maps, scale 0.83-1.15, colours from The Burnt Hamlet. |
+| `mushrooms` | scenery | Cinderwood | procedural | 21 x 16 | 17 x 12 | - | 11, 14 | #b48ce0, #d8d0c0, #b28bde, #d7cfbf | 7 in maps, scale 0.82-1.21, colours from Wychwood Circle. |
+| `root` | scenery | Cinderwood | procedural | 80 x 38 | 76 x 34 | - | 40, 21 | #3a2a20, #5a4232, #20160e, #39291f | 5 in maps, scale 0.85, colours from The Heartwood. |
+| `scorchedStones` | scenery | Cinderwood | procedural | 45 x 18 | 41 x 14 | - | 22, 12 | #5a524a, #3a342e, #1a1512, #584f48 | 3 in maps, scale 0.65-0.69, colours from The Ember Road. |
+| `charredBeams` | scenery | Cinderwood | procedural | 45 x 18 | 41 x 14 | - | 23, 14 | #141110, #13100f, #3a2e26, #392d25 | 2 in maps, scale 0.70-0.88, colours from The Burnt Hamlet. |
+| `gravestone` | scenery | Cinderwood | procedural | 25 x 35 | 21 x 31 | - | 11, 32 | #5e5e58, #8a8a84, #74746e, #70706b | 2 in maps, scale 0.83-1.02, colours from Forgotten Barrow. |
+| `kiln` | scenery | Cinderwood | procedural | 64 x 36 | 60 x 32 | - | 32, 27 | #3d342c, #5a4c3e, #1a120c, #3c332b | 2 in maps, scale 0.82-1.23, colours from Charcoal Burner's Camp. |
+| `charredRoof` | scenery | Cinderwood | procedural | 61 x 31 | 57 x 27 | - | 29, 24 | #141110, #3a2e26, #13100f, #392d25 | 1 in maps, scale 0.77, colours from The Burnt Hamlet. |
+| `slab` | scenery | Cinderwood | procedural | 40 x 26 | 36 x 22 | - | 20, 17 | #8a8a84, #5e5e58, #888882, #72726c | 1 in maps, scale 0.85, colours from Forgotten Barrow. |
+
+**Hag's Causeway**
+
+| Name (id) | Category | Region(s) | Art now | Frame | Visible | Facing | Anchor (frame px) | Main colours | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| `bush` | scenery | Hag's Causeway | procedural | 44 x 33 | 40 x 29 | - | 22, 29 | #3e4630, #6a7448, #3d452f, #3d4530 | 1065 in maps, scale 0.80-1.25, colours from The Drowned Tannery. |
+| `tree` | scenery | Hag's Causeway | procedural | 56 x 91 | 52 x 87 | - | 28, 89 | #1c2c1c, #2c2a1e, #2b291d, #1b2b1b | 609 in maps, scale 0.80-1.25, colours from The Corpse Reedbeds. |
+| `reeds` | scenery | Hag's Causeway | procedural | 30 x 29 | 26 x 25 | - | 15, 26 | #6a7448, #4a3622, #697347, #4a3822 | 167 in maps, scale 0.80-1.23, colours from The Drowned Tannery. |
+| `willowTree` | scenery | Hag's Causeway | procedural | 90 x 71 | 86 x 67 | - | 48, 64 | #a8a69a, #e4e0d2, #ccc8ba, #8e8a7e | 83 in maps, scale 0.80-1.25, colours from Bonewhite Willows. |
+| `reedWall` | scenery | Hag's Causeway | procedural | 49 x 48 | 45 x 44 | - | 27, 45 | #7a8a46, #3e5a2e, #3e3220, #798a45 | 79 in maps, scale 0.94-1.26, colours from The Corpse Reedbeds. |
+| `wormwoodBush` | scenery | Hag's Causeway | procedural | 38 x 25 | 34 x 21 | - | 18, 22 | #9aa88e, #6a7a62, #99a88e, #697961 | 61 in maps, scale 0.81-1.25, colours from Wormwood Hollow. |
+| `rock` | scenery | Hag's Causeway | procedural | 32 x 23 | 28 x 19 | - | 16, 19 | #5a5e58, #3a3e3a, #7a7e76, #595d57 | 56 in maps, scale 0.81-1.25, colours from The Widow's Mire. |
+| `orchardTree` | scenery | Hag's Causeway | procedural | 79 x 94 | 75 x 90 | - | 41, 87 | #22261e, #2c241c, #1c1418, #32382c | 47 in maps, scale 0.82-1.22, colours from Carrion Orchard. |
+| `sunkenRoof` | scenery | Hag's Causeway | procedural | 54 x 28 | 50 x 24 | - | 25, 26 | #4a3622, #7a5e3a, #795d39, #493521 | 13 in maps, scale 0.58-0.95, colours from The Drowned Tannery. |
+| `brokenFence` | scenery | Hag's Causeway | procedural | 38 x 23 | 34 x 19 | - | 19, 19 | #2c261e, #4c4232, #2b251d, #483f2f | 11 in maps, scale 0.64-0.95, colours from The Blackwater Shrine. |
+| `tallowCandles` | scenery | Hag's Causeway | procedural | 32 x 22 | 28 x 18 | - | 15, 15 | #e8e0c8, #ffe2a0, #c8bfa4, #d2c9af | 8 in maps, scale 0.61-0.97, colours from Tallow Fen. |
+| `leechStones` | scenery | Hag's Causeway | procedural | 47 x 21 | 43 x 17 | - | 22, 14 | #3a423e, #5a645e, #1a1210, #59635d | 5 in maps, scale 0.66-0.99, colours from The Leechwater Pools. |
+| `lanternPole` | scenery | Hag's Causeway | procedural | 23 x 59 | 19 x 55 | - | 5, 55 | #2a2822, #ffd890, #3a2e22, #4c4330 | 3 in maps, scale 0.85-1.02, colours from The Lantern Fen. |
+| `dryingRack` | scenery | Hag's Causeway | procedural | 50 x 42 | 46 x 38 | - | 25, 38 | #7a5e42, #4a3622, #664d34, #493622 | 1 in maps, scale 1.14, colours from The Drowned Tannery. |
+
+**Lost Vale**
+
+| Name (id) | Category | Region(s) | Art now | Frame | Visible | Facing | Anchor (frame px) | Main colours | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| `fernBush` | scenery | Lost Vale | procedural | 48 x 19 | 44 x 15 | - | 24, 13 | #4a8a40, #2a5e2e, #498940, #4a893f | 1634 in maps, scale 0.80-1.62, colours from The Moss-Crowned Gate. |
+| `fernTree` | scenery | Lost Vale | procedural | 79 x 70 | 75 x 66 | - | 32, 64 | #3c3222, #164024, #2e622e, #153f23 | 1121 in maps, scale 0.80-1.25, colours from Serpent's Rest. |
+| `tree` | scenery | Lost Vale | procedural | 68 x 80 | 64 x 76 | - | 34, 78 | #173e22, #2a5c2c, #3c3222, #163d21 | 590 in maps, scale 0.80-1.25, colours from The Saurian Crossing. |
+| `rock` | scenery | Lost Vale | procedural | 34 x 23 | 30 x 19 | - | 17, 19 | #5c665a, #3a4438, #7c8a74, #5d685b | 130 in maps, scale 0.80-1.25, colours from Serpent's Rest. |
+| `reeds` | scenery | Lost Vale | procedural | 30 x 29 | 26 x 25 | - | 15, 26 | #4a8a40, #4a3a24, #4a893f, #498a3f | 36 in maps, scale 0.90, colours from Sunken Atrium. |
+| `web` | scenery | Lost Vale | procedural | 56 x 52 | 52 x 48 | - | 28, 50 | #26201a | 10 in maps, scale 0.85-1.22, colours from Broodmother's Den. |
+| `totem` | scenery | Lost Vale | procedural | 20 x 84 | 16 x 80 | - | 10, 82 | #5a4630, #4a3a24, #b04e2a, #1a1410 | 10 in maps, scale 0.84-1.02, colours from The Scale-Shrine. |
+| `baskingStones` | scenery | Lost Vale | procedural | 64 x 24 | 60 x 20 | - | 34, 14 | #82806a, #2e3430, #a19a77, #918d70 | 9 in maps, scale 0.90-1.24, colours from Serpent's Rest. |
+| `ironStake` | scenery | Lost Vale | procedural | 14 x 36 | 10 x 32 | - | 6, 34 | #2e3338, #44443c, #7f7348, #353939 | 9 in maps, scale 0.80-1.18, colours from The Ironspan. |
+| `glyphStone` | scenery | Lost Vale | procedural | 27 x 47 | 23 x 43 | - | 13, 45 | #1e2124, #857d4c, #a89b59, #404031 | 8 in maps, scale 0.83-1.09, colours from The Hollow Ziggurat. |
+| `lilyPads` | scenery | Lost Vale | procedural | 39 x 21 | 35 x 17 | - | 20, 11 | #2a5e2e, #f0e6f0, #d4d2d4, #efe4e7 | 6 in maps, scale 1.00, colours from Glasswater Basin. |
+| `scaleOffering` | scenery | Lost Vale | procedural | 28 x 38 | 24 x 34 | - | 14, 36 | #5a4630, #4f8a3a, #f0cc5c, #4e8a39 | 6 in maps, scale 0.83-1.24, colours from The Scale-Shrine. |
+| `coilStone` | scenery | Lost Vale | procedural | 28 x 46 | 24 x 42 | - | 14, 44 | #2e3430, #565a50, #4f8a3a, #787e70 | 6 in maps, scale 1.00, colours from The Coilstone Circle. |
+| `hangingVines` | scenery | Lost Vale | procedural | 34 x 67 | 30 x 63 | - | 17, 73 | #4a8a40, #2a5e2e, #295e2d, #498a3f | 5 in maps, scale 0.87-1.19, colours from The Whispering Canopy. |
+| `elderColumn` | scenery | Lost Vale | procedural | 22 x 53 | 18 x 49 | - | 11, 51 | #4e5650, #2e3430, #6e786c, #616a60 | 5 in maps, scale 0.82-1.00, colours from Sunken Atrium. |
+| `violetGlow` | scenery | Lost Vale | procedural | 24 x 17 | 20 x 13 | - | 11, 15 | #a47ce0, #a37ce0 | 5 in maps, scale 0.82-1.25, colours from Broodmother's Den. |
+| `flagstones` | scenery | Lost Vale | procedural | 64 x 35 | 60 x 31 | - | 30, 22 | #4e5650, #4f8a3a, #2e3430, #4a534d | 4 in maps, scale 1.04-1.23, colours from Fernbound Court. |
+| `cocoons` | scenery | Lost Vale | procedural | 42 x 67 | 38 x 63 | - | 19, 63 | #26201a, #595552, #433f3b, #5c5a56 | 4 in maps, scale 0.82-1.18, colours from Broodmother's Den. |
+| `glowFungus` | scenery | Lost Vale | procedural | 32 x 21 | 28 x 17 | - | 15, 19 | #c8f0d8, #c7f0d7 | 4 in maps, scale 0.91-1.11, colours from Broodmother's Hollow. |
+| `boneLitter` | scenery | Lost Vale | procedural | 40 x 14 | 36 x 10 | - | 21, 8 | #d8cfb6, #efe8d8, #dfd6c0, #efe8d7 | 4 in maps, scale 0.90-1.24, colours from Broodmother's Den. |
+| `lizardTracks` | scenery | Lost Vale | procedural | 58 x 22 | 54 x 18 | - | 29, 11 | #181209 | 3 in maps, scale 0.82-1.11, colours from The Coilstone Circle. |
+| `tribalStandard` | scenery | Lost Vale | procedural | 28 x 71 | 24 x 67 | - | 10, 69 | #a8462a, #5a4630, #ddd4bc, #ae522f | 2 in maps, scale 0.98-1.00, colours from The Saurian Crossing. |
+| `mossSteps` | scenery | Lost Vale | procedural | 57 x 23 | 53 x 19 | - | 29, 20 | #2e3430, #6e786c, #454c46, #4e5650 | 1 in maps, scale 0.82, colours from Emerald Gully. |
+| `bronzeRing` | scenery | Lost Vale | procedural | 52 x 39 | 48 x 35 | - | 26, 33 | #4f8a3a, #8e6c36, #c49a54, #7ea580 | 1 in maps, scale 1.09, colours from The Drowned Observatory. |
+
+### Landmarks per stage
+
+One large set piece in a stage (a few have more). Anchor: its base point in the map file. Its
+default size in px is config.js `DECOR.landmarkSize` (in brackets); the map object's `scale` is a
+multiplier, 1 in every map today. No landmark has a sprite column yet (code needed when the art
+comes).
+
+| Name (id) | Category | Region(s) | Art now | Frame | Visible | Facing | Anchor (frame px) | Main colours | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| `mound` | landmark | Cinderwood | procedural | 274 x 65 | 270 x 61 | - | 137, 63 | #5b6833, #7a8846, #1a1612, #aaaaa2 | Forgotten Barrow [135 px] |
+| `chapelWall` | landmark | Cinderwood | procedural | 224 x 58 | 220 x 54 | - | 112, 54 | #555552, #141a12, #7a7a76, #2c4a26 | Briar Chapel [110 px] |
+| `cairn` | landmark | Cinderwood | procedural | 164 x 74 | 160 x 70 | - | 82, 64 | #a2a49a, #76786e, #5a8a34, #8f9e80 | Mossbound Cairn [90 px] |
+| `bell` | landmark | Cinderwood | procedural | 135 x 85 | 131 x 81 | - | 58, 63 | #4a381a, #284426, #8a6a34, #c09a4a | Hollow of Bells [60 px] |
+| `footbridge` | landmark | Hag's Causeway | procedural | 143 x 42 | 139 x 38 | - | 72, 33 | #6a5234, #3e2e1e, #3d2d1d, #685033 | The Rotting Ford [70 px] |
+| `gallows` | landmark | Hag's Causeway | procedural | 114 x 93 | 110 x 89 | - | 57, 73 | #10181a, #262c2a, #2e261e, #b8a888 | The Drowned Gallows [55 px] |
+| `tanneryVats` | landmark | Hag's Causeway | procedural | 124 x 67 | 120 x 63 | - | 62, 46 | #1a1a10, #33301e, #3a2a16, #7a5e42 | The Drowned Tannery [60 px] |
+| `ossuary` | landmark | Hag's Causeway | procedural | 103 x 71 | 99 x 67 | - | 46, 53 | #0c1618, #7a7a72, #9c9a90, #141616 | The Sunken Ossuary [52 px] |
+| `widowTree` | landmark | Hag's Causeway | procedural | 50 x 82 | 46 x 78 | - | 26, 76 | #7b7f77, #2a2620, #7a7e77, #29251f | The Widow's Mire [30 px] |
+| `plagueCart` | landmark | Hag's Causeway | procedural | 89 x 50 | 85 x 46 | - | 41, 40 | #4a3a26, #9a8a68, #7a6444, #796343 | The Plague Carts [42 px], 3 of them, at scales 0.95 to 1.05 (the middle one measured) |
+| `sluiceGate` | landmark | Hag's Causeway | procedural | 114 x 79 | 110 x 75 | - | 57, 57 | #3e2e1e, #0a1a1c, #6a5234, #1e3634 | The Weeping Sluice [55 px] |
+| `sunkenBelfry` | landmark | Hag's Causeway | procedural | 106 x 111 | 102 x 107 | - | 53, 93 | #646a68, #081418, #3a3a36, #424846 | The Drowned Bell Tower [46 px] |
+| `altarStone` | landmark | Hag's Causeway | procedural | 92 x 49 | 88 x 45 | - | 46, 31 | #040808, #141c1c, #5c625c, #7c827a | The Blackwater Shrine [44 px] |
+| `peatThrone` | landmark | Hag's Causeway | procedural | 88 x 116 | 84 x 112 | - | 44, 112 | #20170f, #2a1e14, #36271a, #2e241a | Bog King's Rest [50 px] |
+| `ruinedArch` | landmark | Lost Vale | procedural | 114 x 144 | 110 x 140 | - | 57, 142 | #4e5650, #2e3430, #4f8a3a, #6e786c | Emerald Gully [60 px] |
+| `serpentStatue` | landmark | Lost Vale | procedural | 116 x 111 | 112 x 107 | - | 58, 93 | #5e5a4c, #2e3430, #82806a, #3c3222 | Serpent's Rest [55 px] |
+| `dryFountain` | landmark | Lost Vale | procedural | 104 x 70 | 100 x 66 | - | 52, 56 | #2e3430, #4e5650, #1d2820, #6e786c | Fernbound Court [50 px] |
+| `ropeBridge` | landmark | Lost Vale | procedural | 150 x 144 | 146 x 140 | - | 75, 142 | #33291c, #1b4626, #6e5634, #5a4630 | The Whispering Canopy [70 px] |
+| `giantTrunk` | landmark | Lost Vale | procedural | 93 x 148 | 89 x 144 | - | 47, 146 | #33291c, #4f8a3a, #4a8a40, #261e15 | The Whispering Canopy [45 px], 2 of them |
+| `basaltSteps` | landmark | Lost Vale | procedural | 144 x 54 | 140 x 50 | - | 72, 51 | #16181a, #232629, #2a2d30, #1c1f21 | The Blackstone Steps [70 px] |
+| `mossGate` | landmark | Lost Vale | procedural | 192 x 150 | 188 x 146 | - | 96, 148 | #4e5650, #2e3430, #86bc5a, #5a9a40 | The Moss-Crowned Gate [90 px] |
+| `waterfall` | landmark | Lost Vale | procedural | 144 x 144 | 140 x 140 | - | 72, 124 | #2e3430, #0e4442, #4e5650, #2a5a4e | Glasswater Basin [70 px] |
+| `relicAltar` | landmark | Lost Vale | procedural | 104 x 69 | 100 x 65 | - | 52, 67 | #2e3430, #f0cc5c, #4e5650, #4f8a3a | The Scale-Shrine [50 px] |
+| `observatoryDome` | landmark | Lost Vale | procedural | 172 x 102 | 168 x 98 | - | 86, 78 | #103a3e, #2e3430, #24504a, #4e5650 | The Drowned Observatory [80 px] |
+| `fallenColossus` | landmark | Lost Vale | procedural | 301 x 67 | 297 x 63 | - | 152, 56 | #363c36, #5a6058, #4f8a3a, #353b35 | The Fallen Colossus [150 px] |
+| `caveMouth` | landmark | Lost Vale | procedural | 164 x 97 | 160 x 93 | - | 82, 95 | #2e3430, #4f8a3a, #07090a, #0a0b0e | Broodmother's Den [80 px] |
+| `ziggurat` | landmark | Lost Vale | procedural | 184 x 118 | 180 x 114 | - | 92, 116 | #2e3430, #52584c, #3b423a, #4f8a3a | The Hollow Ziggurat [90 px] |
+| `ironBridge` | landmark | Lost Vale | procedural | 164 x 88 | 160 x 84 | - | 82, 83 | #2e3338, #060908, #22272a, #4a5058 | The Ironspan [80 px] |
+| `relicPylon` | landmark | Lost Vale | procedural | 52 x 87 | 48 x 83 | - | 26, 85 | #5c665a, #2c3036, #7c8a74, #cfd8e2 | The Shaman's Perch [24 px], 3 of them, the relic pylons (group 1) |
+| `oraclePerch` | landmark | Lost Vale | procedural | 76 x 72 | 72 x 68 | - | 38, 70 | #262c2a, #464c46, #4f8a3a, #363c38 | The Shaman's Perch [45 px] |
+| `gorgeEdge` | landmark | Lost Vale | procedural | 304 x 78 | 300 x 74 | - | 152, 84 | #050807, #262c2a, #6e786c, #1b1f1c | The Shaman's Perch [150 px] |
+
+## 4. Screens and faces
+
+Full-screen art is 1920 x 1080. None of these has an art column yet: each needs a small code change
+when its art arrives (the dialogue portraits excepted).
+
+| Name | Category | Region(s) | Art now | Size | Notes |
+|---|---|---|---|---|---|
+| Region map: Cinderwood | region map | Cinderwood | procedural | 1920 x 1080 | Background painting under the node network (paths, nodes and the Druid token are drawn over it). Its palette is `mapCinderwood`. |
+| Region map: Hag's Causeway | region map | Hag's Causeway | procedural | 1920 x 1080 | Background painting under the node network (paths, nodes and the Druid token are drawn over it). Its palette is `mapHags`. |
+| Region map: Lost Vale | region map | Lost Vale | procedural | 1920 x 1080 | Background painting under the node network (paths, nodes and the Druid token are drawn over it). Its palette is `mapVale`. Includes the Vale ruins and the Ironspan. |
+| Region title on the map | text | all | procedural (text) | not measured | The region name over the map; could stay text. |
+| Wilds node | map node icon | all | procedural | 60 x 60 circle (icon about 37 x 37) | a wolf head. Wilds stages. Locked nodes fade to 50%, bypassed to 30%. |
+| Fell Wilds node | map node icon | all | procedural | 60 x 60 circle (icon about 37 x 37) | a wolf head with red eyes. Harder stages. Locked nodes fade to 50%, bypassed to 30%. |
+| Boss node | map node icon | all | procedural | 90 x 90 circle | the wolf head with red eyes, 1.5x, dark red rim, slow red pulse. Each region's last stage (90 px circle). Locked nodes fade to 50%, bypassed to 30%. |
+| Wandering Trader node | map node icon | all | procedural | 60 x 60 circle (icon about 37 x 37) | a lantern. Gold rim; a coin mark once visited. Locked nodes fade to 50%, bypassed to 30%. |
+| Tinker's Rest node | map node icon | all | procedural | 60 x 60 circle (icon about 37 x 37) | an anvil. Copper rim; a hammer mark once visited. Locked nodes fade to 50%, bypassed to 30%. |
+| Village node (Rootkeeper Grove) | map node icon | Lost Vale | procedural | 60 x 60 circle (icon about 37 x 37) | a hut. Lost Vale only. Locked nodes fade to 50%, bypassed to 30%. |
+| Completed marks (coin, hammer) | map node icon | all | procedural | small, on the node (not measured) | Over a visited Trader or village (coin) or Tinker (hammer). |
+| Druid token | map token | all | procedural | not measured | The Druid standing beside his current node. |
+| Trader scene: Cinderwood | scene | Cinderwood | procedural | 1920 x 1080 | A forest clearing (palette `trader`): back trees, side bushes, the cart, a campfire, the goods blanket (the shop sits on it), the Druid's satchel and his gold pile. |
+| Trader scene: Hag's Causeway | scene | Hag's Causeway | procedural | 1920 x 1080 | A forest clearing (palette `traderHags`): back trees, side bushes, the cart, a campfire, the goods blanket (the shop sits on it), the Druid's satchel and his gold pile. |
+| Trader scene: Lost Vale | scene | Lost Vale | procedural | 1920 x 1080 | A forest clearing (palette `traderVale`): back trees, side bushes, the cart, a campfire, the goods blanket (the shop sits on it), the Druid's satchel and his gold pile. |
+| Wandering Trader (the pedlar) | scene character | all | procedural | about 2.4x a battle figure (feet at 1520, 600) | Hooded pedlar with a pack; 5 colour looks (cloak, lining, pack), one per trader profile. |
+| Tinker's Rest scene: Cinderwood | scene | Cinderwood | procedural | 1920 x 1080 | Ruins (broken arch, pillars, wall), a forge, a beam with hanging tools (tongs, hammer, saw, horseshoe), the workbench with the pattern book, the anvil with the crafting animation. No host character. |
+| Tinker's Rest scene: Hag's Causeway | scene | Hag's Causeway | procedural | 1920 x 1080 | Ruins (broken arch, pillars, wall), a forge, a beam with hanging tools (tongs, hammer, saw, horseshoe), the workbench with the pattern book, the anvil with the crafting animation. No host character. |
+| Tinker's Rest scene: Lost Vale | scene | Lost Vale | procedural | 1920 x 1080 | Ruins (broken arch, pillars, wall), a forge, a beam with hanging tools (tongs, hammer, saw, horseshoe), the workbench with the pattern book, the anvil with the crafting animation. No host character. |
+| Rootkeeper Grove scene | scene | Lost Vale | procedural | 1920 x 1080 | A village in living trees: back ferns, huts, a walkway, the workshop, carvings and shavings, mist; the trade and craft tabs share it. |
+| The Rootkeeper | scene character | Lost Vale | procedural | about 2.4x a battle figure (feet at 1520, 600) | Robed host of the Grove (hidden on the Craft tab behind the book). |
+| The Druid in scenes | scene character | all | procedural | about 108 x 194 (2.4x, feet at 400, 640) | The procedural Druid enlarged, not his battle sprite. |
+| Dialogue portrait: The Druid (`druid`) | dialogue portrait | all | procedural bust | 380 x 480 frame | Put the file in `data/narrative/portraits/` and its name in the narrative characters tab's `portrait` column; blank = the drawn bust.  |
+| Dialogue portrait: Diaena (`diaena`) | dialogue portrait | all | procedural bust | 380 x 480 frame | Put the file in `data/narrative/portraits/` and its name in the narrative characters tab's `portrait` column; blank = the drawn bust.  |
+| Dialogue portrait: Reeva (`reeva`) | dialogue portrait | all | procedural bust | 380 x 480 frame | Put the file in `data/narrative/portraits/` and its name in the narrative characters tab's `portrait` column; blank = the drawn bust. Telepathic: the frame tilts at the shoulders (about 80% down). The Druid's raven familiar. |
+| Dialogue portrait: unknown speaker | dialogue portrait | all | procedural silhouette | 380 x 480 frame | The fallback for a character with no bust. |
+| Equipment panel Druid | portrait | all | procedural | 260 x 400 box | The Druid behind the equipment slots; his belt carries the potion sockets. |
+| Item icons | icon | all | procedural | 64 x 64 design grid | **28 items** (5 crowns, 5 necklaces, 5 belts, 5 shoes, 4 grips, 4 ferrules; 10 of them crafted). Each is its slot's silhouette in the item's two colours plus one mark (28 marks). Shown at 60 (equipment slot), 52 (Trader card), 92 (Trader deal), 40 (popover), 26 (Tinker book), framed by rarity. |
+| Equipment slot silhouettes | icon | all | procedural | 64 x 64 design grid | **6** (crown, necklace, belt, shoes, grip, ferrule): the empty slots, and the base of every item icon. |
+| Pattern icon | icon | all | procedural | 64 x 64 design grid | **1** rolled scroll for every pattern: 28 item patterns and 72 potion patterns (100). Drawn over the item or potion it teaches. |
+| Potion icons | icon | all | procedural | shown at 30 to 84 px | **72 potions**: 18 potions x 4 tiers (faint, potent, sublime, sovereign). Drawn as 4 vessel shapes (one per tier) x 18 liquid colours. |
+| Resource icons | icon | all | drawn (SVG in code) | 24 x 24 design grid, shown at 14 to 28 px | **8**: gold, peach pits, reeds, feathers, mossy boughs, snail shells, peat, lizard scales. Also the drops on the ground (about 20 px) and the floaters (28 px). |
+| Title art | title | - | none | 1920 x 1080 | The game has no title screen yet: it opens on a "Loading" line, then the region map. A title screen would need code. |
+
+**Made from other art (nothing to draw):** the build and summon menu portraits (40 x 40, 34 x 34 on
+tiles) and the wave preview icons (30 x 30) are cropped from the battlefield drawings, so new
+battlefield art shows there by itself.
+
+## Counts
+
+| Group | Rows |
+|---|---|
+| 1. Creatures | 36 |
+| 2. The Druid and allies | 36 |
+| 3. World | 99 |
+| 4. Screens and faces | 33 |
+| **Total** | **204** |
+
+## Drawn in code, not in the tables
+
+Effects and particles that can stay in code (listed so nothing is missed):
+
+- **Combat effects:** hit flashes, the Druid's strike swipe and sparks, armor sparks, heal sparkles,
+  dust rings (Ogre blows, splashes), poison clouds, the Cinderjaw's fire cone and burning flames,
+  ember jumps, Corrode drips, the Toader's mouth bubbles and drips, pebble trails.
+- **Enemy effects:** the Grim outline, smoke and sparks; the risen dead's bodies waiting to rise
+  (with a green glow) and ash; the Bog King's entrance and sunk ring with bubbles; the Shaman's
+  threads and shield bubble and its shatter; the High-Shaman's relic pulse; the Iron Oracle's ward,
+  pylon links, link snaps, pylon breaks and his iron call; egg sac hatching; camouflage fading;
+  debris from broken things; lane pulses and lane glows.
+- **Ally effects:** the Bough Double's wisp, puff, fade, chips and targeting line; the Slow Wisp's
+  target ring, ghost, burst and slow spiral; summon status rings and placement ghosts; the Scale
+  Bulwark wall's rise, crumble, thorn pricks and placement ghost.
+- **Potions:** flasks in flight, their ground fields (fire, spores, vines, acid), auras and pulses,
+  the Phoenix burst and ward, confused stars, the aim ring, root markers.
+- **Interface on the battlefield:** HP bars (enemies, the Druid, turrets, walls, pylons), range
+  rings, progress bars, floating text and damage numbers, resource floaters, drops and the Victory
+  sweep, the click marker, footsteps and the footstep preview, spot ovals and hover glows.
+- **Ambience:** ash flecks, mist, bubbles in the mire, the fern sway.
+
+Things that are drawn but might deserve art (not effects):
+
+- **The risen dead's bodies** (Hag's Causeway): a fallen Thrall or Brute lying where it died until
+  it rises; today a dark shape with a green glow.
+- **Drops** use the resource icons (8), and the **Victory sweep** flies them to the HUD.
+- **Scenery kinds the game can draw that no map uses** (sunken stones, weeping stone, stepping
+  stones, star stone, bone chime, fern blind): left out of the tables.
