@@ -228,7 +228,7 @@ centre, its ground point a few px lower).
 |---|---|---|---|---|---|---|---|---|---|
 | Tree (`tree`) | search spot | all | procedural | 50 x 72 | 46 x 68 | - | 25, 39 | #3f6e2c, #f0a066, #5a3d26, #416e2c |  |
 | Reed Patch (`reedPatch`) | search spot | all | `reeds1` | 65 x 90 | 53 x 84 | - | 34, 83 | teal pool, dark green-grey stems, brown heads | No variants yet. Anchor: the middle of the pool at its base. The procedural reed patch is 54 x 51; the sprite is taller. |
-| Shrub (`shrub`) | search spot | all | procedural | 62 x 50 | 58 x 46 | - | 31, 26 | #35602f, #ece6da, #34602e, #345f2e |  |
+| Shrub (`shrub`) | search spot | all | `shrub1` | 90 x 90 | 74 x 34 | - | 44, 66 | dark and mid greens | No variants yet. Anchor: the middle of its base. The procedural shrub is 58 x 46; the sprite is wider and lower. |
 | Ruins (`ruins`) | search spot | all | `ruins1` | 90 x 74 | 90 x 73 | - | 45, 55 | #22272e, #21262d, #23282f, #20252c | No variants yet. The procedural ruins is 54 x 45. The sprite is about 1.7x as big: redraw smaller if it should match. |
 | Pond (`pond`) | search spot | all | `pond1` | 90 x 60 | 80 x 36 | - | 45, 45 | #2e5571, #4e5c71, #66595a, #696e81 | No variants yet. The procedural pond is 61 x 40. The sprite is wider and flatter, close in size. |
 | Peat Bog (`peatBog`) | search spot | Hag's Causeway | procedural | 58 x 44 | 54 x 40 | - | 29, 23 | #2e2419, #3e2c1c, #1c2a2a, #9a9a92 |  |
