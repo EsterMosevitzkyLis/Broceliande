@@ -30,9 +30,11 @@ export function scratchCanvas(w, h) {
   return c;
 }
 
-// Draws draw(g) (in world px) through a scratch canvas covering the world box { x, y, w, h }, then
-// pastes it with a canvas filter: one filtered paste instead of the filter on every shape of the
-// drawing (a canvas filter is slow per shape). Whatever falls outside the box is cut off.
+// Draws draw(g) (in world px) through a scratch canvas covering the world box { x, y, w, h }, copies
+// that through the canvas filter into a second one and pastes the result: the filter works on that
+// one copy, not on every shape of the drawing (slow per shape), and never on the battlefield canvas
+// itself (where even one filtered paste costs a pass over the whole screen on a slower machine).
+// Whatever falls outside the box is cut off.
 export function drawFiltered(ctx, filter, box, draw) {
   const k = pixelRatio();
   const left = Math.floor(box.x * k) / k;
@@ -43,8 +45,9 @@ export function drawFiltered(ctx, filter, box, draw) {
   const g = c.getContext('2d');
   g.setTransform(k, 0, 0, k, -left * k, -top * k);
   draw(g);
-  ctx.save();
-  ctx.filter = filter;
-  ctx.drawImage(c, left, top, dw / k, dh / k);
-  ctx.restore();
+  const f = scratchCanvas(dw, dh);
+  const fg = f.getContext('2d');
+  fg.filter = filter;
+  fg.drawImage(c, 0, 0);
+  ctx.drawImage(f, left, top, dw / k, dh / k);
 }

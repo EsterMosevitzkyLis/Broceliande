@@ -3,10 +3,10 @@
 
 import * as C from '../config.js';
 import { drawShadow } from './environment.js';
-import { pixelRatio } from './resolution.js';
+import { hiResCanvas, pixelRatio } from './resolution.js';
 import { drawSprite } from './sprites.js';
 import { featureLook, spotOval, spriteFor, spriteFrame } from '../sprites.js';
-import { resourceIconImage } from '../icons.js';
+import { resourceBitmap, resourceBitmaps } from './resourceIcons.js';
 import { AttackState } from '../entities/enemy.js';
 
 const COLORS = {
@@ -128,6 +128,25 @@ const COLORS = {
 const DROP_BOB_PX = 1.5;
 const DROP_BOB_PERIOD = 2.4;   // s
 const DROP_GLOW_ALPHA = [0.16, 0.34];
+const DROP_GLOW_COLOR = '255, 240, 190';
+
+// The drop's glow, made once (at the canvas's pixel ratio) and pasted at each drop's size and
+// pulse, rather than a new radial gradient for every drop each frame.
+let dropGlow = null; // { canvas, ratio }
+function dropGlowImage() {
+  const k = pixelRatio();
+  if (dropGlow?.ratio === k) return dropGlow.canvas;
+  const r = C.RESOURCE_ICON_SIZE * C.DROP_ICON_SCALE * C.DROP_VALUE_SCALE_MAX * 0.6; // the largest drop's
+  const c = hiResCanvas(r * 2, r * 2);
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(r, r, 0, r, r, r);
+  grad.addColorStop(0, `rgba(${DROP_GLOW_COLOR}, 1)`);
+  grad.addColorStop(1, `rgba(${DROP_GLOW_COLOR}, 0)`);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, r * 2, r * 2);
+  dropGlow = { canvas: c, ratio: k };
+  return c;
+}
 
 // A dropped resource item: the shared HUD icon at DROP_ICON_SCALE (M1d §1.3).
 // M1g §1: before its launch it is not drawn; in the air it follows a parabola from the death
@@ -137,7 +156,8 @@ const DROP_GLOW_ALPHA = [0.16, 0.34];
 export function drawDrop(ctx, drop, t) {
   // A merged item (a big coin) is drawn a little larger by its value.
   const size = C.RESOURCE_ICON_SIZE * C.DROP_ICON_SCALE * Math.min(C.DROP_VALUE_SCALE_MAX, 1 + C.DROP_VALUE_SCALE * Math.log2(drop.amount ?? 1));
-  const img = resourceIconImage(drop.resource);
+  const bitmaps = resourceBitmaps(drop.resource); // null while the icon is still loading
+  const img = bitmaps?.icon;
   const flight = drop.age - drop.delay;
   if (flight < 0) return; // not launched yet
 
@@ -149,13 +169,13 @@ export function drawDrop(ctx, drop, t) {
     const h = 4 * C.DROP_POP_HEIGHT * p * (1 - p);
     const shrink = 1 - 0.45 * (h / C.DROP_POP_HEIGHT);
     drawShadow(ctx, gx, gy + size * 0.42, size * 0.32 * shrink, size * 0.1 * shrink);
-    if (img.complete) ctx.drawImage(img, gx - size / 2, gy - size / 2 - h, size, size);
+    if (img) ctx.drawImage(img, gx - size / 2, gy - size / 2 - h, size, size);
     ctx.restore();
     return;
   }
 
   if (drop.sunk) { // M3b §4: sinking into the mire
-    drawSinkingDrop(ctx, drop, img, size, t);
+    drawSinkingDrop(ctx, drop, bitmaps, size, t);
     ctx.restore();
     return;
   }
@@ -164,15 +184,14 @@ export function drawDrop(ctx, drop, t) {
   const squash = 0.28 * (1 - settle);
   const phase = settle < 1 ? 0 : Math.sin((t / DROP_BOB_PERIOD + drop.id * 0.37) * Math.PI * 2);
   const glow = (DROP_GLOW_ALPHA[0] + (DROP_GLOW_ALPHA[1] - DROP_GLOW_ALPHA[0]) * (phase + 1) / 2) * settle;
-  const g = ctx.createRadialGradient(drop.x, drop.y, 0, drop.x, drop.y, size * 0.6);
-  g.addColorStop(0, `rgba(255, 240, 190, ${glow})`);
-  g.addColorStop(1, 'rgba(255, 240, 190, 0)');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(drop.x, drop.y, size * 0.6, 0, Math.PI * 2);
-  ctx.fill();
+  if (glow > 0) {
+    const alpha = ctx.globalAlpha;
+    ctx.globalAlpha = alpha * glow;
+    ctx.drawImage(dropGlowImage(), drop.x - size * 0.6, drop.y - size * 0.6, size * 1.2, size * 1.2);
+    ctx.globalAlpha = alpha;
+  }
   drawShadow(ctx, drop.x, drop.y + size * 0.42, size * 0.32, size * 0.1);
-  if (img.complete) {
+  if (img) {
     const w = size * (1 + squash * 0.6);
     const h = size * (1 - squash);
     const bottom = drop.y + size / 2 - phase * DROP_BOB_PX; // squash anchored at the bottom
@@ -638,7 +657,9 @@ function drawDruidBody(ctx, x, y, r, feet, hurt, staffAngle) {
 
 // M3b §4: a landed drop sinking into the mire: it settles lower (its bottom hidden under the mire
 // line), darkens and shrinks, with a few bubbles; in its last DROP_SINK_BLINK_TIME s it blinks.
-function drawSinkingDrop(ctx, drop, img, size, t) {
+// It darkens by its black silhouette laid over it (not a canvas filter, which on the battlefield
+// canvas costs a pass over the whole screen for every drop).
+function drawSinkingDrop(ctx, drop, bitmaps, size, t) {
   const f = Math.min(1, drop.sunk / drop.sinkLimit);
   const left = drop.sinkLimit - drop.sunk;
   const scale = 1 - C.DROP_SINK_SHRINK * f;
@@ -650,13 +671,14 @@ function drawSinkingDrop(ctx, drop, img, size, t) {
   ctx.ellipse(drop.x, line, w * 0.5, w * 0.14, 0, 0, Math.PI * 2);
   ctx.fill();
   if (left < C.DROP_SINK_BLINK_TIME) ctx.globalAlpha *= 0.55 + 0.45 * Math.cos(t * Math.PI * 4 + drop.id);
-  if (img.complete) {
+  if (bitmaps) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(drop.x - size, line - size * 2, size * 2, size * 2); // nothing below the surface
     ctx.clip();
-    ctx.filter = `brightness(${1 - 0.55 * f})`;
-    ctx.drawImage(img, drop.x - w / 2, bottom - w, w, w);
+    ctx.drawImage(bitmaps.icon, drop.x - w / 2, bottom - w, w, w);
+    ctx.globalAlpha *= 0.55 * f; // as brightness(1 - 0.55 f)
+    ctx.drawImage(bitmaps.dark, drop.x - w / 2, bottom - w, w, w);
     ctx.restore();
   }
   ctx.fillStyle = 'rgba(190, 220, 200, 0.55)'; // bubbles
@@ -1816,7 +1838,7 @@ export function drawFloatingText(ctx, text, x, y, t, small = false, muted = fals
 // Resource floater (M2d §1.1): the resource's shared icon with "×N" beside it, rising
 // FLOATER_RISE_PX with an ease-out and fading over the last 40%. t: 0 → 1 over FLOATER_TIME.
 export function drawFloater(ctx, f, t) {
-  const img = resourceIconImage(f.resource);
+  const img = resourceBitmap(f.resource);
   const size = C.FLOATER_ICON_SIZE;
   const rise = C.FLOATER_RISE_PX * (1 - (1 - t) * (1 - t));
   const y = f.y - rise;
@@ -1831,7 +1853,7 @@ export function drawFloater(ctx, f, t) {
   ctx.beginPath();
   ctx.roundRect(left - 5, y - size / 2 - 3, w + 10, size + 6, 9);
   ctx.fill();
-  if (img.complete) ctx.drawImage(img, left, y - size / 2, size, size);
+  if (img) ctx.drawImage(img, left, y - size / 2, size, size);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 4;
@@ -1844,9 +1866,9 @@ export function drawFloater(ctx, f, t) {
 
 // A swept drop (M2d §2.2) at (x, y), at `scale` of its size on the ground.
 export function drawSweepItem(ctx, resource, x, y, scale) {
-  const img = resourceIconImage(resource);
+  const img = resourceBitmap(resource);
   const size = C.RESOURCE_ICON_SIZE * C.DROP_ICON_SCALE * scale;
-  if (img.complete) ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+  if (img) ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
 }
 
 function drawPeachTree(ctx, x, y, R) {

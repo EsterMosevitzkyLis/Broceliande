@@ -7,6 +7,7 @@ import { drawShadow } from './environment.js';
 import { artBase, spotDrawn, levelRingRadii } from './entities.js';
 import { litLanes, wallPlacementAt } from '../systems/wallSystem.js';
 import { wallReach } from '../entities/turret.js';
+import { drawFiltered } from './scratch.js';
 
 const BULWARK = {
   stone: '#6b675d', stoneLight: '#8a8576', wood: '#5f4429', woodDark: '#3e2c1a',
@@ -151,6 +152,16 @@ function basePoint(w, u) {
   return { x: w.x + nx * w.half * u - w.tx * bulge, y: w.y + ny * w.half * u - w.ty * bulge };
 }
 
+// World box round the wall's scales: its base curve, widened by a scale and raised by `up`.
+function wallBox(w, up, down) {
+  const pts = Array.from({ length: 17 }, (_, i) => basePoint(w, -1 + i / 8));
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  const x = Math.min(...xs) - SCALE_W;
+  const y = Math.min(...ys) - up - 4;
+  return { x, y, w: Math.max(...xs) + SCALE_W - x, h: Math.max(...ys) + down + 4 - y };
+}
+
 // A wall: rows of large overlapping scales spanning the corridor; rise: 0..1 (rising from the
 // ground); hit: just hit (it flashes); cracks show as its HP falls (frac: HP / max). ghost: a colour
 // for the placement ghost (drawn flat in that colour), or null.
@@ -170,19 +181,23 @@ export function drawWall(ctx, w, { rise = 1, frac = 1, hit = false, ghost = null
     }
     ctx.stroke();
   }
-  if (hit && !ghost) ctx.filter = 'brightness(1.6)';
   const rows = 3;
-  for (let r = 0; r < rows; r++) {
-    const lift = height - (r + 0.5) * (height / rows); // top row first, the lower rows overlap it
-    for (let i = 0; i < n + (r % 2 ? 0 : 1); i++) {
-      const u = -1 + (2 * (i + (r % 2 ? 0.5 : 0))) / n;
-      if (u < -1.01 || u > 1.01) continue;
-      const p = basePoint(w, Math.max(-1, Math.min(1, u)));
-      const fill = ghost ?? BULWARK.scale[(i * 3 + r + seed) % 4];
-      scale(ctx, p.x, p.y - lift, SCALE_W, (height / rows) * 1.5, fill, ghost ? 'rgba(20, 30, 10, 0.5)' : BULWARK.scaleEdge, !ghost);
+  const scaleH = (height / rows) * 1.5;
+  const drawScales = (g) => {
+    for (let r = 0; r < rows; r++) {
+      const lift = height - (r + 0.5) * (height / rows); // top row first, the lower rows overlap it
+      for (let i = 0; i < n + (r % 2 ? 0 : 1); i++) {
+        const u = -1 + (2 * (i + (r % 2 ? 0.5 : 0))) / n;
+        if (u < -1.01 || u > 1.01) continue;
+        const p = basePoint(w, Math.max(-1, Math.min(1, u)));
+        const fill = ghost ?? BULWARK.scale[(i * 3 + r + seed) % 4];
+        scale(g, p.x, p.y - lift, SCALE_W, scaleH, fill, ghost ? 'rgba(20, 30, 10, 0.5)' : BULWARK.scaleEdge, !ghost);
+      }
     }
-  }
-  ctx.filter = 'none';
+  };
+  // Just hit, it flashes bright: one filtered copy of the scales (drawFiltered), not the filter on each.
+  if (hit && !ghost) drawFiltered(ctx, 'brightness(1.6)', wallBox(w, height + scaleH, scaleH), drawScales);
+  else drawScales(ctx);
   // Cracks as it weakens: one below two thirds, two below one third.
   if (!ghost && frac < 2 / 3) {
     ctx.strokeStyle = BULWARK.crack;
