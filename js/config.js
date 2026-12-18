@@ -141,7 +141,8 @@ export const BODY_GLOW_RGB = '120, 230, 150'; // the faint green glow round a bo
 export const ASH_TIME = 1.2;                // s a body burnt to ash smoulders before it is gone
 export const DROP_SINK_BLINK_TIME = 3;      // s: in its last this-many s a sinking drop blinks
 export const DROP_SINK_DEPTH = 0.45;        // × icon size a drop settles into the mire by the end
-export const DROP_SINK_SHRINK = 0.45;       // how much smaller it is by the end
+export const DROP_SINK_SHRINK = 0.90;      // how much smaller it is by the end
+export const DROP_SINK_DARKEN = 0.55;      // how much darker it is by the end (0 = not at all, 1 = black)
 // Mire ground (M3c §3.1): each level's patches are fixed in its map file (M4a §1.2). The draft
 // generator (mapDraft.js, for the map editor) makes each a cluster of overlapping round blobs,
 // kept MIRE_CORRIDOR_GAP px off every corridor.

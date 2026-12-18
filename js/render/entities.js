@@ -656,7 +656,7 @@ function drawDruidBody(ctx, x, y, r, feet, hurt, staffAngle) {
 }
 
 // M3b §4: a landed drop sinking into the mire: it settles lower (its bottom hidden under the mire
-// line), darkens and shrinks, with a few bubbles; in its last DROP_SINK_BLINK_TIME s it blinks.
+// line), darkens (DROP_SINK_DARKEN) and shrinks, with a few bubbles; in its last DROP_SINK_BLINK_TIME s it blinks.
 // It darkens by its black silhouette laid over it (not a canvas filter, which on the battlefield
 // canvas costs a pass over the whole screen for every drop).
 function drawSinkingDrop(ctx, drop, bitmaps, size, t) {
@@ -677,7 +677,7 @@ function drawSinkingDrop(ctx, drop, bitmaps, size, t) {
     ctx.rect(drop.x - size, line - size * 2, size * 2, size * 2); // nothing below the surface
     ctx.clip();
     ctx.drawImage(bitmaps.icon, drop.x - w / 2, bottom - w, w, w);
-    ctx.globalAlpha *= 0.55 * f; // as brightness(1 - 0.55 f)
+    ctx.globalAlpha *= C.DROP_SINK_DARKEN * f;
     ctx.drawImage(bitmaps.dark, drop.x - w / 2, bottom - w, w, w);
     ctx.restore();
   }
