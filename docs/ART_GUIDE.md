@@ -268,7 +268,7 @@ centre, its ground point a few px lower).
 
 | Name (id) | Category | Region(s) | Art now | Sprite goes in | Frame | Visible | Facing | Anchor (frame px) | Main colours | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Tree (`tree`) | search spot | all | procedural | features `sprite_<region>` (row `tree`) | 50 x 72 | 46 x 68 | - | 25, 39 | #3f6e2c, #f0a066, #5a3d26, #416e2c |  |
+| Tree (`tree`) | search spot | all | `fruitTree1` | features `sprite_<region>` (row `tree`) | 90 x 90 | 63 x 76 | - | 41, 89 | greens, orange fruit, brown trunk | No variants yet. Anchor: the middle of the trunk base. The procedural tree is 50 x 72 with its anchor at its middle (25, 39); the sprite stands on its base, so it rises higher above the spot. |
 | Reed Patch (`reedPatch`) | search spot | all | `reeds1` | features `sprite_<region>` (row `reedPatch`) | 65 x 90 | 53 x 84 | - | 34, 83 | teal pool, dark green-grey stems, brown heads | No variants yet. Anchor: the middle of the pool at its base. The procedural reed patch is 54 x 51; the sprite is taller. |
 | Shrub (`shrub`) | search spot | all | `shrub1` | features `sprite_<region>` (row `shrub`) | 90 x 90 | 74 x 34 | - | 44, 66 | dark and mid greens | No variants yet. Anchor: the middle of its base. The procedural shrub is 58 x 46; the sprite is wider and lower. |
 | Ruins (`ruins`) | search spot | all | `ruins1` | features `sprite_<region>` (row `ruins`) | 90 x 74 | 90 x 73 | - | 45, 55 | #22272e, #21262d, #23282f, #20252c | No variants yet. The procedural ruins is 54 x 45. The sprite is about 1.7x as big: redraw smaller if it should match. |
