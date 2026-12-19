@@ -191,6 +191,9 @@ export function drawWall(ctx, w, { rise = 1, frac = 1, hit = false, ghost = null
   const scaleH = (height / rows) * 1.5;
   const cracked = !ghost && frac < 2 / 3 ? artSprite('bulwarkScaleCracked') : null;
   const tile = ghost ? null : cracked ?? artSprite('bulwarkScale');
+  // While the wall rises, a tile (always its full size) is cut off at its ground line, lowered by as
+  // much as the risen wall's bottom row reaches below it, so the scales never poke out of the ground.
+  const groundDrop = tile ? Math.max(0, tile.sp.frameH - tile.sp.anchorY - WALL_HEIGHT / (rows * 2)) : 0;
   const drawScales = (g) => {
     for (let r = 0; r < rows; r++) {
       const lift = height - (r + 0.5) * (height / rows); // top row first, the lower rows overlap it
@@ -199,7 +202,7 @@ export function drawWall(ctx, w, { rise = 1, frac = 1, hit = false, ghost = null
         if (u < -1.01 || u > 1.01) continue;
         const p = basePoint(w, Math.max(-1, Math.min(1, u)));
         if (tile) {
-          drawSprite(g, tile.sp, 0, p.x, p.y - lift, { multiply: tile.tint });
+          drawSprite(g, tile.sp, 0, p.x, p.y - lift, { multiply: tile.tint, ground: rise < 1 ? p.y + groundDrop : null });
           continue;
         }
         const fill = ghost ?? BULWARK.scale[(i * 3 + r + seed) % 4];

@@ -230,6 +230,7 @@ export function startEncounter(game, { newSeed = false, levelId = null, resource
   game.wispBursts = [];
   game.doubles = [];
   game.doubleFades = [];
+  game.deathFades = [];  // { enemy (as it died), age }: a killed enemy drawn from a sprite sinks and dissolves away (render/motion.js, visual only)
   game.chips = [];
   game.doubleStats = emptyDoubleStats();
   game.drops = [];

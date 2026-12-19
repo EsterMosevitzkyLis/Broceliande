@@ -425,6 +425,8 @@ export function killEnemy(game, enemy) {
       return;
     }
     burnToAsh(game, enemy);
+  } else {
+    game.deathFades.push({ enemy: { ...enemy, statuses: {} }, age: 0 }); // visual only (renderer.js)
   }
   game.enemyCounts[enemy.type].alive--;
   game.enemyCounts[enemy.type].killed++;

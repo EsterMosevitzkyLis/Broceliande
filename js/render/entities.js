@@ -5,6 +5,7 @@ import * as C from '../config.js';
 import { drawShadow } from './environment.js';
 import { hiResCanvas, pixelRatio } from './resolution.js';
 import { drawSprite } from './sprites.js';
+import { drawMovingSprite } from './motion.js';
 import { withTurretSprite } from './turretSprites.js';
 import { featureLook, spotOval, spriteFor, spriteFrame, artSprite } from '../sprites.js';
 import { resourceBitmap, resourceBitmaps } from './resourceIcons.js';
@@ -296,10 +297,11 @@ export function drawDruid(ctx, x, y, hurt, defeat = 0, pose = DRUID_REST_POSE, l
 // The Druid in battle (Prep and Combat): his hand-drawn sprite when the druid tab names one
 // (C.DRUID_SPRITES), else the procedural drawDruid. motion (renderer.js druidMotion): { action:
 // 'idle' | 'walk' | 'strike' | 'cast', facing +/-1, time: s into it (the walk, the strike, the cast;
-// any clock for idle), distance: px walked }. An action's own sprite plays its frames; one without
-// uses the base sprite with a small whole-px motion (C.DRUID_SPRITE_MOTION). hurt: the hit sprite,
-// else the hit flash over him. defeat: the death sprite over the fall, else he tips over and greys
-// out as before. look: a tinted Double (drawDruid).
+// any clock for idle), distance: px walked, windup (0 … 1) / strikeAge (s since the swing began) in a
+// strike, hitAge: s since he was last hit }. An action's own sprite plays its frames; one without
+// uses the base sprite moved by its motion profile (render/motion.js, usually walker). hurt: the hit
+// sprite, else the hit flash over him. defeat: the death sprite over the fall, else he sinks and
+// dissolves away. look: a tinted Double (drawDruid).
 export function drawBattleDruid(ctx, x, y, { hurt = false, defeat = 0, pose = DRUID_REST_POSE, motion = {}, look = null } = {}) {
   const S = C.DRUID_SPRITES ?? {};
   const action = defeat > 0 ? 'death' : hurt && spriteFor(S.hit) ? 'hit' : motion.action ?? 'idle';
@@ -309,47 +311,37 @@ export function drawBattleDruid(ctx, x, y, { hurt = false, defeat = 0, pose = DR
     drawDruid(ctx, x, y, hurt, defeat, pose, look);
     return;
   }
-  const draw = (g, gx, gy, flash) => drawSpriteDruid(g, gx, gy, sp, !!own, action, flash, defeat, pose, motion);
+  const draw = (g, gx, gy, flash) => drawSpriteDruid(g, gx, gy, sp, !!own, action, flash, defeat, motion);
   if (look) {
     drawTintedDruid(ctx, x, y, pose, look, (m, ox, oy) => draw(m, ox, oy, false));
     return;
   }
   const r = C.DRUID_RADIUS;
+  ctx.save();
+  if (!own) ctx.globalAlpha *= 1 - defeat; // his shadow goes as he dissolves
   drawShadow(ctx, x, y + r * 0.6, r * 0.9, r * 0.3);
+  ctx.restore();
   draw(ctx, x, y, hurt && action !== 'hit');
 }
 
-function drawSpriteDruid(ctx, x, y, sp, own, action, flash, defeat, pose, motion) {
-  const M = C.DRUID_SPRITE_MOTION;
+function drawSpriteDruid(ctx, x, y, sp, own, action, flash, defeat, motion) {
   const feet = y + C.DRUID_RADIUS * 0.6;
-  const facing = motion.facing ?? pose.facing ?? 1;
+  const facing = motion.facing ?? 1;
   const t = motion.time ?? 0;
-  let dx = 0, dy = 0, frame = 0;
+  const tints = flash ? [COLORS.hitFlash] : [];
   if (own) {
-    frame = action === 'death'
+    const frame = action === 'death'
       ? Math.min(sp.frames - 1, Math.floor(defeat * sp.frames))
       : spriteFrame(sp, { moving: action === 'walk', distance: motion.distance ?? 0, time: t });
-  } else if (action === 'idle') {
-    dy = -Math.round((M.idleBob * (1 - Math.cos((t * Math.PI * 2) / M.idlePeriod))) / 2);
-  } else if (action === 'walk') {
-    dy = -Math.round(M.walkBob * Math.abs(Math.sin((t * Math.PI) / M.walkStep)));
-    dx = M.walkLean * facing;
-  } else if (action === 'strike') {
-    dx = Math.round(pose.lungeX);
-    dy = Math.round(pose.lungeY);
-  } else if (action === 'cast') {
-    dy = -Math.round(M.castLift * Math.sin(Math.PI * Math.min(1, t / M.castTime)));
+    drawSprite(ctx, sp, frame, x, feet, { facing, tints });
+    return;
   }
-  ctx.save();
-  if (defeat > 0 && !own) { // M1e sec. 1.2: he tips over onto his back and greys out
-    ctx.translate(x, feet);
-    ctx.rotate(-defeat * 1.35);
-    ctx.translate(-x, -feet);
-    ctx.filter = `grayscale(${defeat})`;
-    ctx.globalAlpha *= 1 - 0.25 * defeat;
-  }
-  drawSprite(ctx, sp, frame, x + dx, feet + dy, { facing, tints: flash ? [COLORS.hitFlash] : [] });
-  ctx.restore();
+  const strike = action === 'strike';
+  drawMovingSprite(ctx, sp, 0, x, feet, 'walker', {
+    time: t, moving: action === 'walk', distance: motion.distance ?? 0,
+    windup: strike ? motion.windup : null, strikeAge: strike ? motion.strikeAge : null,
+    castAge: action === 'cast' ? t : null, hitAge: motion.hitAge, death: defeat,
+  }, { facing, tints });
 }
 
 // The tinted Druid is drawn on scratch canvases: his normal drawing (also kept as the outline
@@ -1441,7 +1433,7 @@ function drawPeatBog(ctx, x, y, R) {
 // in gold, the spinner fastest with a faint shimmer trail. anim: animation time, s (the spinner).
 const SPRINKLER_SPIN_RATE = { 4: 7, 5: 13 }; // rad/s of the hub spinner, by level (visual only)
 
-export const drawTurret = withTurretSprite('sprinkler', spotDrawn(drawSprinklerArt));
+export const drawTurret = withTurretSprite('sprinkler', spotDrawn(drawSprinklerArt), 0);
 
 function drawSprinklerArt(ctx, turret, upgrading, anim = 0) {
   const { x, y } = artBase(turret);
@@ -1575,7 +1567,7 @@ export function toaderMouthOpen(turret, t) {
 // mouth. Level 5, Rotmaw: glowing green eyes and slow drips from the mouth. anim: animation time, s.
 const TOADER_SCALE = { 3: 1.1, 4: 1.18, 5: 1.2 };
 
-export const drawToader = withTurretSprite('toader', spotDrawn(drawToaderArt));
+export const drawToader = withTurretSprite('toader', spotDrawn(drawToaderArt), 1);
 
 function drawToaderArt(ctx, turret, upgrading, mouthOpen = 0, anim = 0) {
   const { x, y } = artBase(turret);
@@ -1997,11 +1989,16 @@ export function drawVulture(ctx, v, t, hit, pecking, ghost = false) {
   drawShadow(ctx, v.x, v.y + r * 0.4, r * (airborne ? 0.9 : 1.1) * VULTURE_DRAW_SCALE, r * 0.3 * VULTURE_DRAW_SCALE);
   // Hand-drawn (the summons tab's sprite landed, spriteFlying in flight): its anchor on the ground
   // point under it (in flight the drawing floats above its anchor), looping at its fps.
+  // Moved by its motion profile (render/motion.js): flyer while it hovers, pecker landed; the swoop
+  // to its target (FLYING) as it is.
   const sp = spriteFor(C.SUMMON_TYPES.vulture[airborne ? 'spriteFlying' : 'sprite']);
   if (sp) {
     ctx.save();
     if (ghost) ctx.globalAlpha *= 0.5;
-    drawSprite(ctx, sp, spriteFrame(sp, { time: t }), v.x, v.y + r * 0.4, { facing: v.facing, tints: hit ? [C.SPRITE_HIT_FLASH] : [] });
+    const frame = spriteFrame(sp, { time: t });
+    const opts = { facing: v.facing, tints: hit ? [C.SPRITE_HIT_FLASH] : [] };
+    if (v.state === 'FLYING') drawSprite(ctx, sp, frame, v.x, v.y + r * 0.4, opts);
+    else drawMovingSprite(ctx, sp, frame, v.x, v.y + r * 0.4, airborne ? 'flyer' : 'pecker', { time: t, seed: (v.id ?? 0) * 0.37, strikeAge: t - (v.lastPeckTime ?? -Infinity), hitAge: t - (v.lastHitTime ?? -Infinity) }, opts);
     ctx.restore();
     return;
   }
@@ -2125,7 +2122,7 @@ export function drawSquirrel(ctx, s, t, hit, ghost = false) {
   const hop = moving ? Math.abs(Math.sin(s.stride * 0.12)) * 5 : 0;
   const sway = moving ? -0.15 : Math.sin(t * 3 + s.id) * 0.12;
   drawShadow(ctx, s.x, s.y + r * 0.4, r * 1.1 * SQUIRREL_DRAW_SCALE, r * 0.3 * SQUIRREL_DRAW_SCALE);
-  if (drawSquirrelSprite(ctx, s, t, hit, ghost, elder, moving, hop)) return;
+  if (drawSquirrelSprite(ctx, s, t, hit, ghost, elder, moving)) return;
 
   ctx.save();
   if (ghost) ctx.globalAlpha = 0.5;
@@ -2181,10 +2178,11 @@ export function drawSquirrel(ctx, s, t, hit, ghost = false) {
 }
 
 // A Squirrel from its sprite (the summons tab's sprite), its anchor on the ground point: a walk
-// cycle by `stride` while it runs, else hopping as the drawing does. An Elder Squirrel draws its
-// own (the art tab's elderSquirrel), else the Squirrel's at the same size (never enlarged) in silver
-// with the faint glow behind. Returns whether it drew (false: procedural).
-function drawSquirrelSprite(ctx, s, t, hit, ghost, elder, moving, hop) {
+// cycle by `stride` while it runs, else moved by its motion profile (render/motion.js, usually
+// hopper: a hop as it runs). An Elder Squirrel draws its own (the art tab's elderSquirrel), else the
+// Squirrel's at the same size (never enlarged) in silver with the faint glow behind. Returns whether
+// it drew (false: procedural).
+function drawSquirrelSprite(ctx, s, t, hit, ghost, elder, moving) {
   const own = elder ? artSprite('elderSquirrel') : null;
   const sp = own?.sp ?? spriteFor(C.SUMMON_TYPES.squirrel.sprite);
   if (!sp) return false;
@@ -2201,7 +2199,9 @@ function drawSquirrelSprite(ctx, s, t, hit, ghost, elder, moving, hop) {
   if (elder && !own) tints.push(C.SPRITE_ELDER_TINT);
   if (hit) tints.push(C.SPRITE_HIT_FLASH);
   const frame = spriteFrame(sp, { moving, distance: s.stride ?? 0, time: t });
-  drawSprite(ctx, sp, frame, s.x, y - (sp.stride ? 0 : hop), { facing: s.facing, tints, multiply: own?.tint });
+  drawMovingSprite(ctx, sp, frame, s.x, y, 'hopper', {
+    time: t, seed: (s.id ?? 0) * 0.37, moving, distance: s.stride ?? 0, walkFrames: sp.frames > 1 && !!sp.stride, hitAge: t - (s.lastHitTime ?? -Infinity),
+  }, { facing: s.facing, tints, multiply: own?.tint });
   ctx.restore();
   return true;
 }

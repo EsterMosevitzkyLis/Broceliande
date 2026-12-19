@@ -601,11 +601,6 @@ export const GROUND_TEXTURE = {
 };
 export const SPRITE_HIT_FLASH = 'rgba(255, 236, 236, 0.5)';    // a hit's flash over the sprite
 export const SPRITE_STRIKE_FLASH = 'rgba(244, 240, 255, 0.85)'; // a Druid strike's white flash
-// The Druid's hand-drawn sprite in battle: the code motion for an action without its own sprite
-// (druid tab), in whole px. idle: a breathing bob of idleBob px every idlePeriod s; walk: a bob of
-// walkBob px per step of walkStep s, leaning walkLean px toward the way he goes; cast: a lift of
-// castLift px over castTime s. A strike uses the strike's lunge.
-export const DRUID_SPRITE_MOTION = { idleBob: 1, idlePeriod: 2.6, walkBob: 2, walkStep: 0.28, walkLean: 1, castLift: 4, castTime: 0.35 };
 export const SPRITE_GRIM_TINT = 'rgba(28, 8, 12, 0.42)';        // a Grim drawn from its base type's sprite: darker
 export const SPRITE_EYES = { wolfWalk: { x: 34, y: 7 }, bearWalk: { x: 62, y: 13 } }; // by sprite id, px in the frame: where a Grim's red eye glow sits
 export const ELDER_SQUIRREL_SCALE = 1.3;  // an Elder Squirrel (Burrowcall) is drawn this much larger (drawing only; never a sprite)
@@ -733,6 +728,9 @@ export let HP_BETWEEN_BATTLES_PCT; // Potions §6: the share of his max HP the D
 export let POTION_RECIPES_KNOWN, SOVEREIGN_RECIPE_FIND_CHANCE; // Potions §7: recipes known from the start (potion keys); a boss find
 export let BELT_SLOT_ODDS; // Potions §3.1: rarity → chances of [2, 3, 4, 5] potion slots (BELT_SLOT_ODDS_R0-3)
 export let HIGH_SHAMAN_PULSE_INTERVAL, HIGH_SHAMAN_RANGE, HIGH_SHAMAN_PULSE_SHIELD, HIGH_SHAMAN_SELF_SHIELD, HIGH_SHAMAN_SHIELD_DURATION, HIGH_SHAMAN_AURA_SPEED; // M6b §5.3
+// Sprite motion (render/motion.js): MOTION.<key> from the globals' MOTION_<key> rows (schema.js
+// MOTION_KEYS); MOTION_REDUCED: every motion at its minimum.
+export let MOTION, MOTION_REDUCED;
 export let SHAMAN_SHIELD_INTERVAL, SHAMAN_SHIELD_TARGETS, SHAMAN_SHIELD_RANGE, SHAMAN_SHIELD_AMOUNT, SHAMAN_SHIELD_DURATION,
   GRIM_SHAMAN_SHIELD_INTERVAL, GRIM_SHAMAN_SHIELD_AMOUNT; // M6b §4.3
 
@@ -755,7 +753,7 @@ export let DECOR_SPRITES;
 // groundTextures: id (a region or a level) → its row's settings (blank cells absent; a level's row
 // overrides its region's, js/groundTextures.js)
 export let GROUND_TEXTURES;
-// sprites tab: id → { file, frames, frameW, frameH, scale, anchorX, anchorY, stride, fps, facing (1 right, -1 left), pivotX, pivotY (or null) }
+// sprites tab: id → { file, frames, frameW, frameH, scale, anchorX, anchorY, stride, fps, facing (1 right, -1 left), pivotX, pivotY (or null), motion (a profile, or null: the usual one where it is used) }
 export let SPRITES;
 // art tab: slot (ART_SLOTS) → { sprite, tint, sprites: { region: id }, tints: { region: colour } }
 export let ART;
@@ -861,6 +859,8 @@ export function applyData(t, maps = {}, backgrounds = {}) {
   ITEM_PRICE = [ITEM_PRICE_R0, ITEM_PRICE_R1, ITEM_PRICE_R2, ITEM_PRICE_R3];
   PATTERN_PRICE = [PATTERN_PRICE_R0, PATTERN_PRICE_R1, PATTERN_PRICE_R2, PATTERN_PRICE_R3];
   SPOT_SCALE = LOCATION_RADIUS / SPOT_ART_RADIUS;
+  MOTION_REDUCED = g.MOTION_REDUCED ?? false;
+  MOTION = Object.fromEntries(Object.entries(g).filter(([k]) => k.startsWith('MOTION_') && k !== 'MOTION_REDUCED').map(([k, v]) => [k.slice(7), v]));
 
   ({
     hp: DRUID_HP, radius: DRUID_RADIUS, meleeRadius: DRUID_MELEE_RADIUS, meleeSlots: DRUID_MELEE_SLOTS,
@@ -900,7 +900,7 @@ export function applyData(t, maps = {}, backgrounds = {}) {
   // Hand-drawn sprites (sprites.js): the anchor defaults to the frame's bottom centre.
   SPRITES = byId(t.sprites, (r) => ({ file: r.file, frames: r.frames, frameW: r.frameW, frameH: r.frameH, scale: r.scale ?? 1,
     anchorX: r.anchorX ?? r.frameW / 2, anchorY: r.anchorY ?? r.frameH, stride: r.stride ?? null, fps: r.fps ?? null, facing: r.facing === 'left' ? -1 : 1,
-    pivotX: r.pivotX ?? null, pivotY: r.pivotY ?? null }));
+    pivotX: r.pivotX ?? null, pivotY: r.pivotY ?? null, motion: r.motion ?? null }));
   ART = byId(t.art ?? [], (r) => {
     const a = { sprite: r.sprite ?? null, tint: r.tint ?? null, sprites: {}, tints: {} };
     for (const [col, cell] of Object.entries(r)) {
@@ -945,7 +945,7 @@ export function applyData(t, maps = {}, backgrounds = {}) {
     const r = row.baseType ? { ...turretRow(row.baseType, row.level), ...row } : row;
     const type = (TURRET_TYPES[r.turret] ??= { name: r.name, attack: r.attack, range: r.range, projectileSpeed: r.projectileSpeed, muzzleHeight: r.muzzleHeight, baseType: row.baseType ?? r.turret, region: row.region ?? null, minRegionOrder: r.minRegionOrder ?? null, levels: [] });
     const level = { damage: r.damage, fireInterval: r.fireInterval, range: r.range, cost: cost(r), time: r.time, name: r.levelName ?? null, targets: r.targets ?? 1, hp: r.hp };
-    level.art = { sprite: r.sprite ?? null, head: r.head ?? null, tint: r.tint ?? null }; // its hand-drawn look (render/turretSprites.js)
+    level.art = { sprite: r.sprite ?? null, head: r.head ?? null, tint: r.tint ?? null, parts: spriteList(r.parts) }; // its hand-drawn look (render/turretSprites.js)
     // M6d §2.6: the Scale Bulwark's wall: its HP, regrow delay and thorns, and the reach of its placement.
     if (r.attack === 'wall') { level.wall = { hp: r.wallHp, regrow: r.wallRegrow, thornsRatio: r.thornsRatio ?? 0 }; level.reach = r.reach; }
     if (r.attack === 'cloud') level.cloud = { radius: r.cloudRadius, duration: r.cloudDuration, tickInterval: r.cloudTick, tickDamage: r.cloudTickDamage };

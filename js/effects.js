@@ -56,6 +56,8 @@ export function updateEffects(game, dt) {
   // Bough Double effects (M1i §2.7): wood chips and Doubles fading out after a job.
   for (const c of game.chips) c.age += dt;
   game.chips = game.chips.filter((c) => c.age < C.DOUBLE_CHIP_TIME);
+  for (const f of game.deathFades) f.age += dt; // a killed enemy dissolving away (render/motion.js)
+  game.deathFades = game.deathFades.filter((f) => f.age < C.MOTION.DEATH_TIME);
   for (const f of game.doubleFades) f.age += dt;
   game.doubleFades = game.doubleFades.filter((f) => f.age < C.DOUBLE_FADE_TIME);
   // Mini-boss feedback (M2c §2.5–2.6): dust rings, screen shake, arrival banner, lane pulses.

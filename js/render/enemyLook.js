@@ -61,12 +61,17 @@ export function drawEnemyLook(ctx, e, hit, lunging, anim, { smoke = true, filter
   // Drawing only (M2l §2.1), enlarged about its feet. A sprite is never enlarged (pixel scale
   // policy, docs/ART_GUIDE.md: art is drawn 1:1), so a Grim drawn from a sprite keeps its size.
   const s = sprite ? 1 : t.drawScale ?? 1;
-  const d = s === 1 ? e : { ...e, radius: e.radius * s, y: e.y + e.radius * 0.5 * (1 - s) };
+  let d = s === 1 ? e : { ...e, radius: e.radius * s, y: e.y + e.radius * 0.5 * (1 - s) };
   const draw = sprite ? drawSpriteEnemy : ENEMY_DRAW[t.baseType]; // a hand-drawn sprite (enemies tab), else procedural
   const grim = t.variant === 'grim';
   const undead = UNDEAD.has(t.baseType);
   // M3b §3.3: pulling itself up, just risen: squashed into the mire, growing back to full height.
-  const rising = e.pullUpAt !== undefined ? Math.min(1, (anim - e.pullUpAt) / C.RISE_ANIM_TIME) : 1; // also the Bog King and his Thralls (§5.3)
+  // A sprite is never squashed: it rises out of the ground instead (render/sprites.js, e.sunk).
+  let rising = e.pullUpAt !== undefined ? Math.min(1, (anim - e.pullUpAt) / C.RISE_ANIM_TIME) : 1; // also the Bog King and his Thralls (§5.3)
+  if (sprite && rising < 1) {
+    d = { ...d, sunk: 1 - rising };
+    rising = 1;
+  }
   if (rising < 1) {
     const feet = d.y + d.radius * 0.5;
     ctx.save();

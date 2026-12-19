@@ -168,3 +168,52 @@ SLOT_OUTLINE_ALPHA,0.5,"TUNING - opacity of the dashed line round a building slo
 SPOT_BASE_ALPHA,0.4,"TUNING - opacity of the oval ground shape under a search spot, x its full look (1 = full), full when hovered and in the editor"
 # Damage numbers,,
 ENEMY_DAMAGE_NUMBERS,TRUE,"Show a small damage number over an enemy (or relic pylon) on each direct hit: a Druid strike, a Squirrel bite, a turret's shot, Cinderjaw's fire cone, a Vulture's dive. Damage over time (burn, clouds, thorns, potions) never shows one. false = no damage numbers on enemies"
+# Sprite motion (code animation of hand-drawn still frames),,
+MOTION_REDUCED,FALSE,"true: every sprite motion at its minimum, as when the computer asks for reduced motion (ambient motion and tilts off, action cues 1 px)"
+MOTION_TILT_MAX,8,"TUNING - degrees, the largest tilt (lean, peck, wind-up), turned copies made at start-up with the RotSprite method"
+MOTION_TILT_STEPS,2,"TUNING - turned copies each way up to MOTION_TILT_MAX (2 with 8: 4 and 8 degrees), a tilt snaps to the nearest"
+MOTION_IDLE_BREATH,1,TUNING - px a standing creature or the Druid rises as it breathes (walker)
+MOTION_IDLE_PERIOD,2.6,TUNING - s per breath
+MOTION_WALK_BOB,2,TUNING - px a walker rises on each step (only a sprite without walk frames)
+MOTION_WALK_STEP,18,TUNING - px walked per step of that bob
+MOTION_WALK_LEAN,4,TUNING - degrees a walker leans into the way it goes (only without walk frames)
+MOTION_ATTACK_WINDUP,0.25,TUNING - s a walker leans back before its bite or strike
+MOTION_ATTACK_BACK,2,TUNING - px it draws back in that wind-up
+MOTION_ATTACK_LUNGE,4,TUNING - px it lunges toward its target as the bite or strike lands
+MOTION_ATTACK_TIME,0.2,"TUNING - s of that lunge, out and back"
+MOTION_ATTACK_TILT,4,TUNING - degrees it leans back in the wind-up and forward in the lunge
+MOTION_BOSS_RISE,3,TUNING - px a boss or mini-boss rises in its wind-up
+MOTION_BOSS_BACK,3,TUNING - px it draws back in its wind-up
+MOTION_BOSS_TILT,8,TUNING - degrees it leans back in its wind-up and forward in its slam
+MOTION_BOSS_SLAM,6,TUNING - px it lunges forward in its slam
+MOTION_BOSS_SLAM_DROP,2,TUNING - px it drops below its feet line as the slam lands
+MOTION_BOSS_SLAM_TIME,0.35,"TUNING - s of the slam, out and back"
+MOTION_HIT_KNOCK,2,"TUNING - px a creature, a summon or the Druid is knocked back when hit (with the hit flash)"
+MOTION_HIT_TIME,0.15,TUNING - s of that knock-back
+MOTION_DEATH_SINK,4,TUNING - px a dying creature sinks into the ground while it dissolves
+MOTION_DEATH_TIME,0.6,TUNING - s of a creature dissolving away (the Druid falls over his Defeat time)
+MOTION_CAST_LIFT,4,TUNING - px the Druid lifts as he places a summon or uses a potion
+MOTION_CAST_TIME,0.35,TUNING - s of that lift
+MOTION_HOVER_BOB,2,TUNING - px a flyer drifts up and down as it hovers (flyer)
+MOTION_HOVER_PERIOD,1.2,TUNING - s per hover bob
+MOTION_FLUTTER,1,TUNING - px of the quick wing-beat flutter on top of it
+MOTION_FLUTTER_RATE,8,TUNING - wing beats per s
+MOTION_HOP,5,"TUNING - px a hopper (the Squirrel, the map token) leaps on each hop as it runs"
+MOTION_HOP_STEP,26,TUNING - px run per hop
+MOTION_PECK_TILT,8,TUNING - degrees the landed Vulture tips forward on each peck (pecker)
+MOTION_PECK_TIME,0.25,"TUNING - s of a peck, down and up"
+MOTION_FLOAT_BOB,2,TUNING - px a floater (the Slow Wisp) bobs up and down
+MOTION_FLOAT_PERIOD,1.8,TUNING - s per float bob
+MOTION_FLOAT_DRIFT,2,TUNING - px it drifts from side to side
+MOTION_FLOAT_DRIFT_PERIOD,3.1,TUNING - s per drift
+MOTION_RECOIL,2,TUNING - px a turret without a turning head kicks back along its aim on each shot (turret)
+MOTION_HEAD_KICK,2,"TUNING - px a turning head kicks back along the aim instead (its base stays, its parts ride it), and a recoil part kicks back"
+MOTION_RECOIL_TIME,0.15,"TUNING - s of the recoil, back and home"
+MOTION_SPIN_SPEED,1.5,TUNING - turns per s of a spin part (the Sprinkler vane)
+MOTION_JAW_DROP,3,TUNING - px a jaw part drops when its turret fires (the Toader)
+MOTION_JAW_TIME,0.25,"TUNING - s the jaw stays open, closing as it goes"
+MOTION_SCENE_BREATH,1,"TUNING - px a scene character (the pedlar, the Rootkeeper, the scene Druid) rises as it breathes"
+MOTION_SCENE_PERIOD,3.2,TUNING - s per breath
+MOTION_SCENE_SHIFT,1,TUNING - px it shifts its weight from side to side now and then
+MOTION_SCENE_SHIFT_PERIOD,7,"TUNING - s per weight shift, there and back"
+MOTION_TOKEN_TRAVEL_TIME,0.8,TUNING - s the map Druid token takes to hop from the node he left to the one he won

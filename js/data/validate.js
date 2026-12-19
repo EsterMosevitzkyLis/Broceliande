@@ -4,7 +4,7 @@
 // data, as before.
 
 import { RESOURCE_IDS, SUMMON_KINDS, SLOT_TYPES, NODE_TYPES, PLACE_PALETTES, TRADER_LINE_KINDS, TRADER_TABLES, POTION_TIERS, POTION_USES, POTION_LIQUID, isVillageRow, spriteList, ART_SLOTS, itemMarkSlot } from '../config.js';
-import { GLOBAL_TYPES, DRUID_KEYS } from './schema.js';
+import { GLOBAL_TYPES, DRUID_KEYS, MOTION_PROFILES } from './schema.js';
 
 const ENEMY_ROLES = ['swarm', 'brute', 'miniboss', 'flyer', 'boss', 'warrior', 'ranged', 'support', 'egg']; // M3b §1, M6b §4.1, §5.1
 import { STAT_KEYS } from '../stats.js';
@@ -78,6 +78,7 @@ export function validateTables(t, problems, maps = {}) {
     if (!['left', 'right'].includes(r.facing)) err('sprites', r, 'facing', 'facing must be left or right');
     // Pixel scale policy (docs/ART_GUIDE.md): world art is drawn 1:1, one art pixel per world pixel.
     if (r.scale !== undefined && r.scale !== 1) warn('sprites', r, 'scale', `${r.id}: scale is ${r.scale}, but world art is drawn 1:1 (scale 1); redraw it at the size it should show`);
+    if (r.motion !== undefined && !MOTION_PROFILES.includes(r.motion)) err('sprites', r, 'motion', `unknown motion "${r.motion}" (${MOTION_PROFILES.join(', ')})`);
   }
   // druid: his sprite keys name known sprites.
   for (const r of t.druid) {
@@ -99,6 +100,8 @@ export function validateTables(t, problems, maps = {}) {
     for (const c of ['sprite', 'head']) known('turrets', r, c, sprites, 'sprite');
     colour('turrets', r, 'tint');
     if (r.head !== undefined && r.sprite === undefined && !r.baseType) err('turrets', r, 'head', 'a head needs a sprite (its base) too');
+    for (const id of spriteList(r.parts)) if (!sprites.has(id)) err('turrets', r, 'parts', `unknown sprite "${id}"`);
+    if (r.parts !== undefined && r.sprite === undefined && !r.baseType) err('turrets', r, 'parts', 'parts need a sprite (its base) too');
   }
   for (const r of t.summons) for (const c of ['sprite', 'spriteFlying']) known('summons', r, c, sprites, 'sprite');
   // art: a known slot per row (config.js ART_SLOTS, or an item mark's), known sprites and regions,

@@ -16,7 +16,8 @@ import { createRng } from '../rng.js';
 import { drawDecor } from './environment.js';
 import { drawDruid, DRUID_REST_POSE } from './entities.js';
 import { artSprite } from '../sprites.js';
-import { drawSprite, drawSpriteImage } from './sprites.js';
+import { drawSpriteImage } from './sprites.js';
+import { drawMovingSprite } from './motion.js';
 
 const backdrops = new Map(); // place id → its decoration list, built once (visual only)
 
@@ -62,15 +63,17 @@ export function drawPlaceScene(ctx, place, t) {
 
   // The two characters.
   const d = S.druid;
+  // Hand-drawn characters breathe and shift their weight now and then (render/motion.js, usually
+  // the scene profile), each on its own beat.
   const druid = artSprite('sceneDruid');
-  if (druid) drawSprite(ctx, druid.sp, 0, d.x, d.y, { multiply: druid.tint });
+  if (druid) drawMovingSprite(ctx, druid.sp, 0, d.x, d.y, 'scene', { time: t }, { multiply: druid.tint });
   withScale(ctx, d.x, d.y, d.scale, () => {
     if (!druid) drawDruid(ctx, d.x, d.y - C.DRUID_RADIUS * 0.6, false, 0, DRUID_REST_POSE);
     place.drawDruidExtras?.(ctx, d.x, d.y, t);
   });
   const h = S.host;
   const host = place.host ? artSprite(place.host.slot) : null;
-  if (host) drawSprite(ctx, host.sp, 0, h.x, h.y, { multiply: host.tint, keys: place.host.keys });
+  if (host) drawMovingSprite(ctx, host.sp, 0, h.x, h.y, 'scene', { time: t, seed: 1.7 }, { multiply: host.tint, keys: place.host.keys });
   else withScale(ctx, h.x, h.y, h.scale, () => place.drawHost?.(ctx, h.x, h.y, t));
   place.drawForeground?.(ctx, t); // in front of the characters (the trader's blanket, the scale)
 }

@@ -8,6 +8,16 @@
 // matched by a tab's `pattern`) give an "unknown column" warning. `notes` and columns starting
 // with '_' are always ignored.
 
+// The sprite motion amounts (render/motion.js), each a globals row MOTION_<key>: config.js MOTION.<key>.
+export const MOTION_KEYS = ['TILT_MAX', 'TILT_STEPS', 'IDLE_BREATH', 'IDLE_PERIOD', 'WALK_BOB', 'WALK_STEP', 'WALK_LEAN',
+  'ATTACK_WINDUP', 'ATTACK_BACK', 'ATTACK_LUNGE', 'ATTACK_TIME', 'ATTACK_TILT',
+  'BOSS_RISE', 'BOSS_BACK', 'BOSS_TILT', 'BOSS_SLAM', 'BOSS_SLAM_DROP', 'BOSS_SLAM_TIME',
+  'HIT_KNOCK', 'HIT_TIME', 'DEATH_SINK', 'DEATH_TIME', 'CAST_LIFT', 'CAST_TIME',
+  'HOVER_BOB', 'HOVER_PERIOD', 'FLUTTER', 'FLUTTER_RATE', 'HOP', 'HOP_STEP', 'PECK_TILT', 'PECK_TIME',
+  'FLOAT_BOB', 'FLOAT_PERIOD', 'FLOAT_DRIFT', 'FLOAT_DRIFT_PERIOD', 'RECOIL', 'HEAD_KICK', 'RECOIL_TIME',
+  'SPIN_SPEED', 'JAW_DROP', 'JAW_TIME', 'SCENE_BREATH', 'SCENE_PERIOD', 'SCENE_SHIFT', 'SCENE_SHIFT_PERIOD',
+  'TOKEN_TRAVEL_TIME'].map((k) => `MOTION_${k}`);
+
 // Global settings: key → type. Every key must have a row.
 export const GLOBAL_TYPES = {
   PREP_DURATION: 'number', END_DELAY: 'number',
@@ -50,7 +60,12 @@ export const GLOBAL_TYPES = {
   SLOT_FILL_ALPHA: 'number', SLOT_OUTLINE_ALPHA: 'number', SPOT_BASE_ALPHA: 'number', // spot markings, x the full look
   ENEMY_DAMAGE_NUMBERS: 'bool', // a number over an enemy on each direct hit
   BELT_SLOT_ODDS_R0: 'list', BELT_SLOT_ODDS_R1: 'list', BELT_SLOT_ODDS_R2: 'list', BELT_SLOT_ODDS_R3: 'list', // chances of 2, 3, 4, 5 potion slots
+  MOTION_REDUCED: 'bool', // sprite motion (render/motion.js): every MOTION_KEYS setting below is a number
+  ...Object.fromEntries(MOTION_KEYS.map((k) => [k, 'number'])),
 };
+
+// The sprites tab's motion profiles (render/motion.js); blank: the usual one where the sprite is used.
+export const MOTION_PROFILES = ['still', 'walker', 'flyer', 'hopper', 'pecker', 'floater', 'turret', 'spin', 'recoil', 'jaw', 'scene'];
 
 // Druid stats: key → type. Every key must have a row.
 export const DRUID_KEYS = {
@@ -119,7 +134,9 @@ export const TABS = {
       // turret, or a turning turret's still base), head (a turning turret's head, drawn facing up,
       // turned to aim) and tint (#rrggbb multiplied over both). Blank sprite: drawn procedurally; a
       // variant row's blank cells take its base type's (the Peatjaw: the Cinderjaw's, tinted).
-      sprite: { type: 'id' }, head: { type: 'id' }, tint: { type: 'text' },
+      // parts: extra part sprites (ids separated by commas), each moved by its sprites tab motion
+      // (spin, recoil, jaw), its pivot on the base's pivot (render/turretSprites.js).
+      sprite: { type: 'id' }, head: { type: 'id' }, tint: { type: 'text' }, parts: { type: 'text' },
     },
     pattern: [/^cost_[a-z][a-zA-Z0-9]*$/, COST],
   },
@@ -214,6 +231,7 @@ export const TABS = {
       anchorX: { type: 'number' }, anchorY: { type: 'number' }, stride: { type: 'number' }, fps: { type: 'number' },
       facing: { type: 'id', required: true },
       pivotX: { type: 'number' }, pivotY: { type: 'number' }, // a turning part's turning point (a turret head), or where a head sits on a base
+      motion: { type: 'id' }, // its code motion profile (MOTION_PROFILES, render/motion.js); blank: the usual one where it is used
     },
   },
   // Hand-drawn scenery (js/sprites.js decorLook): one row per decoration kind (the map files' type,

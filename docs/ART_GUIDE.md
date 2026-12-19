@@ -56,7 +56,7 @@ which is the size to draw the art at.
 1. Save the PNG in `assets/sprites/`: a horizontal strip of frames, transparent background.
 2. Add a row to the `sprites` tab: `id`, `file`, `frames`, `frameW`, `frameH`, `scale` (1),
    `anchorX`, `anchorY`, `stride` (px walked per full walk cycle, for movers) or `fps` (for loops),
-   `facing`.
+   `facing`, and `motion` (how the game moves it, see [Motion](#motion); blank: the usual one).
 3. Put its id where the thing names its art: the table rows' **Sprite goes in** column says where.
    In short: the enemies tab's `sprite`, the druid tab's `sprite` keys, the summons tab's `sprite`
    (and the Vulture's `spriteFlying`), the turrets tab's `sprite`, `head` and `tint` per level, the
@@ -68,7 +68,45 @@ which is the size to draw the art at.
 
 Anything whose cell is blank, or whose file isn't there, keeps its procedural drawing. A thing
 drawn from a sprite loses the code drawing's own little animations (a spinning vane, a Toader's
-mouth, a pedlar's blink): give the sprite frames and an `fps` to loop them instead.
+mouth, a pedlar's blink); the game moves the sprite instead (see [Motion](#motion)), or give it
+frames and an `fps` to loop them, or turret parts (below).
+
+## Motion
+
+**Single still frames are enough.** The game moves each sprite in code, so a creature can be one
+frame. It only ever shifts the frame by whole pixels, flips it, or tilts it a little (up to 8
+degrees, with turned copies made when the art loads, the same RotSprite method as turret heads). It
+never scales or squashes art. A sprite with real frames for an action (a walk strip with `stride`,
+or the druid tab's `spriteWalk` and the other action sprites) shows its frames for that action, and
+the code motion only fills in what has no frames.
+
+The sprites tab's `motion` column picks a profile (blank: the usual one where the sprite is used):
+
+| Profile | Usual for | What it does |
+|---|---|---|
+| `walker` | creatures, the Druid | breathing at rest, a bob and a lean into the way it walks, an attack (a short lean back, then a lunge at the target; bosses and mini-bosses rise and lean further back and slam down harder), the Druid's cast lift, a 1 to 2 px knock-back with the hit flash, and on death it sinks a few pixels and dissolves in a pixel dither |
+| `flyer` | the Stirge, the flying Vulture | a hovering bob with a quick wing-beat flutter, the attack lunge, the knock-back and the dissolve (the Vulture's swoop to its target stays as it is) |
+| `hopper` | the Squirrel, the map's Druid token | a hop on each stride as it runs, breathing at rest |
+| `pecker` | the landed Vulture | breathing, tipping forward on each peck |
+| `floater` | the Slow Wisp | floating up and down and drifting from side to side |
+| `turret` | turret bases and heads | a kick back along its aim on each shot (a turning turret's head kicks, its base stays) |
+| `spin`, `recoil`, `jaw` | turret parts (below) | turning round its pivot, kicking back along the aim, or dropping as the turret fires |
+| `scene` | the pedlar, the Rootkeeper, the scene Druid | breathing and a slow shift of weight |
+| `still` | scenery, search spots, everything else | nothing |
+
+All the amounts are the globals tab's `MOTION_` rows. With reduced motion (the computer's
+setting, or `MOTION_REDUCED`) the ambient motion and the tilts stop and the action cues shrink to 1 px.
+Scenery and search spots stay still (they're drawn once and cached), apart from the fern clump's
+sway. Draw creatures standing on their feet on the bottom painted row: the lean and the wind-up
+tilt them about their anchor.
+
+**Turret parts.** A turret level can name extra part sprites in the turrets tab's `parts` (ids
+separated by commas), drawn over the base and head. Each part's pivot (`pivotX`, `pivotY`, else its
+anchor) sits on the base's pivot, the same mount point as a head, and on a turning turret it rides
+the head's kick. Its `motion` says what it does: `spin` (turns round its pivot all the time, the
+Sprinkler's vane), `recoil` (kicks back along the aim on a shot) or `jaw` (drops a few pixels as the
+turret fires, the Toader's). Easiest: draw a part in a frame the same size as the base, in its
+place, with the same anchor. A turret without parts just recoils.
 
 **Tints.** A `tint` (`#rrggbb`) is multiplied over the whole sprite (white keeps the art as drawn):
 the Peatjaw's over the Cinderjaw's art, a scene's per region.

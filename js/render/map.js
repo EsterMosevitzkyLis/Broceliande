@@ -13,6 +13,7 @@ import { roadCurve, curvePoint, nodeDegrees, pathTotal } from '../mapGen.js';
 import { drawWolfHead, drawDruid, DRUID_REST_POSE } from './entities.js';
 import { artSprite } from '../sprites.js';
 import { drawSprite, drawSpriteImage } from './sprites.js';
+import { drawMovingSprite, spriteMotion } from './motion.js';
 
 const COLORS = {
   title: '#efe4c4',
@@ -680,25 +681,46 @@ function labelLines(ctx, name) {
 }
 
 // The Druid token (§4.3 SHOULD): beside the node he last won, or beside the start node (M2e:
-// the smaller map leaves no room below it).
+// the smaller map leaves no room below it). When that place changes (a node won) the token hops
+// there from where it stood over MOTION_TOKEN_TRAVEL_TIME (the hopper motion, render/motion.js),
+// facing the way it goes; on a new map it starts in place. Visual only.
 const TOKEN_SCALE = 0.6; // the drawn Druid's size as the token
-function drawDruidToken(ctx, run) {
+const token = { map: null, from: null, to: null, start: 0, facing: 1 };
+function drawDruidToken(ctx, run, t) {
   const won = run.completedNodeIds;
   const node = mapNode(run, won.length ? won[won.length - 1] : regionStartNode(run.regionId));
-  const at = won.length
+  const target = won.length
     ? { x: node.pos.x + nodeRadius(node) + 34, y: node.pos.y + 6 }    // beside it
     : { x: node.pos.x - C.MAP_NODE_RADIUS - 34, y: node.pos.y + 6 };   // beside the start node, on its left
+  if (token.map !== run.map) Object.assign(token, { map: run.map, from: target, to: target, start: t });
+  if (target.x !== token.to.x || target.y !== token.to.y) {
+    const from = tokenAt(t).at;
+    Object.assign(token, { from, to: target, start: t, facing: target.x < from.x ? -1 : 1 });
+  }
+  const { at, distance, moving } = tokenAt(t);
+  const hop = { time: t, moving, distance };
   // Hand-drawn (the art tab's druidToken): its anchor on his feet, 1:1.
   const art = artSprite('druidToken');
   if (art) {
-    drawSprite(ctx, art.sp, 0, at.x, at.y + TOKEN_SCALE * C.DRUID_RADIUS * 0.6, { multiply: art.tint });
+    drawMovingSprite(ctx, art.sp, 0, at.x, at.y + TOKEN_SCALE * C.DRUID_RADIUS * 0.6, 'hopper', hop, { multiply: art.tint, facing: token.facing });
     return;
   }
   ctx.save();
-  ctx.translate(at.x, at.y);
-  ctx.scale(TOKEN_SCALE, TOKEN_SCALE);
+  ctx.translate(Math.round(at.x), Math.round(at.y) + spriteMotion('hopper', hop).dy);
+  ctx.scale(TOKEN_SCALE * token.facing, TOKEN_SCALE);
   drawDruid(ctx, 0, 0, false, 0, DRUID_REST_POSE);
   ctx.restore();
+}
+
+// Where the token is at time t: { at, distance (px travelled), moving }.
+function tokenAt(t) {
+  const length = Math.hypot(token.to.x - token.from.x, token.to.y - token.from.y);
+  const k = length ? Math.min(1, (t - token.start) / C.MOTION.TOKEN_TRAVEL_TIME) : 1;
+  return {
+    at: { x: token.from.x + (token.to.x - token.from.x) * k, y: token.from.y + (token.to.y - token.from.y) * k },
+    distance: length * k,
+    moving: k < 1,
+  };
 }
 
 // hoverId: the available node under the pointer, or null. t: s (real time) for the pulse.
@@ -723,7 +745,7 @@ export function drawMap(ctx, run, hoverId, t, debug) {
   ctx.restore();
 
   for (const node of map.nodes) drawNode(ctx, node, nodeState(run, node.id), node.id === hoverId, t);
-  drawDruidToken(ctx, run);
+  drawDruidToken(ctx, run, t);
 
   if (debug) {
     ctx.save();

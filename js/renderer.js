@@ -29,6 +29,7 @@ import { drawSlotFloater } from './render/items.js';
 import { drawWisp, drawWispTarget, drawWispGhost, drawWispBurst, drawSlowSpiral } from './render/wisp.js';
 import { isSlowed, isCorroded, isBurning } from './systems/statusSystem.js';
 import { drawEnemyLook } from './render/enemyLook.js';
+import { hasSprite } from './render/sprites.js';
 import { pixelRatio, hiResCanvas } from './render/resolution.js';
 import { newScratchFrame, drawFiltered } from './render/scratch.js';
 import { drawGroundBase } from './render/groundTextures.js';
@@ -210,11 +211,13 @@ export function createRenderer(canvas) {
       // M6d §2.7: Scale Bulwark walls across their lanes, rising from the ground.
       ...game.turrets.filter((t) => t.wall?.up).map((t) => ({ y: t.wall.y, draw: () => drawWall(ctx, t.wall, { rise: Math.min(1, t.wall.riseAge / C.WALL_RISE_TIME), frac: t.wall.hp / wallMaxHp(t), hit: game.combatTime - t.wall.lastHitTime < C.WALL_HIT_FLASH_TIME, seed: t.wall.id }) })),
       ...doubleDrawables(ctx, game, anim),
-      { y: druidPos.y + C.DRUID_RADIUS * 0.6, draw: () => drawBattleDruid(ctx, druidPos.x, druidPos.y, { hurt, defeat: defeatProgress(game), pose: druidPose(game), motion: druidMotion(game, druidPos) }) },
+      { y: druidPos.y + C.DRUID_RADIUS * 0.6, draw: () => drawBattleDruid(ctx, druidPos.x, druidPos.y, { hurt, defeat: defeatProgress(game), pose: druidPose(game), motion: druidMotion(game, druidPos, anim) }) },
       ...game.enemies.filter((e) => !e.flying).map((e) => ({ // flyers: drawn after, above them
         y: e.y + e.radius * 0.5,
         draw: () => drawEnemy(e),
       })),
+      // Killed enemies drawn from a sprite, sinking and dissolving away (render/motion.js).
+      ...dyingEnemies(game, false).map((e) => ({ y: e.y + e.radius * 0.5, draw: () => drawEnemyLook(ctx, e, false, false, anim, { smoke: false }) })),
       ...game.vultures.map((v) => ({
         y: v.y + C.VULTURE_RADIUS * 0.4,
         draw: () => drawVulture(ctx, v, anim, recent(v.lastHitTime), recent(v.lastPeckTime)),
@@ -229,6 +232,7 @@ export function createRenderer(canvas) {
     for (const e of game.enemies) {
       if (e.flying) drawEnemy(e);
     }
+    for (const e of dyingEnemies(game, true)) drawEnemyLook(ctx, e, false, false, anim, { smoke: false });
     // M6b §6: the bound Iron Oracle's ward and the links from the standing pylons; pylon HP bars.
     const cores = standingPylons(game).map(pylonCore);
     for (const e of game.enemies) {
@@ -558,10 +562,11 @@ const ease = (t) => t * t * (3 - 2 * t);
 // way he goes), a moment after a cast (a summon placed, a potion used or thrown), else idle. He keeps
 // facing the way he last walked or struck; at a search or a build he faces it (it is on his right).
 // Visual only: the walk is timed by the travel, idle and cast by the clock.
+// hitAge: s since he was last hit (his knock-back), on the animation clock anim.
 const druidLook = { game: null, last: null, facing: 1, distance: 0, castAt: -Infinity };
 for (const name of ['summonPlaced', 'potionUsed']) events.on(name, () => { druidLook.castAt = performance.now() / 1000; });
 
-function druidMotion(game, pos) {
+function druidMotion(game, pos, anim) {
   const m = druidLook;
   if (m.game !== game) Object.assign(m, { game, last: null, facing: 1, distance: 0 });
   const dx = m.last ? pos.x - m.last.x : 0;
@@ -569,17 +574,27 @@ function druidMotion(game, pos) {
   m.last = { x: pos.x, y: pos.y };
   const now = performance.now() / 1000;
   const a = game.action;
-  if (game.druidStrike) {
-    m.facing = game.druidStrike.dirX < 0 ? -1 : 1;
-    return { action: 'strike', facing: m.facing, time: game.druidStrike.elapsed };
+  const hitAge = anim - game.druidLastHitTime;
+  const s = game.druidStrike;
+  if (s) {
+    // Wind-up, then the swing and lunge from STRIKE_WINDUP_TIME (renderer druidPose has the same phases).
+    m.facing = s.dirX < 0 ? -1 : 1;
+    const winding = s.impactAt === null && s.elapsed < C.STRIKE_WINDUP_TIME;
+    return { action: 'strike', facing: m.facing, time: s.elapsed, windup: winding ? s.elapsed / C.STRIKE_WINDUP_TIME : null, strikeAge: winding ? null : s.elapsed - C.STRIKE_WINDUP_TIME, hitAge };
   }
   if (a.state === ActionState.TRAVELLING) {
     if (Math.abs(dx) > 0.01) m.facing = Math.sign(dx);
-    return { action: 'walk', facing: m.facing, time: a.elapsed, distance: m.distance };
+    return { action: 'walk', facing: m.facing, time: a.elapsed, distance: m.distance, hitAge };
   }
   if (a.state === ActionState.SEARCHING || a.state === ActionState.BUILDING) m.facing = 1;
-  if (now - m.castAt < C.DRUID_SPRITE_MOTION.castTime) return { action: 'cast', facing: m.facing, time: now - m.castAt };
-  return { action: 'idle', facing: m.facing, time: now };
+  if (now - m.castAt < C.MOTION.CAST_TIME) return { action: 'cast', facing: m.facing, time: now - m.castAt, hitAge };
+  return { action: 'idle', facing: m.facing, time: now, hitAge };
+}
+
+// The killed enemies still dissolving away (game.deathFades) that are drawn from a sprite (a
+// procedural one just goes, as before), the flyers or the others: each as it died, with deathAge.
+function dyingEnemies(game, flying) {
+  return (game.deathFades ?? []).filter((f) => !!f.enemy.flying === flying && hasSprite(f.enemy.type)).map((f) => ({ ...f.enemy, deathAge: f.age }));
 }
 
 // Pose from the strike in progress: wind-up → swing + lunge → (impact) → recover.
