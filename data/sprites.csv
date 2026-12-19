@@ -8,3 +8,4 @@ druidStill,druidStill.png,1,73,104,1,39,,,,right,,,walker,"The Druid in battle, 
 reeds1,reeds1.png,1,65,90,1,34,83,,,right,,,still,"Reed Patch search spot, a still frame (all regions). Anchor at the middle of the pool at its base (34, 83), visible 53 x 84"
 shrub1,shrub1.png,1,90,90,1,44,66,,,right,,,still,"Shrub search spot, a still frame (all regions). Anchor at the middle of its base (44, 66), visible 74 x 34"
 fruitTree1,fruitTree1.png,1,90,90,1,41,89,,,right,,,still,"Tree search spot (a fruit tree), a still frame (all regions). Anchor at the middle of the trunk base (41, 89), visible 63 x 76"
+stirge1,stirge1.png,1,57,36,1,28,48,,,right,,,flyer,"Stirge in flight, a still frame (the Grim Stirge uses it too). Anchor is the ground point 15 px below the drawing, visible 51 x 32"
