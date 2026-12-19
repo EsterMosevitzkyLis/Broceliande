@@ -34,6 +34,8 @@ export function drawTinkerScene(ctx, visit, t, regionId) {
   const flare = age >= 0 && age < C.CRAFT_ANIM.end ? Math.sin(Math.min(1, age / C.CRAFT_ANIM.end) * Math.PI) : 0;
   drawPlaceScene(ctx, {
     id,
+    art: 'sceneTinker',
+    region: regionId,
     drawProps: (c) => {
       drawRuins(c, P);
       drawForge(c, C.TINKER_SCENE.forge, P, t, flare);

@@ -6,12 +6,17 @@
 //   3. characters: the Druid on the left, the host on the right (callbacks), at PLACE_SCENE;
 //      then a foreground callback for anything in front of them;
 //   4. the interaction area is HTML over the canvas (e.g. traderScreen.js).
-// Each layer keeps to its zone, so sprites can replace the placeholder art later.
+// Each layer keeps to its zone, so sprites can replace the placeholder art: a place's hand-drawn
+// background (the art tab's slot named by place.art, 1920 x 1080, with its region's tint) replaces
+// layers 1 and 2; the Druid (sceneDruid) and the host (place.host: { slot, keys }) are drawn from
+// their sprites 1:1, their anchors on their feet.
 
 import * as C from '../config.js';
 import { createRng } from '../rng.js';
 import { drawDecor } from './environment.js';
 import { drawDruid, DRUID_REST_POSE } from './entities.js';
+import { artSprite } from '../sprites.js';
+import { drawSprite, drawSpriteImage } from './sprites.js';
 
 const backdrops = new Map(); // place id → its decoration list, built once (visual only)
 
@@ -43,14 +48,35 @@ function backdropOf(placeId) {
   return items;
 }
 
-// Draws a place scene. place: { id (its PLACE_PALETTE key), drawProps(ctx, t), drawHost(ctx, x, y, t),
-// drawDruidExtras(ctx, x, y, t), drawForeground(ctx, t) }, all optional but id. The character callbacks
-// draw at unscaled size about the feet point (x, y). t: animation time, s.
+// Draws a place scene. place: { id (its PLACE_PALETTE key), art (its background's art slot), region,
+// drawProps(ctx, t), drawHost(ctx, x, y, t), host ({ slot, keys }: the host's art slot and key
+// colours), drawDruidExtras(ctx, x, y, t), drawForeground(ctx, t) }, all optional but id. The
+// character callbacks draw at unscaled size about the feet point (x, y). t: animation time, s.
 export function drawPlaceScene(ctx, place, t) {
   const P = C.PLACE_PALETTE[place.id];
   const S = C.PLACE_SCENE;
   const level = { palette: P }; // what the decoration drawing expects
+  const backdrop = place.art ? artSprite(place.art, place.region) : null;
+  if (backdrop) drawSpriteImage(ctx, backdrop.sp, 0, 0, backdrop.tint);
+  else drawBackdrop(ctx, place, t, P, S, level);
 
+  // The two characters.
+  const d = S.druid;
+  const druid = artSprite('sceneDruid');
+  if (druid) drawSprite(ctx, druid.sp, 0, d.x, d.y, { multiply: druid.tint });
+  withScale(ctx, d.x, d.y, d.scale, () => {
+    if (!druid) drawDruid(ctx, d.x, d.y - C.DRUID_RADIUS * 0.6, false, 0, DRUID_REST_POSE);
+    place.drawDruidExtras?.(ctx, d.x, d.y, t);
+  });
+  const h = S.host;
+  const host = place.host ? artSprite(place.host.slot) : null;
+  if (host) drawSprite(ctx, host.sp, 0, h.x, h.y, { multiply: host.tint, keys: place.host.keys });
+  else withScale(ctx, h.x, h.y, h.scale, () => place.drawHost?.(ctx, h.x, h.y, t));
+  place.drawForeground?.(ctx, t); // in front of the characters (the trader's blanket, the scale)
+}
+
+// Layers 1 and 2, drawn: the ground, the forest band, the clearing, the trees and bushes, the props.
+function drawBackdrop(ctx, place, t, P, S, level) {
   // Background: forest floor, the darker forest band at the back, the clearing.
   ctx.fillStyle = P.floor;
   ctx.fillRect(0, 0, C.STAGE_WIDTH, C.STAGE_HEIGHT);
@@ -70,17 +96,7 @@ export function drawPlaceScene(ctx, place, t) {
   ctx.ellipse(c.x, c.y + 40, c.rx * 0.6, c.ry * 0.55, 0, 0, Math.PI * 2);
   ctx.fill();
   for (const item of backdropOf(place.id)) drawDecor(ctx, item, level);
-
-  // Props, then the two characters.
   place.drawProps?.(ctx, t);
-  const d = S.druid;
-  withScale(ctx, d.x, d.y, d.scale, () => {
-    drawDruid(ctx, d.x, d.y - C.DRUID_RADIUS * 0.6, false, 0, DRUID_REST_POSE);
-    place.drawDruidExtras?.(ctx, d.x, d.y, t);
-  });
-  const h = S.host;
-  withScale(ctx, h.x, h.y, h.scale, () => place.drawHost?.(ctx, h.x, h.y, t));
-  place.drawForeground?.(ctx, t); // in front of the characters (the trader's blanket, the scale)
 }
 
 // Draws at `scale` about the feet point (x, y), so callbacks use unscaled sizes.

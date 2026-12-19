@@ -1,8 +1,13 @@
 // Equipment icons (M2e §2.4): a generic silhouette per slot type (empty slots, the "found"
 // message), and per item that silhouette in the item's own colours plus a small distinguishing
 // mark. Shared draw functions, like the other icons. (x, y): centre; size: the icon's width.
+// Hand-drawn icons (the art tab's slotIcon<Slot>, itemMark<Mark>, patternScroll; docs/ART_GUIDE.md)
+// are 64 x 64 frames, centred, scaled to the size shown. Their key-coloured parts take the item's
+// colours: magenta its main colour (iconColor), cyan its accent (iconAccent).
 
 import * as C from '../config.js';
+import { artSprite } from '../sprites.js';
+import { drawSpriteIcon } from './sprites.js';
 
 const SILHOUETTE = { fill: '#e1d7be', line: 'rgba(60, 50, 35, 0.9)' };
 const STAFF_WOOD = '#6e4a2a';
@@ -10,6 +15,11 @@ const STAFF_WOOD = '#6e4a2a';
 // Slot-type silhouette, faded for an empty slot. colors: [main, accent] (default: the plain look).
 export function drawSlotIcon(ctx, slot, x, y, size, colors = null, alpha = 1) {
   const [main, accent] = colors ?? [SILHOUETTE.fill, SILHOUETTE.line];
+  const art = artSprite(C.slotIconSlot(slot));
+  if (art) {
+    drawSpriteIcon(ctx, art.sp, x, y, size, { keys: [main, accent], multiply: art.tint, alpha });
+    return;
+  }
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 64, size / 64); // drawn on a 64 × 64 grid centred on (0, 0)
@@ -27,6 +37,11 @@ export function drawSlotIcon(ctx, slot, x, y, size, colors = null, alpha = 1) {
 export function drawItemIcon(ctx, itemId, x, y, size) {
   const item = C.ITEMS[itemId];
   drawSlotIcon(ctx, item.slot, x, y, size, item.colors);
+  const art = artSprite(C.itemMarkSlot(item.mark));
+  if (art) {
+    drawSpriteIcon(ctx, art.sp, x, y, size, { keys: item.colors, multiply: art.tint });
+    return;
+  }
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 64, size / 64);
@@ -391,6 +406,11 @@ const MARKS = {
 
 // A pattern (M2p §3.2): a rolled parchment scroll tied with a ribbon. (x, y): centre; size: width.
 export function drawScrollIcon(ctx, x, y, size) {
+  const art = artSprite('patternScroll');
+  if (art) {
+    drawSpriteIcon(ctx, art.sp, x, y, size, { multiply: art.tint });
+    return;
+  }
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 64, size / 64);

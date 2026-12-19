@@ -11,6 +11,8 @@ import { pixelRatio, hiResCanvas } from './resolution.js';
 import { mapNode, nodeState, nodeRadius, regionStartNode } from '../run.js';
 import { roadCurve, curvePoint, nodeDegrees, pathTotal } from '../mapGen.js';
 import { drawWolfHead, drawDruid, DRUID_REST_POSE } from './entities.js';
+import { artSprite } from '../sprites.js';
+import { drawSprite, drawSpriteImage } from './sprites.js';
 
 const COLORS = {
   title: '#efe4c4',
@@ -84,8 +86,15 @@ function mapBackground(map) {
 // willows, the Vale's river body and ruins) is drawn once per map into its own canvas and pasted
 // each frame; the moving one (embers, ash, mist, the Vale's glint, falls, ferns, light shafts and
 // the Ironspan) is drawn live on top.
+// A hand-drawn background (the art tab's mapBackground, sprite_<region>: 1920 x 1080) replaces both
+// layers.
 let stillLayer = { bg: null, canvas: null, ratio: 0 };
 function drawMapBackground(ctx, map, t) {
+  const art = artSprite('mapBackground', map.regionId);
+  if (art) {
+    drawSpriteImage(ctx, art.sp, 0, 0, art.tint);
+    return;
+  }
   const bg = mapBackground(map);
   if (stillLayer.bg !== bg || stillLayer.ratio !== pixelRatio()) {
     const canvas = hiResCanvas(C.STAGE_WIDTH, C.STAGE_HEIGHT); // at the screen's resolution (render/resolution.js)
@@ -470,12 +479,16 @@ function drawNode(ctx, node, state, hovered, t) {
   ctx.strokeStyle = type.rim ?? (type.large ? COLORS.bossRim : COLORS.rim);
   ctx.lineWidth = type.large ? 6 : 4;
   ctx.stroke();
-  // Icon per node type (M2c §1.1): the wolf's head, with red eyes for Fell Wilds and the Boss.
-  NODE_ICONS[type.icon](ctx, x, y + r * 0.04, r * 0.62, COLORS.head, type.fill ?? COLORS.node, { redEyes: type.redEyes });
+  // Icon per node type (M2c §1.1): the wolf's head, with red eyes for Fell Wilds and the Boss. A
+  // hand-drawn icon (the art tab's node<Type>) sits on the node's centre (its anchor), 1:1, over the
+  // drawn disc and rim.
+  const icon = artSprite(`node${node.type[0].toUpperCase()}${node.type.slice(1)}`);
+  if (icon) drawSprite(ctx, icon.sp, 0, x, y, { multiply: icon.tint });
+  else NODE_ICONS[type.icon](ctx, x, y + r * 0.04, r * 0.62, COLORS.head, type.fill ?? COLORS.node, { redEyes: type.redEyes });
   if (state === 'completed' && type.completedMark === 'coin') {
-    drawCoinMark(ctx, x + r * 0.55, y + r * 0.5, r * 0.42); // M2n §2.2: a visited Trader
+    drawMark(ctx, 'mapMarkCoin', x + r * 0.55, y + r * 0.5, () => drawCoinMark(ctx, x + r * 0.55, y + r * 0.5, r * 0.42)); // M2n §2.2: a visited Trader
   } else if (state === 'completed' && type.completedMark === 'hammer') {
-    drawHammerMark(ctx, x + r * 0.55, y + r * 0.5, r * 0.5); // M2p §4.1: a visited Tinker's Rest
+    drawMark(ctx, 'mapMarkHammer', x + r * 0.55, y + r * 0.5, () => drawHammerMark(ctx, x + r * 0.55, y + r * 0.5, r * 0.5)); // M2p §4.1: a visited Tinker's Rest
   } else if (state === 'completed') {
     // A bold red V over the circle.
     ctx.strokeStyle = COLORS.victory;
@@ -603,6 +616,13 @@ function drawHutIcon(ctx, x, y, size, color) {
   ctx.restore();
 }
 
+// A completed node's mark: hand-drawn (the art tab's slot, its anchor on the mark's centre), else drawn.
+function drawMark(ctx, slot, x, y, drawn) {
+  const art = artSprite(slot);
+  if (art) drawSprite(ctx, art.sp, 0, x, y, { multiply: art.tint });
+  else drawn();
+}
+
 // A visited Tinker's Rest's mark (M2p §4.1), in place of the red V: a small hammer.
 function drawHammerMark(ctx, x, y, size) {
   ctx.save();
@@ -661,15 +681,22 @@ function labelLines(ctx, name) {
 
 // The Druid token (§4.3 SHOULD): beside the node he last won, or beside the start node (M2e:
 // the smaller map leaves no room below it).
+const TOKEN_SCALE = 0.6; // the drawn Druid's size as the token
 function drawDruidToken(ctx, run) {
   const won = run.completedNodeIds;
   const node = mapNode(run, won.length ? won[won.length - 1] : regionStartNode(run.regionId));
   const at = won.length
     ? { x: node.pos.x + nodeRadius(node) + 34, y: node.pos.y + 6 }    // beside it
     : { x: node.pos.x - C.MAP_NODE_RADIUS - 34, y: node.pos.y + 6 };   // beside the start node, on its left
+  // Hand-drawn (the art tab's druidToken): its anchor on his feet, 1:1.
+  const art = artSprite('druidToken');
+  if (art) {
+    drawSprite(ctx, art.sp, 0, at.x, at.y + TOKEN_SCALE * C.DRUID_RADIUS * 0.6, { multiply: art.tint });
+    return;
+  }
   ctx.save();
   ctx.translate(at.x, at.y);
-  ctx.scale(0.6, 0.6);
+  ctx.scale(TOKEN_SCALE, TOKEN_SCALE);
   drawDruid(ctx, 0, 0, false, 0, DRUID_REST_POSE);
   ctx.restore();
 }

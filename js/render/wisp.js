@@ -2,6 +2,8 @@
 // travels, the burst, the placement ghost, and the look of a slowed enemy (tint and spiral).
 
 import * as C from '../config.js';
+import { spriteFor, spriteFrame } from '../sprites.js';
+import { drawSprite } from './sprites.js';
 
 const TAU = Math.PI * 2;
 
@@ -44,7 +46,15 @@ export function drawWisp(ctx, w) {
     orb(ctx, p.x, p.y, C.WISP_RADIUS * (0.25 + 0.45 * k), 0.45 * k);
   }
   const o = wobble(w.age);
-  orb(ctx, w.x + o.x, w.y + o.y, C.WISP_RADIUS, 1);
+  // Hand-drawn (the summons tab's sprite): its anchor (its centre) on the orb, looping at its fps;
+  // the fading trail stays drawn.
+  const sp = spriteFor(C.SUMMON_TYPES.slowWisp.sprite);
+  if (sp) {
+    ctx.globalAlpha = 1;
+    drawSprite(ctx, sp, spriteFrame(sp, { time: w.age }), w.x + o.x, w.y + o.y);
+  } else {
+    orb(ctx, w.x + o.x, w.y + o.y, C.WISP_RADIUS, 1);
+  }
   ctx.restore();
 }
 

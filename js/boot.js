@@ -119,6 +119,9 @@ if (problems.errors.length === 0) {
   try {
     C.applyData(tables, maps, backgrounds);
     applyNarrative(narrative.tables, portraits);
+    // The turned copies of turret heads and the spear (RotSprite), once the data names them; imported
+    // only now, as render modules read config values when they load.
+    (await import('./render/turretSprites.js')).prepareRotations();
   } catch (err) {
     problems.errors.push({ tab: '', message: `the data could not be applied: ${err.message}` });
     console.error(err);

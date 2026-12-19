@@ -17,9 +17,15 @@ const scratches = new Map(); // "w x h" → a canvas the size of one frame, reus
 
 // One frame of sprite sp (spriteFor) with its anchor at x, y. facing: 1 right, -1 left (flipped when
 // the sprite is drawn the other way). size: × its scale. tints: fill colours laid over its pixels.
-export function drawSprite(ctx, sp, frame, x, y, { facing = 1, size = 1, tints = [] } = {}) {
+// multiply: a colour multiplied over it (a tint from the data); keys: the colours its key-coloured
+// parts take (frameVariant).
+export function drawSprite(ctx, sp, frame, x, y, { facing = 1, size = 1, tints = [], multiply = null, keys = null } = {}) {
   let src = sp.img;
   let sx = frame * sp.frameW;
+  if (multiply || keys) {
+    src = frameVariant(sp, frame, { multiply, keys });
+    sx = 0;
+  }
   if (tints.length) {
     const key = `${sp.frameW}x${sp.frameH}`;
     let c = scratches.get(key);
@@ -27,7 +33,7 @@ export function drawSprite(ctx, sp, frame, x, y, { facing = 1, size = 1, tints =
     const cx = c.getContext('2d');
     cx.imageSmoothingEnabled = false;
     cx.globalCompositeOperation = 'copy';
-    cx.drawImage(sp.img, sx, 0, sp.frameW, sp.frameH, 0, 0, sp.frameW, sp.frameH);
+    cx.drawImage(src, sx, 0, sp.frameW, sp.frameH, 0, 0, sp.frameW, sp.frameH);
     cx.globalCompositeOperation = 'source-atop';
     for (const fill of tints) {
       cx.fillStyle = fill;
@@ -44,6 +50,178 @@ export function drawSprite(ctx, sp, frame, x, y, { facing = 1, size = 1, tints =
   ctx.scale(facing * sp.facing * k, k);
   ctx.drawImage(src, sx, 0, sp.frameW, sp.frameH, -sp.anchorX, -sp.anchorY, sp.frameW, sp.frameH);
   ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
+// Recoloured frames, made once and kept.
+//
+// multiply: a colour (#rrggbb) multiplied over the frame's colours (the Peatjaw's tint, a scene's
+// region tint). keys: the colours the code gives the frame's key-coloured parts (docs/ART_GUIDE.md):
+// pixels in shades of pure magenta (red = blue, no green) take keys[0], pixels in shades of pure cyan
+// (green = blue, no red) take keys[1], each at the key pixel's brightness (#ff00ff and #00ffff the
+// colour itself, darker shades darker), keeping its alpha.
+// ---------------------------------------------------------------------------
+const variants = new Map();
+const KEY_SLACK = 10; // how far a key pixel's channels may stray from pure (export rounding)
+const KEY_MIN = 64;   // its darkest shade (darker pixels are ordinary art)
+
+export function frameVariant(sp, frame, { multiply = null, keys = null } = {}) {
+  const key = `${sp.file}|${sp.frameW}x${sp.frameH}|${frame}|${multiply}|${keys}`;
+  if (variants.has(key)) return variants.get(key);
+  const c = Object.assign(document.createElement('canvas'), { width: sp.frameW, height: sp.frameH });
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(sp.img, frame * sp.frameW, 0, sp.frameW, sp.frameH, 0, 0, sp.frameW, sp.frameH);
+  const img = g.getImageData(0, 0, sp.frameW, sp.frameH);
+  const d = img.data;
+  const mul = multiply ? rgb(multiply) : null;
+  const keyRgb = (keys ?? []).map((k) => (k ? rgb(k) : null));
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    const r = d[i];
+    const gr = d[i + 1];
+    const b = d[i + 2];
+    let to = null;
+    let shade = 0;
+    if (keyRgb[0] && gr <= KEY_SLACK && Math.abs(r - b) <= KEY_SLACK && r >= KEY_MIN) {
+      to = keyRgb[0];
+      shade = Math.max(r, b) / 255;
+    } else if (keyRgb[1] && r <= KEY_SLACK && Math.abs(gr - b) <= KEY_SLACK && gr >= KEY_MIN) {
+      to = keyRgb[1];
+      shade = Math.max(gr, b) / 255;
+    }
+    if (to) for (let k = 0; k < 3; k++) d[i + k] = Math.round(to[k] * shade);
+    if (mul) for (let k = 0; k < 3; k++) d[i + k] = Math.round((d[i + k] * mul[k]) / 255);
+  }
+  g.putImageData(img, 0, 0);
+  variants.set(key, c);
+  return c;
+}
+
+let colourCanvas = null;
+function rgb(colour) {
+  colourCanvas ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+  const g = colourCanvas.getContext('2d', { willReadFrequently: true });
+  g.clearRect(0, 0, 1, 1);
+  g.fillStyle = colour;
+  g.fillRect(0, 0, 1, 1);
+  return [...g.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+}
+
+// A still sprite drawn as one picture with its top left at (x, y), 1:1 (a full-screen background),
+// its tint multiplied in.
+export function drawSpriteImage(ctx, sp, x, y, multiply = null) {
+  const src = multiply ? frameVariant(sp, 0, { multiply }) : sp.img;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(src, 0, 0, sp.frameW, sp.frameH, Math.round(x), Math.round(y), sp.frameW, sp.frameH);
+  ctx.restore();
+}
+
+// An icon from a sprite (item, slot, pattern and potion icons): its first frame, drawn on the icon
+// design grid (ICON_GRID px across, its centre on (cx, cy)) at `size` px across. Scaled down
+// smoothly, up with crisp pixels. keys / multiply as for frameVariant; alpha: x the current opacity.
+const ICON_GRID = 64;
+export function drawSpriteIcon(ctx, sp, cx, cy, size, { keys = null, multiply = null, alpha = 1 } = {}) {
+  const k = size / ICON_GRID;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.imageSmoothingEnabled = k < 1;
+  ctx.drawImage(frameVariant(sp, 0, { keys, multiply }), cx - (sp.frameW * k) / 2, cy - (sp.frameH * k) / 2, sp.frameW * k, sp.frameH * k);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
+// Turning sprites (a turret's head, a spear in flight) with the RotSprite method, so the pixels stay
+// crisp: each frame is scaled up 8x with Scale2x (EPX) three times, which keeps its edges smooth,
+// then turned with nearest-neighbour sampling and scaled back down by taking the pixel under each
+// output pixel's centre. Made at ROTATION_STEPS angles, once per frame (prepareRotations at
+// start-up, or on first use), and the nearest angle is drawn.
+// ---------------------------------------------------------------------------
+const rotations = new Map();
+
+// The turned copies of a frame about the point (px, py) in frame px: [{ canvas, x, y }] per step
+// (step i turned by i / ROTATION_STEPS of a full turn, clockwise), x, y where the point lands.
+export function rotatedFrames(sp, frame, px, py, multiply = null) {
+  const key = `${sp.file}|${sp.frameW}x${sp.frameH}|${frame}|${px},${py}|${multiply}`;
+  if (rotations.has(key)) return rotations.get(key);
+  const src = frameVariant(sp, frame, { multiply });
+  const w = sp.frameW;
+  const h = sp.frameH;
+  const pixels = new Uint32Array(src.getContext('2d').getImageData(0, 0, w, h).data.buffer.slice(0));
+  let big = { w, h, p: pixels };
+  for (let i = 0; i < 3; i++) big = scale2x(big);
+  const up = big.w / w; // 8
+  // The output square holds the frame turned any way round the point.
+  const reach = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - px, y - py)));
+  const half = Math.ceil(reach) + 1;
+  const side = half * 2;
+  const out = [];
+  for (let step = 0; step < C.ROTATION_STEPS; step++) {
+    const a = (step / C.ROTATION_STEPS) * Math.PI * 2;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const c = Object.assign(document.createElement('canvas'), { width: side, height: side });
+    const g = c.getContext('2d');
+    const img = g.createImageData(side, side);
+    const dst = new Uint32Array(img.data.buffer);
+    for (let oy = 0; oy < side; oy++) {
+      for (let ox = 0; ox < side; ox++) {
+        // This output pixel's centre, from the point, turned back into the frame.
+        const dx = ox + 0.5 - half;
+        const dy = oy + 0.5 - half;
+        const sx = Math.floor((dx * cos + dy * sin + px) * up);
+        const sy = Math.floor((-dx * sin + dy * cos + py) * up);
+        if (sx < 0 || sy < 0 || sx >= big.w || sy >= big.h) continue;
+        dst[oy * side + ox] = big.p[sy * big.w + sx];
+      }
+    }
+    g.putImageData(img, 0, 0);
+    out.push({ canvas: c, x: half, y: half });
+  }
+  rotations.set(key, out);
+  return out;
+}
+
+// Scale2x (EPX): each pixel becomes 2 x 2, taking a neighbour's colour where two edges meet, so
+// diagonal edges stay smooth instead of turning into steps.
+function scale2x({ w, h, p }) {
+  const W = w * 2;
+  const q = new Uint32Array(W * h * 2);
+  const at = (x, y) => p[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const P = p[y * w + x];
+      const A = at(x, y - 1); // above
+      const B = at(x + 1, y); // right
+      const L = at(x - 1, y); // left
+      const D = at(x, y + 1); // below
+      const i = y * 2 * W + x * 2;
+      q[i] = L === A && L !== D && A !== B ? A : P;
+      q[i + 1] = A === B && A !== L && B !== D ? B : P;
+      q[i + W] = D === L && D !== B && L !== A ? L : P;
+      q[i + W + 1] = B === D && B !== A && D !== L ? D : P;
+    }
+  }
+  return { w: W, h: h * 2, p: q };
+}
+
+// Draws frame `frame` of sp turned by `angle` (rad, clockwise) about the point (px, py) in frame px,
+// that point on (x, y): the nearest prepared angle.
+export function drawRotatedSprite(ctx, sp, frame, x, y, angle, px, py, { multiply = null } = {}) {
+  const turns = rotatedFrames(sp, frame, px, py, multiply);
+  const n = turns.length;
+  const step = ((Math.round((angle / (Math.PI * 2)) * n) % n) + n) % n;
+  const r = turns[step];
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(r.canvas, Math.round(x) - r.x, Math.round(y) - r.y);
+  ctx.restore();
+}
+
+// A sprite's turning point (a turret head's, or where a head sits on its base) in frame px: its
+// pivotX / pivotY, else its anchor.
+export function pivotOf(sp) {
+  return { x: sp.pivotX ?? sp.anchorX, y: sp.pivotY ?? sp.anchorY };
 }
 
 export function hasSprite(type) {

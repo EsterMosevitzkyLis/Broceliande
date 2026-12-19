@@ -3,7 +3,7 @@
 // per-level start-up checks (candidates, corridors, zones, Ogre widths…) run later, on the applied
 // data, as before.
 
-import { RESOURCE_IDS, SUMMON_KINDS, SLOT_TYPES, NODE_TYPES, PLACE_PALETTES, TRADER_LINE_KINDS, TRADER_TABLES, POTION_TIERS, POTION_USES, POTION_LIQUID, isVillageRow, spriteList } from '../config.js';
+import { RESOURCE_IDS, SUMMON_KINDS, SLOT_TYPES, NODE_TYPES, PLACE_PALETTES, TRADER_LINE_KINDS, TRADER_TABLES, POTION_TIERS, POTION_USES, POTION_LIQUID, isVillageRow, spriteList, ART_SLOTS, itemMarkSlot } from '../config.js';
 import { GLOBAL_TYPES, DRUID_KEYS } from './schema.js';
 
 const ENEMY_ROLES = ['swarm', 'brute', 'miniboss', 'flyer', 'boss', 'warrior', 'ranged', 'support', 'egg']; // M3b §1, M6b §4.1, §5.1
@@ -91,6 +91,28 @@ export function validateTables(t, problems, maps = {}) {
       if (!m) continue;
       if (!t.regions.some((g) => g.id === m[1])) err('decor', r, col, `unknown region "${m[1]}" in the column name`);
       for (const id of spriteList(r[col])) if (!sprites.has(id)) err('decor', r, col, `unknown sprite "${id}"`);
+    }
+  }
+  // Hand-drawn looks named elsewhere: known sprites, tints as colours.
+  const colour = (tab, r, col) => { if (r[col] !== undefined && !/^#[0-9a-fA-F]{6}$/.test(r[col])) err(tab, r, col, 'a tint is a colour like #c8a080'); };
+  for (const r of t.turrets) {
+    for (const c of ['sprite', 'head']) known('turrets', r, c, sprites, 'sprite');
+    colour('turrets', r, 'tint');
+    if (r.head !== undefined && r.sprite === undefined && !r.baseType) err('turrets', r, 'head', 'a head needs a sprite (its base) too');
+  }
+  for (const r of t.summons) for (const c of ['sprite', 'spriteFlying']) known('summons', r, c, sprites, 'sprite');
+  // art: a known slot per row (config.js ART_SLOTS, or an item mark's), known sprites and regions,
+  // tints as colours.
+  const slots = new Set([...ART_SLOTS, ...t.items.map((r) => itemMarkSlot(r.iconMark))]);
+  ids('art');
+  for (const r of t.art ?? []) {
+    if (!slots.has(r.id)) err('art', r, 'id', `unknown art slot "${r.id}"`);
+    for (const col of Object.keys(r)) {
+      const m = col.match(/^(sprite|tint)(_(.+))?$/);
+      if (!m) continue;
+      if (m[3] && !t.regions.some((g) => g.id === m[3])) err('art', r, col, `unknown region "${m[3]}" in the column name`);
+      if (m[1] === 'sprite') known('art', r, col, sprites, 'sprite');
+      else colour('art', r, col);
     }
   }
   const enemies = ids('enemies');
@@ -225,8 +247,8 @@ export function validateTables(t, problems, maps = {}) {
   for (const r of t.groundTextures) {
     if (!regions.has(r.id) && !levels.has(r.id)) err('groundTextures', r, 'id', `"${r.id}" is neither a region nor a level`);
     if (r.transitionStyle !== undefined && !['dither', 'smooth'].includes(r.transitionStyle)) err('groundTextures', r, 'transitionStyle', 'transitionStyle must be dither or smooth');
-    for (const c of ['groundTint', 'patchATint', 'patchBTint', 'laneTint']) if (r[c] !== undefined && !/^#[0-9a-fA-F]{6}$/.test(r[c])) err('groundTextures', r, c, 'a tint is a colour like #c8a080');
-    for (const c of ['groundOpacity', 'patchAOpacity', 'patchBOpacity', 'laneOpacity', 'patchACoverage', 'patchBCoverage']) if (r[c] !== undefined && !(r[c] >= 0 && r[c] <= 1)) err('groundTextures', r, c, `${c} must be between 0 and 1`);
+    for (const c of ['groundTint', 'patchATint', 'patchBTint', 'laneTint', 'mireTint']) if (r[c] !== undefined && !/^#[0-9a-fA-F]{6}$/.test(r[c])) err('groundTextures', r, c, 'a tint is a colour like #c8a080');
+    for (const c of ['groundOpacity', 'patchAOpacity', 'patchBOpacity', 'laneOpacity', 'mireOpacity', 'patchACoverage', 'patchBCoverage']) if (r[c] !== undefined && !(r[c] >= 0 && r[c] <= 1)) err('groundTextures', r, c, `${c} must be between 0 and 1`);
     for (const c of ['patchScale']) if (r[c] !== undefined && !(r[c] > 0)) err('groundTextures', r, c, `${c} must be above 0`);
     for (const c of ['patchTransition', 'laneFadeWidth', 'laneEdgeNoise']) if (r[c] !== undefined && !(r[c] >= 0)) err('groundTextures', r, c, `${c} must be 0 or more`);
   }

@@ -4,6 +4,8 @@
 // Drawn in panel coordinates (the panel's own canvas).
 
 import * as C from '../config.js';
+import { artSprite } from '../sprites.js';
+import { drawSprite } from './sprites.js';
 
 const P = {
   robe: '#3d6b4a',
@@ -24,6 +26,12 @@ const P = {
 
 export function drawEquipmentPortrait(ctx) {
   const { x, y, w, h } = C.EQUIP_PORTRAIT;
+  // Hand-drawn (the art tab's equipmentDruid): its anchor on the box's bottom centre, 1:1.
+  const art = artSprite('equipmentDruid');
+  if (art) {
+    drawSprite(ctx, art.sp, 0, x + w / 2, y + h, { multiply: art.tint });
+    return;
+  }
   ctx.save();
   const cx = x + w * 0.5 + 12; // body centre, a little right of the box centre (the staff is on the left)
   // Feet (boots), under the robe hem.

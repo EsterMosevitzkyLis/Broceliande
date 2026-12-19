@@ -115,6 +115,11 @@ export const TABS = {
       hp: { type: 'number' }, // M6b §2.1: the turret's HP at that level
       // M6d §2.2, §2.6: the first region order it is built in (blank = any); the Scale Bulwark's wall.
       minRegionOrder: { type: 'int' }, wallHp: { type: 'number' }, wallRegrow: { type: 'number' }, reach: { type: 'number' }, thornsRatio: { type: 'number' },
+      // Its hand-drawn look at that level (render/turretSprites.js): sprite (sprites tab id; the whole
+      // turret, or a turning turret's still base), head (a turning turret's head, drawn facing up,
+      // turned to aim) and tint (#rrggbb multiplied over both). Blank sprite: drawn procedurally; a
+      // variant row's blank cells take its base type's (the Peatjaw: the Cinderjaw's, tinted).
+      sprite: { type: 'id' }, head: { type: 'id' }, tint: { type: 'text' },
     },
     pattern: [/^cost_[a-z][a-zA-Z0-9]*$/, COST],
   },
@@ -125,6 +130,7 @@ export const TABS = {
       speed: { type: 'number' }, max: { type: 'int' }, radius: { type: 'number' }, meleeRange: { type: 'number' },
       blockRadius: { type: 'number' }, pickupRange: { type: 'number' }, blocks: { type: 'bool' }, wispTime: { type: 'number' },
       burstRadius: { type: 'number' }, slowMult: { type: 'number' }, slowDuration: { type: 'number' }, // Slow Wisp (M2k §3.6)
+      sprite: { type: 'id' }, spriteFlying: { type: 'id' }, // its hand-drawn look (the Vulture's in flight); blank: procedural
     },
     pattern: [/^cost_[a-z][a-zA-Z0-9]*$/, COST],
   },
@@ -207,6 +213,7 @@ export const TABS = {
       frameW: { type: 'number', required: true }, frameH: { type: 'number', required: true }, scale: { type: 'number' },
       anchorX: { type: 'number' }, anchorY: { type: 'number' }, stride: { type: 'number' }, fps: { type: 'number' },
       facing: { type: 'id', required: true },
+      pivotX: { type: 'number' }, pivotY: { type: 'number' }, // a turning part's turning point (a turret head), or where a head sits on a base
     },
   },
   // Hand-drawn scenery (js/sprites.js decorLook): one row per decoration kind (the map files' type,
@@ -214,6 +221,14 @@ export const TABS = {
   // variant each (picked per object from where it stands, or set per object in the map editor);
   // blank: drawn procedurally there.
   decor: { columns: { id: { type: 'id', required: true } }, pattern: [/^sprite_[a-z][a-zA-Z0-9]*$/, { type: 'text' }] },
+  // Hand-drawn art for everything else (js/sprites.js artSprite): one row per art slot (config.js
+  // ART_SLOTS: projectiles, props, map icons, scenes, icons). sprite: a sprites tab id; tint: #rrggbb
+  // multiplied over it; sprite_<region> / tint_<region>: the same for one region (blank: sprite /
+  // tint). Blank: drawn procedurally.
+  art: {
+    columns: { id: { type: 'id', required: true }, sprite: { type: 'id' }, tint: { type: 'text' } },
+    pattern: [[/^sprite_[a-z][a-zA-Z0-9]*$/, { type: 'id' }], [/^tint_[a-z][a-zA-Z0-9]*$/, { type: 'text' }]],
+  },
   // Hand-painted ground (js/groundTextures.js): one row per region, and optional level rows that
   // override their region's cells. Files are 512 x 512 seamless tiles in assets/textures/; a blank
   // file (or one that doesn't load) keeps that part procedural. Tints are #rrggbb (multiplied in),
@@ -228,6 +243,7 @@ export const TABS = {
       patchScale: { type: 'number' }, patchTransition: { type: 'number' },
       lane: { type: 'text' }, laneTint: { type: 'text' }, laneOpacity: { type: 'number' },
       laneFadeWidth: { type: 'number' }, laneEdgeNoise: { type: 'number' },
+      mire: { type: 'text' }, mireTint: { type: 'text' }, mireOpacity: { type: 'number' }, // the mire's body (Hag's Causeway)
     },
   },
   // Debug only: what Jump to region sets the run's resources to, one row per region and resource.

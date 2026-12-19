@@ -18,6 +18,16 @@ export function spriteFor(id) {
   return img ? { ...def, img } : null;
 }
 
+// The hand-drawn art in an art tab slot (config.js ART_SLOTS), in a region (its sprite_<region> /
+// tint_<region> cells, else sprite / tint): { sp, tint } (tint: a colour multiplied over it, or null),
+// or null when the slot names no sprite or its file did not load (drawn procedurally).
+export function artSprite(slot, region = null) {
+  const a = C.ART?.[slot];
+  if (!a) return null;
+  const sp = spriteFor((region && a.sprites[region]) ?? a.sprite);
+  return sp ? { sp, tint: (region && a.tints[region]) ?? a.tint } : null;
+}
+
 // Loads the image of every sprites tab row (raw rows, before applyData). A file that is missing or
 // smaller than its frames is a warning (problems.warnings).
 export async function loadSpriteImages(rows, problems) {

@@ -608,7 +608,10 @@ export const SPRITE_STRIKE_FLASH = 'rgba(244, 240, 255, 0.85)'; // a Druid strik
 export const DRUID_SPRITE_MOTION = { idleBob: 1, idlePeriod: 2.6, walkBob: 2, walkStep: 0.28, walkLean: 1, castLift: 4, castTime: 0.35 };
 export const SPRITE_GRIM_TINT = 'rgba(28, 8, 12, 0.42)';        // a Grim drawn from its base type's sprite: darker
 export const SPRITE_EYES = { wolfWalk: { x: 34, y: 7 }, bearWalk: { x: 62, y: 13 } }; // by sprite id, px in the frame: where a Grim's red eye glow sits
-export const ELDER_SQUIRREL_SCALE = 1.3;  // an Elder Squirrel (Burrowcall) is drawn this much larger (drawing only)
+export const ELDER_SQUIRREL_SCALE = 1.3;  // an Elder Squirrel (Burrowcall) is drawn this much larger (drawing only; never a sprite)
+export const SPRITE_ELDER_TINT = 'rgba(214, 210, 202, 0.62)';  // an Elder Squirrel drawn from the Squirrel's sprite: silver
+export const SPRITE_PYLON_FLASH = 'rgba(232, 238, 246, 0.7)';  // a relic pylon's sprite just hit: pale
+export const ROTATION_STEPS = 32;          // a turning sprite (a turret head, a spear) is prepared at this many angles (RotSprite)
 
 
 // Finding items (M2e §3): one hidden in a random resource spot of each battle.
@@ -668,6 +671,20 @@ export const RESOURCE_IDS = ['gold', 'pits', 'reeds', 'feathers', 'boughs', 'she
 // M6d §1: Lizard Scales from the Lost Vale (region 3) on.
 export const REGIONAL_RESOURCES = { peat: 'hags', scales: 'vale' };
 export const SUMMON_KINDS = ['vulture', 'squirrel', 'double', 'slowWisp'];
+// The art tab's slots (js/sprites.js artSprite): each a thing still drawn in code that a sprite can
+// replace. Besides these, an item mark's slot is itemMarkSlot(mark) (itemMarkAcorn for the items tab's
+// iconMark acorn), and a slot icon's slotIcon + the slot (slotIconCrown).
+export const ART_SLOTS = [
+  'pebble', 'pellet', 'spear', 'pylon', 'pylonBroken', 'fernClump', 'bulwarkScale', 'bulwarkScaleCracked', 'turretWreck', 'elderSquirrel',
+  'nodeWilds', 'nodeFell', 'nodeBoss', 'nodeTrader', 'nodeTinker', 'nodeVillage', 'mapMarkCoin', 'mapMarkHammer', 'druidToken', 'mapBackground',
+  'sceneTrader', 'sceneTinker', 'sceneGrove', 'pedlar', 'rootkeeper', 'sceneDruid', 'equipmentDruid',
+  'slotIconCrown', 'slotIconNecklace', 'slotIconBelt', 'slotIconShoes', 'slotIconGrip', 'slotIconFerrule',
+  'patternScroll', 'vesselFaint', 'vesselPotent', 'vesselSublime', 'vesselSovereign',
+];
+const capital = (s) => s[0].toUpperCase() + s.slice(1);
+export const itemMarkSlot = (mark) => `itemMark${capital(mark)}`;
+export const slotIconSlot = (slot) => `slotIcon${capital(slot)}`;
+export const vesselSlot = (tier) => `vessel${capital(tier)}`;
 // Palettes of non-combat places (M2n §1): rows of the palettes tab that aren't levels.
 // M3a §5: a region's own version of a place (trader + 'Hags' = 'traderHags') is used there if it
 // exists; and each region's map background (map + 'Cinderwood').
@@ -738,8 +755,10 @@ export let DECOR_SPRITES;
 // groundTextures: id (a region or a level) → its row's settings (blank cells absent; a level's row
 // overrides its region's, js/groundTextures.js)
 export let GROUND_TEXTURES;
-// sprites tab: id → { file, frames, frameW, frameH, scale, anchorX, anchorY, stride, fps, facing (1 right, -1 left) }
+// sprites tab: id → { file, frames, frameW, frameH, scale, anchorX, anchorY, stride, fps, facing (1 right, -1 left), pivotX, pivotY (or null) }
 export let SPRITES;
+// art tab: slot (ART_SLOTS) → { sprite, tint, sprites: { region: id }, tints: { region: colour } }
+export let ART;
 // turrets: id → { name, attack: 'projectile' | 'cloud' | 'cone', range (level 1), projectileSpeed (not for a cone),
 // muzzleHeight, levels: [{ damage, fireInterval, range, cost, time, name (or null), targets (M2m §2.3:
 // pebbles per volley), cloud?: { radius, duration, tickInterval, tickDamage, corrode?: { mult, linger } },
@@ -880,7 +899,16 @@ export function applyData(t, maps = {}, backgrounds = {}) {
 
   // Hand-drawn sprites (sprites.js): the anchor defaults to the frame's bottom centre.
   SPRITES = byId(t.sprites, (r) => ({ file: r.file, frames: r.frames, frameW: r.frameW, frameH: r.frameH, scale: r.scale ?? 1,
-    anchorX: r.anchorX ?? r.frameW / 2, anchorY: r.anchorY ?? r.frameH, stride: r.stride ?? null, fps: r.fps ?? null, facing: r.facing === 'left' ? -1 : 1 }));
+    anchorX: r.anchorX ?? r.frameW / 2, anchorY: r.anchorY ?? r.frameH, stride: r.stride ?? null, fps: r.fps ?? null, facing: r.facing === 'left' ? -1 : 1,
+    pivotX: r.pivotX ?? null, pivotY: r.pivotY ?? null }));
+  ART = byId(t.art ?? [], (r) => {
+    const a = { sprite: r.sprite ?? null, tint: r.tint ?? null, sprites: {}, tints: {} };
+    for (const [col, cell] of Object.entries(r)) {
+      const m = col.match(/^(sprite|tint)_(.+)$/);
+      if (m && cell !== undefined) a[`${m[1]}s`][m[2]] = cell;
+    }
+    return a;
+  });
 
   // Variant rows (M2l §1.1): every blank cell takes the baseType row's value.
   const enemyRows = byId(t.enemies, (r) => r);
@@ -917,6 +945,7 @@ export function applyData(t, maps = {}, backgrounds = {}) {
     const r = row.baseType ? { ...turretRow(row.baseType, row.level), ...row } : row;
     const type = (TURRET_TYPES[r.turret] ??= { name: r.name, attack: r.attack, range: r.range, projectileSpeed: r.projectileSpeed, muzzleHeight: r.muzzleHeight, baseType: row.baseType ?? r.turret, region: row.region ?? null, minRegionOrder: r.minRegionOrder ?? null, levels: [] });
     const level = { damage: r.damage, fireInterval: r.fireInterval, range: r.range, cost: cost(r), time: r.time, name: r.levelName ?? null, targets: r.targets ?? 1, hp: r.hp };
+    level.art = { sprite: r.sprite ?? null, head: r.head ?? null, tint: r.tint ?? null }; // its hand-drawn look (render/turretSprites.js)
     // M6d §2.6: the Scale Bulwark's wall: its HP, regrow delay and thorns, and the reach of its placement.
     if (r.attack === 'wall') { level.wall = { hp: r.wallHp, regrow: r.wallRegrow, thornsRatio: r.thornsRatio ?? 0 }; level.reach = r.reach; }
     if (r.attack === 'cloud') level.cloud = { radius: r.cloudRadius, duration: r.cloudDuration, tickInterval: r.cloudTick, tickDamage: r.cloudTickDamage };

@@ -10,6 +10,8 @@
 import * as C from '../config.js';
 import { drawShadow } from './environment.js';
 import { isGrim, drawCracks, fillPoly } from './entities.js';
+import { drawSprite, drawRotatedSprite, pivotOf } from './sprites.js';
+import { artSprite } from '../sprites.js';
 
 export const STRIKE_FLASH = '#f4f0ff';
 
@@ -354,8 +356,16 @@ function drawSpearShape(ctx, x, y, angle, scale) {
   ctx.restore();
 }
 
-// A spear in flight (M6b §4.2), in world space, pointing where it flies.
+// A spear in flight (M6b §4.2), in world space, pointing where it flies. Hand-drawn (the art tab's
+// spear, drawn pointing right): turned to its flight with the RotSprite copies, about its pivot (its
+// anchor if it has none), which sits on the spear's position.
 export function drawSpear(ctx, s) {
+  const art = artSprite('spear');
+  if (art) {
+    const p = pivotOf(art.sp);
+    drawRotatedSprite(ctx, art.sp, 0, s.x, s.y, s.angle, p.x, p.y, { multiply: art.tint });
+    return;
+  }
   drawSpearShape(ctx, s.x - Math.cos(s.angle) * 12, s.y - Math.sin(s.angle) * 12, s.angle, 1.1);
 }
 
@@ -618,6 +628,12 @@ const WRECK = { wood: '#5e4a34', woodDark: '#3a2c1e', stone: '#7a766c', stoneDar
 // A wreck: a small pile of broken pieces on the slot (planks, stones, a bent cup), seeded by the
 // turret's id so it stays the same.
 export function drawWreck(ctx, w) {
+  const art = artSprite('turretWreck'); // hand-drawn: anchored on the location's centre, 1:1
+  if (art) {
+    drawShadow(ctx, w.x, w.y + C.TURRET_BASE_OFFSET * C.SPOT_SCALE * 0.6 + 3 * C.SPOT_SCALE, 20 * C.SPOT_SCALE, 6 * C.SPOT_SCALE);
+    drawSprite(ctx, art.sp, 0, w.x, w.y, { multiply: art.tint });
+    return;
+  }
   const x = w.x;
   const y = w.y + C.TURRET_BASE_OFFSET * C.SPOT_SCALE * 0.6;
   const k = C.SPOT_SCALE;

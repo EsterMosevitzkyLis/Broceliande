@@ -5,7 +5,8 @@ import * as C from '../config.js';
 import { drawShadow } from './environment.js';
 import { hiResCanvas, pixelRatio } from './resolution.js';
 import { drawSprite } from './sprites.js';
-import { featureLook, spotOval, spriteFor, spriteFrame } from '../sprites.js';
+import { withTurretSprite } from './turretSprites.js';
+import { featureLook, spotOval, spriteFor, spriteFrame, artSprite } from '../sprites.js';
 import { resourceBitmap, resourceBitmaps } from './resourceIcons.js';
 import { AttackState } from '../entities/enemy.js';
 
@@ -1440,7 +1441,7 @@ function drawPeatBog(ctx, x, y, R) {
 // in gold, the spinner fastest with a faint shimmer trail. anim: animation time, s (the spinner).
 const SPRINKLER_SPIN_RATE = { 4: 7, 5: 13 }; // rad/s of the hub spinner, by level (visual only)
 
-export const drawTurret = spotDrawn(drawSprinklerArt);
+export const drawTurret = withTurretSprite('sprinkler', spotDrawn(drawSprinklerArt));
 
 function drawSprinklerArt(ctx, turret, upgrading, anim = 0) {
   const { x, y } = artBase(turret);
@@ -1574,7 +1575,7 @@ export function toaderMouthOpen(turret, t) {
 // mouth. Level 5, Rotmaw: glowing green eyes and slow drips from the mouth. anim: animation time, s.
 const TOADER_SCALE = { 3: 1.1, 4: 1.18, 5: 1.2 };
 
-export const drawToader = spotDrawn(drawToaderArt);
+export const drawToader = withTurretSprite('toader', spotDrawn(drawToaderArt));
 
 function drawToaderArt(ctx, turret, upgrading, mouthOpen = 0, anim = 0) {
   const { x, y } = artBase(turret);
@@ -1706,6 +1707,11 @@ function drawMouthDrips(ctx, anim) {
 
 // Toader pellet in flight (M1f §6.5): a small purple ball with a highlight.
 export function drawPellet(ctx, p) {
+  const art = artSprite('pellet'); // hand-drawn: its anchor (its centre) on the pellet
+  if (art) {
+    drawSprite(ctx, art.sp, 0, p.x, p.y, { multiply: art.tint });
+    return;
+  }
   ctx.save();
   ctx.fillStyle = COLORS.pellet;
   ctx.beginPath();
@@ -1760,6 +1766,7 @@ export function drawCloud(ctx, cloud, radius, duration) {
 }
 
 export function drawPebble(ctx, p) {
+  const art = artSprite('pebble'); // hand-drawn: its anchor (its centre) on the pebble, the trail still drawn
   // Short fading trail behind it so fast pebbles read as motion.
   const trail = ctx.createLinearGradient(p.x, p.y, p.x - p.dirX * 22, p.y - p.dirY * 22);
   trail.addColorStop(0, COLORS.pebbleTrail);
@@ -1771,6 +1778,10 @@ export function drawPebble(ctx, p) {
   ctx.moveTo(p.x, p.y);
   ctx.lineTo(p.x - p.dirX * 22, p.y - p.dirY * 22);
   ctx.stroke();
+  if (art) {
+    drawSprite(ctx, art.sp, 0, p.x, p.y, { multiply: art.tint });
+    return;
+  }
 
   ctx.fillStyle = COLORS.pebbleEdge;
   ctx.beginPath();
@@ -1984,6 +1995,16 @@ export function drawVulture(ctx, v, t, hit, pecking, ghost = false) {
   const lift = airborne ? C.VULTURE_FLIGHT_HEIGHT : 0;
   const k = (r / 14) * VULTURE_DRAW_SCALE; // drawn at radius 14, facing right
   drawShadow(ctx, v.x, v.y + r * 0.4, r * (airborne ? 0.9 : 1.1) * VULTURE_DRAW_SCALE, r * 0.3 * VULTURE_DRAW_SCALE);
+  // Hand-drawn (the summons tab's sprite landed, spriteFlying in flight): its anchor on the ground
+  // point under it (in flight the drawing floats above its anchor), looping at its fps.
+  const sp = spriteFor(C.SUMMON_TYPES.vulture[airborne ? 'spriteFlying' : 'sprite']);
+  if (sp) {
+    ctx.save();
+    if (ghost) ctx.globalAlpha *= 0.5;
+    drawSprite(ctx, sp, spriteFrame(sp, { time: t }), v.x, v.y + r * 0.4, { facing: v.facing, tints: hit ? [C.SPRITE_HIT_FLASH] : [] });
+    ctx.restore();
+    return;
+  }
 
   ctx.save();
   if (ghost) ctx.globalAlpha = 0.5;
@@ -2104,6 +2125,7 @@ export function drawSquirrel(ctx, s, t, hit, ghost = false) {
   const hop = moving ? Math.abs(Math.sin(s.stride * 0.12)) * 5 : 0;
   const sway = moving ? -0.15 : Math.sin(t * 3 + s.id) * 0.12;
   drawShadow(ctx, s.x, s.y + r * 0.4, r * 1.1 * SQUIRREL_DRAW_SCALE, r * 0.3 * SQUIRREL_DRAW_SCALE);
+  if (drawSquirrelSprite(ctx, s, t, hit, ghost, elder, moving, hop)) return;
 
   ctx.save();
   if (ghost) ctx.globalAlpha = 0.5;
@@ -2156,6 +2178,32 @@ export function drawSquirrel(ctx, s, t, hit, ghost = false) {
   ctx.arc(15, -16, 1, 0, Math.PI * 2); // nose
   ctx.fill();
   ctx.restore();
+}
+
+// A Squirrel from its sprite (the summons tab's sprite), its anchor on the ground point: a walk
+// cycle by `stride` while it runs, else hopping as the drawing does. An Elder Squirrel draws its
+// own (the art tab's elderSquirrel), else the Squirrel's at the same size (never enlarged) in silver
+// with the faint glow behind. Returns whether it drew (false: procedural).
+function drawSquirrelSprite(ctx, s, t, hit, ghost, elder, moving, hop) {
+  const own = elder ? artSprite('elderSquirrel') : null;
+  const sp = own?.sp ?? spriteFor(C.SUMMON_TYPES.squirrel.sprite);
+  if (!sp) return false;
+  const y = s.y + C.SQUIRREL_RADIUS * 0.4;
+  ctx.save();
+  if (ghost) ctx.globalAlpha *= 0.5;
+  if (elder && !own) {
+    ctx.fillStyle = COLORS.elderGlow;
+    ctx.beginPath();
+    ctx.ellipse(s.x, y - sp.anchorY + sp.frameH / 2, sp.frameW * 0.55, sp.frameH * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tints = [];
+  if (elder && !own) tints.push(C.SPRITE_ELDER_TINT);
+  if (hit) tints.push(C.SPRITE_HIT_FLASH);
+  const frame = spriteFrame(sp, { moving, distance: s.stride ?? 0, time: t });
+  drawSprite(ctx, sp, frame, s.x, y - (sp.stride ? 0 : hop), { facing: s.facing, tints, multiply: own?.tint });
+  ctx.restore();
+  return true;
 }
 
 export function drawSquirrelStatus(ctx, s) {

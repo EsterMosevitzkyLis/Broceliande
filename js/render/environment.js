@@ -7,7 +7,8 @@ import { corridorWidth } from '../levelSettings.js';
 import { hasMire } from '../mire.js';
 import { pixelRatio, hiResCanvas } from './resolution.js';
 import * as VD from './valeDecor.js'; // M6e: the Lost Vale's decoration
-import { decorLook } from '../sprites.js';
+import { decorLook, artSprite, spriteFrame } from '../sprites.js';
+import { mireTextureFor } from '../groundTextures.js';
 import { drawSprite } from './sprites.js';
 
 // Scene colours come from the level's palette (M2a §5.5); only the ground shadow is shared, since
@@ -1025,14 +1026,16 @@ function drawRock(ctx, { x, y, size: s }, P) {
 // Over the floor, under everything upright; obvious at a glance without overpowering the scene.
 // M4a §1.2: the mire is a grid of cells, each drawn as a round dab, so the patches keep soft, lumpy
 // edges; deep cells (2+ cells from the edge) are darker. Everything but the bubbles is drawn once
-// per mire to an offscreen canvas.
+// per mire to an offscreen canvas. With a hand-painted mire texture (the groundTextures tab's mire
+// column) the wet body is that texture, tiled 1:1 with world px from the stage's top left, its tint
+// multiplied in, at its opacity over the drawn body; the muddy rim, sheen, reeds and bubbles stay drawn.
 const mireLayers = new WeakMap(); // mire → { canvas, ratio, bubbles: [[{ x, y }]] (per patch) }
 const DAB = 0.8;                  // dab radius, × the cell size
 
 export function drawMire(ctx, scene, t) {
   const m = scene.mire;
   if (!hasMire(m)) return;
-  if (mireLayers.get(m)?.ratio !== pixelRatio()) mireLayers.set(m, { ...renderMire(m), ratio: pixelRatio() });
+  if (mireLayers.get(m)?.ratio !== pixelRatio()) mireLayers.set(m, { ...renderMire(m, mireTextureFor(scene.levelId, scene.level.region)), ratio: pixelRatio() });
   const { canvas, bubbles } = mireLayers.get(m);
   ctx.drawImage(canvas, 0, 0, C.STAGE_WIDTH, C.STAGE_HEIGHT);
   // An occasional slow bubble per patch: one spot at a time, swelling and popping.
@@ -1051,10 +1054,29 @@ export function drawMire(ctx, scene, t) {
   });
 }
 
+// A texture's tile with its tint multiplied in (a canvas), kept per image and tint.
+const tintedTiles = new Map();
+function tintedTile({ img, tint }) {
+  if (!tint) return img;
+  const key = `${img.src}|${tint}`;
+  if (!tintedTiles.has(key)) {
+    const c = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight });
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = tint;
+    g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(img, 0, 0);
+    tintedTiles.set(key, c);
+  }
+  return tintedTiles.get(key);
+}
+
 // A cell's fixed pseudo-random number in [0, 1).
 const cellHash = (c, r) => (((Math.imul(c + 1, 73856093) ^ Math.imul(r + 1, 19349663)) >>> 0) % 1000) / 1000;
 
-function renderMire(m) {
+function renderMire(m, texture) {
   const M = C.MIRE_COLORS;
   const canvas = hiResCanvas(C.STAGE_WIDTH, C.STAGE_HEIGHT); // at the screen's resolution
   const g = canvas.getContext('2d');
@@ -1096,7 +1118,15 @@ function renderMire(m) {
   dabs(cells, R + 14, M.rimOuter);
   dabs(cells, R + 8, M.rim);
   dabs(cells, R, M.base);
-  dabs(cells.filter((p) => depth.get(p.r * m.cols + p.c) >= 3), R * 0.95, M.deep);
+  if (texture) {
+    g.save();
+    g.globalAlpha = texture.opacity;
+    g.imageSmoothingEnabled = false;
+    dabs(cells, R, g.createPattern(tintedTile(texture), 'repeat'));
+    g.restore();
+  } else {
+    dabs(cells.filter((p) => depth.get(p.r * m.cols + p.c) >= 3), R * 0.95, M.deep);
+  }
   // Sheen: a short pale stroke on a few deep cells.
   g.strokeStyle = M.sheen;
   g.lineWidth = 2;
@@ -1800,6 +1830,13 @@ export function drawRelicPylon(ctx, { x, y, size: w, variant = 0 }, P, { anim = 
     }
   };
   drawShadow(ctx, x, y, w * 1.25, w * 0.3);
+  // Hand-drawn (the art tab's pylon, and pylonBroken once broken): its anchor on the base, looping at
+  // its fps (the core's throb); pale while just hit.
+  const art = artSprite(broken ? 'pylonBroken' : 'pylon');
+  if (art) {
+    drawSprite(ctx, art.sp, spriteFrame(art.sp, { time: anim }), x, y, { multiply: art.tint, tints: hit ? [C.SPRITE_PYLON_FLASH] : [] });
+    return;
+  }
   const lean = (variant - 1) * 0.04;
   if (broken) {
     poly([[-1, 0], [-0.95, -1.1], [-0.55, -1.45], [-0.2, -1.15], [0.15, -1.55], [0.5, -1.2], [0.92, -1.3], [1, 0]], stone);

@@ -36,6 +36,9 @@ export function drawTraderScene(ctx, visit, t, regionId, gold = 0) {
   const look = C.TRADER_LOOKS[visit.trader.look % C.TRADER_LOOKS.length];
   drawPlaceScene(ctx, {
     id: placePaletteId('trader', regionId),
+    art: 'sceneTrader',
+    region: regionId,
+    host: { slot: 'pedlar', keys: [look.cloak, look.lining] }, // his look's cloak (magenta) and lining (cyan)
     drawProps: (c) => {
       drawCampfire(c, C.TRADER_SCENE.campfire.x, C.TRADER_SCENE.campfire.y, t);
       drawCart(c, C.TRADER_SCENE.cart.x, C.TRADER_SCENE.cart.y, t);

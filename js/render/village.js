@@ -35,6 +35,8 @@ export function drawVillageScene(ctx, village, visit, tinker, t, gold = 0) {
   const age = tinker.time - tinker.craftAt; // s since the last Craft
   drawPlaceScene(ctx, {
     id: 'village',
+    art: 'sceneGrove',
+    region: 'vale',
     drawProps: (c) => {
       drawBackFerns(c, P, t);
       drawLivingTrees(c, P);
@@ -42,10 +44,11 @@ export function drawVillageScene(ctx, village, visit, tinker, t, gold = 0) {
       drawWorkshop(c, P);
       for (const k of C.VILLAGE_SCENE.carvings) drawCarving(c, k);
       drawShavings(c);
-      if (village.tab === 'craft') drawWorkbench(c, C.TINKER_SCENE.book);
     },
+    host: village.tab === 'trade' ? { slot: 'rootkeeper' } : null,
     drawHost: (c, x, y) => { if (village.tab === 'trade') drawRootkeeper(c, x, y, t); }, // the book covers his spot on the Craft tab
     drawForeground: (c) => {
+      if (village.tab === 'craft') drawWorkbench(c, C.TINKER_SCENE.book); // with the foreground: a hand-drawn background has no workbench
       if (village.tab === 'trade') {
         drawBlanket(c, C.TRADER_SCENE.blanket);
         drawCoinPile(c, C.TRADER_SCENE.coins.x, C.TRADER_SCENE.coins.y, gold);

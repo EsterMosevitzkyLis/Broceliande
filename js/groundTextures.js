@@ -1,13 +1,14 @@
 // Hand-painted ground textures (the groundTextures tab): seamless tiles in assets/textures/, drawn
 // 1:1 with world px. A region's row names its ground, two patch textures and the lane texture, with
-// the settings that blend them (render/groundTextures.js); a level's own row overrides its region's
+// the settings that blend them (render/groundTextures.js), and the mire's body (render/environment.js
+// drawMire); a level's own row overrides its region's
 // cells. Images load at start-up (boot.js, the editor's boot.js); a missing file is only a warning,
 // and that part of the ground stays procedural.
 
 import * as C from './config.js';
 
 const TEXTURE_DIR = 'assets/textures';
-const LAYERS = ['ground', 'patchA', 'patchB', 'lane'];
+const LAYERS = ['ground', 'patchA', 'patchB', 'lane', 'mire'];
 
 const images = {}; // file → its loaded image
 
@@ -41,6 +42,13 @@ export function groundTexturesFor(levelId, region) {
     laneFadeWidth: s.laneFadeWidth, laneEdgeNoise: s.laneEdgeNoise,
   };
   return ground || t.lane ? t : null;
+}
+
+// The mire's texture in a level: { img, tint, opacity }, or null (blank or not loaded: drawn).
+export function mireTextureFor(levelId, region) {
+  const s = { ...C.GROUND_TEXTURES?.[region], ...C.GROUND_TEXTURES?.[levelId] };
+  const img = s.mire && images[s.mire];
+  return img ? { img, tint: s.mireTint ?? null, opacity: s.mireOpacity ?? 1 } : null;
 }
 
 function loadImage(src) {

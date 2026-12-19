@@ -4,6 +4,7 @@
 import * as C from '../config.js';
 import { drawShadow } from './environment.js';
 import { artBase, spotDrawn, levelRingRadii } from './entities.js';
+import { withTurretSprite } from './turretSprites.js';
 
 const CINDERJAW = {
   stone: '#6d675c',
@@ -44,7 +45,7 @@ const JAW_OPEN_TIME = 0.4; // s the jaw stays open after a breath (matches the c
 
 // The turret on its slot. upgrading: faded. anim: animation time, s (tongue, smoke, shimmer).
 // The head turns to face turret.angle: it flips left / right and tilts a little up or down.
-export const drawCinderjaw = spotDrawn(drawCinderjawArt);
+export const drawCinderjaw = withTurretSprite('cinderjaw', spotDrawn(drawCinderjawArt));
 
 function drawCinderjawArt(ctx, turret, upgrading, anim = 0) {
   COLORS = LOOKS[turret.type] ?? CINDERJAW;

@@ -8,6 +8,9 @@ import { artBase, spotDrawn, levelRingRadii } from './entities.js';
 import { litLanes, wallPlacementAt } from '../systems/wallSystem.js';
 import { wallReach } from '../entities/turret.js';
 import { drawFiltered } from './scratch.js';
+import { withTurretSprite } from './turretSprites.js';
+import { drawSprite } from './sprites.js';
+import { artSprite } from '../sprites.js';
 
 const BULWARK = {
   stone: '#6b675d', stoneLight: '#8a8576', wood: '#5f4429', woodDark: '#3e2c1a',
@@ -46,7 +49,7 @@ function scale(ctx, x, y, w, h, fill, edge = BULWARK.scaleEdge, sheen = true) {
 // A squat stone-and-wood base covered in overlapping scales, a ridge of upright scales on top that
 // glows faintly while its wall rises. More plates at higher levels; thorny spikes at level 5.
 // glow: 0..1 (the ridge's glow); upgrading: drawn faded.
-export const drawBulwark = spotDrawn(drawBulwarkArt);
+export const drawBulwark = withTurretSprite('bulwark', spotDrawn(drawBulwarkArt));
 
 function drawBulwarkArt(ctx, turret, upgrading, glow = 0) {
   const { x, y } = artBase(turret);
@@ -164,7 +167,10 @@ function wallBox(w, up, down) {
 
 // A wall: rows of large overlapping scales spanning the corridor; rise: 0..1 (rising from the
 // ground); hit: just hit (it flashes); cracks show as its HP falls (frac: HP / max). ghost: a colour
-// for the placement ghost (drawn flat in that colour), or null.
+// for the placement ghost (drawn flat in that colour), or null. With hand-drawn art (the art tab's
+// bulwarkScale, its anchor the scale's centre) each scale is that tile, 1:1; below two thirds of
+// its HP the cracked tile (bulwarkScaleCracked) if there is one, else the drawn cracks over it.
+// The placement ghost stays drawn.
 export function drawWall(ctx, w, { rise = 1, frac = 1, hit = false, ghost = null, seed = 0 } = {}) {
   const height = WALL_HEIGHT * rise;
   if (height <= 0.5) return;
@@ -183,6 +189,8 @@ export function drawWall(ctx, w, { rise = 1, frac = 1, hit = false, ghost = null
   }
   const rows = 3;
   const scaleH = (height / rows) * 1.5;
+  const cracked = !ghost && frac < 2 / 3 ? artSprite('bulwarkScaleCracked') : null;
+  const tile = ghost ? null : cracked ?? artSprite('bulwarkScale');
   const drawScales = (g) => {
     for (let r = 0; r < rows; r++) {
       const lift = height - (r + 0.5) * (height / rows); // top row first, the lower rows overlap it
@@ -190,6 +198,10 @@ export function drawWall(ctx, w, { rise = 1, frac = 1, hit = false, ghost = null
         const u = -1 + (2 * (i + (r % 2 ? 0.5 : 0))) / n;
         if (u < -1.01 || u > 1.01) continue;
         const p = basePoint(w, Math.max(-1, Math.min(1, u)));
+        if (tile) {
+          drawSprite(g, tile.sp, 0, p.x, p.y - lift, { multiply: tile.tint });
+          continue;
+        }
         const fill = ghost ?? BULWARK.scale[(i * 3 + r + seed) % 4];
         scale(g, p.x, p.y - lift, SCALE_W, scaleH, fill, ghost ? 'rgba(20, 30, 10, 0.5)' : BULWARK.scaleEdge, !ghost);
       }
@@ -199,7 +211,7 @@ export function drawWall(ctx, w, { rise = 1, frac = 1, hit = false, ghost = null
   if (hit && !ghost) drawFiltered(ctx, 'brightness(1.6)', wallBox(w, height + scaleH, scaleH), drawScales);
   else drawScales(ctx);
   // Cracks as it weakens: one below two thirds, two below one third.
-  if (!ghost && frac < 2 / 3) {
+  if (!ghost && !cracked && frac < 2 / 3) {
     ctx.strokeStyle = BULWARK.crack;
     ctx.lineWidth = 1.6;
     for (const u0 of frac < 1 / 3 ? [-0.45, 0.35] : [0.1]) {

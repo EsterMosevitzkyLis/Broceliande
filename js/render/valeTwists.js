@@ -4,6 +4,8 @@
 import * as C from '../config.js';
 import { drawShadow } from './environment.js';
 import { pixelRatio } from './resolution.js';
+import { artSprite, spriteFrame } from '../sprites.js';
+import { drawSprite } from './sprites.js';
 
 const FERN = { dark: '#2c4f26', mid: '#4a7f36', light: '#79ad4e', tip: '#a3cc6a' };
 
@@ -65,6 +67,14 @@ export function drawFernClump(ctx, x, y, t, progress = 0, cleared = false, hover
   ctx.globalAlpha = Math.max(0, 1 - progress * (cleared ? 1 : 1.1));
   if (hovered) ctx.filter = 'brightness(1.18)';
   drawShadow(ctx, x, baseY, r * 0.95, r * 0.32);
+  // Hand-drawn (the art tab's fernClump): its anchor on the spot's centre, looping at its fps (a
+  // sway); it fades as it parts or clears.
+  const art = artSprite('fernClump');
+  if (art) {
+    drawSprite(ctx, art.sp, spriteFrame(art.sp, { time: t }), x, y, { multiply: art.tint });
+    ctx.restore();
+    return;
+  }
   const colors = [FERN.dark, FERN.mid, FERN.light];
   FRONDS.forEach(([a, len, bend], i) => {
     frond(ctx, x + (a * r * 0.12), baseY, a * spread + sway * (0.6 + len * 0.3), len * r, bend, colors[i % 3]);

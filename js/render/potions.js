@@ -4,10 +4,14 @@
 //   Potent     a round lilac flask
 //   Sublime    a tall violet bottle
 //   Sovereign  an ornate magenta decanter with a faceted stopper
-// Drawn centred on (cx, cy), fitting a size × size box.
+// Drawn centred on (cx, cy), fitting a size × size box. A hand-drawn vessel (the art tab's
+// vessel<Tier>, a 64 x 64 frame centred and scaled to the box) has its liquid in magenta shades: the
+// code colours it with the potion's liquid colour.
 
 import * as C from '../config.js';
 import { potionRow } from '../potions.js';
+import { artSprite } from '../sprites.js';
+import { drawSpriteIcon } from './sprites.js';
 
 const CORK = '#a87c4e';
 const CORK_DARK = '#7a5432';
@@ -149,6 +153,11 @@ export function drawPotionIcon(ctx, key, cx, cy, size, dim = false) {
   if (!p) return;
   const v = VESSELS[p.tier] ?? VESSELS.faint;
   const liquid = C.POTION_LIQUID[p.id] ?? '#9a9a9a';
+  const art = artSprite(C.vesselSlot(p.tier));
+  if (art) {
+    drawSpriteIcon(ctx, art.sp, cx, cy, size, { keys: [liquid], multiply: art.tint, alpha: dim ? 0.45 : 1 });
+    return;
+  }
   const s = size;
   ctx.save();
   if (dim) ctx.globalAlpha *= 0.45;
