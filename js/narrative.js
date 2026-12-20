@@ -12,7 +12,7 @@ export const PORTRAIT_FOLDER = 'data/narrative/portraits/';
 export const TIP_HOOKS = {
   prepStart: 'region', searchStarted: null, buildMenuOpened: 'region', combatStarted: null, waveStarts: null,
   doubleAppears: null, dropSpawned: null, enemySpawned: 'enemy', grimSpawned: null, magicFound: null,
-  mapChoice: null, itemAcquired: null, traderVisit: null, tinkerVisit: null, potionGained: null, regionEntered: 'region',
+  mapChoice: null, unequippedItem: null, itemAcquired: null, traderVisit: null, tinkerVisit: null, potionGained: null, regionEntered: 'region',
   enemyRose: null, bogKingSinks: null, fernsParted: null, hunterRevealed: null, turretHit: null, shamanCast: null,
   druidVenomTick: null, eggLaid: null, relicPulse: null, ironCall: null,
 };

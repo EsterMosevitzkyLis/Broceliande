@@ -9,7 +9,7 @@ tipDrops,7,Reeva,Shiny things fell. Mine? No... yours.,"Fallen enemies drop reso
 tipFlyers,8,Reeva,Wings! Not birds. Bad wings.,Stirges fly over the Toader's poison clouds. Use Sprinklers and Cinderjaws against them.,enemySpawned stirge (first),enemySpawned,stirge
 tipMap,9,Reeva,Two roads. I see red eyes on one. Strong ones there.,"Choose your path on the map. Fell stages (red eyes) are harder. In the Cinderwood, if you fall, the journey ends.",first map choice (row 2),mapChoice,
 tipFind,10,the Druid,Something was hidden here... someone left this for me.,"Each battle hides one find in a single spot: an item, or a pattern you'll remember forever.",magicFound (first),magicFound,
-tipEquip,11,the Druid,I can wear this. Let's see what it does.,Open the equipment panel on the map to wear items. You can swap them freely.,itemAcquired (first),itemAcquired,
+tipEquip,11,the Druid,I can wear this. Let's see what it does.,Open the equipment panel on the map to wear items. You can swap them freely.,itemAcquired (first),unequippedItem,
 tipTrader,12,the Druid,"A pedlar, out here? Gold talks, even in the woods.","Buy items and patterns with gold. Sell what you don't need, items and resources alike.",first Trader visit,traderVisit,
 tipCraft,13,the Druid,"An old forge, still warm. I remember how to shape things.","Craft items from the patterns you've learned, and potions from known recipes. Healing is known from the start.",first Tinker's Rest visit,tinkerVisit,
 tipPotions,14,the Druid,A potion. One swallow could turn a battle.,Potions sit on your belt. Drink them during battle.,first potion gained,potionGained,
