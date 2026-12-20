@@ -296,6 +296,7 @@ export function startCombat(game) {
   startQueuedEffects(game); // Potions §4.2: effects drunk in Prep start their timers now
   startWaves(game); // M2i §3: the countdown to wave 1
   enforceActionAllowed(game); // a search, build or travel in progress is cancelled (§9.3)
+  events.emit('combatStarted', { run: game.run, levelId: game.levelId }); // G4: the tutorial tips
 }
 
 // Debug key M (M1b §2): switch Prep mode. The caller restarts the encounter.

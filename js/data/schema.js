@@ -62,6 +62,7 @@ export const GLOBAL_TYPES = {
   // Title, menu and credits texts (js/frontEnd.js). An optionalString may be left blank.
   GAME_TITLE: 'string', GAME_VERSION: 'string', CREDITS_BYLINE: 'string', ITCH_URL: 'optionalString', ITCH_FEEDBACK_LINE: 'string',
   INTRO_TRIGGER: 'optionalString', // the triggers tab's id of the opening dialogue (Settings: Play the intro on new runs)
+  TIP_GAP: 'number', // s of play between two tutorial tips (js/tips.js)
   BELT_SLOT_ODDS_R0: 'list', BELT_SLOT_ODDS_R1: 'list', BELT_SLOT_ODDS_R2: 'list', BELT_SLOT_ODDS_R3: 'list', // chances of 2, 3, 4, 5 potion slots
   MOTION_REDUCED: 'bool', // sprite motion (render/motion.js): every MOTION_KEYS setting below is a number
   ...Object.fromEntries(MOTION_KEYS.map((k) => [k, 'number'])),
@@ -285,6 +286,14 @@ export const NARRATIVE_TABS = {
       regionOrder: { type: 'int' }, row: { type: 'int' }, level: { type: 'id' }, item: { type: 'id' }, occurrence: { type: 'int' },
       dialogue: { type: 'id', required: true }, left: { type: 'id', required: true }, right: { type: 'id', required: true },
       repeat: { type: 'id' }, priority: { type: 'number' },
+    },
+  },
+  // G4: tutorial tips. appearsWhen is the designer's note; hook (and hookArg) say when it shows (js/tips.js).
+  tips: {
+    columns: {
+      id: { type: 'id', required: true }, order: { type: 'number', required: true }, speaker: { type: 'text', required: true },
+      line: { type: 'text', required: true }, hint: { type: 'text' }, appearsWhen: { type: 'text' },
+      hook: { type: 'id', required: true }, hookArg: { type: 'id' },
     },
   },
 };

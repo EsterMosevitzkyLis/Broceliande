@@ -33,6 +33,13 @@ export function createInteraction(game, view) {
   function closeMenu() {
     view.menu = null;
   }
+  // A build menu opens on a slot (the Druid's 'build', or a Double's 'doubleBuild'); G4: its event
+  // (the tutorial tips listen for it).
+  function openBuildMenu(kind, index) {
+    view.menu = { kind, index };
+    const slot = game.slots[index];
+    events.emit('buildMenuOpened', { slotIndex: index, x: slot?.x, y: slot?.y });
+  }
   // M6d §2.4: the wall placement is confirmed: the build (or travel, or the Double's job) starts with it.
   function confirmWall(world) {
     const wp = view.wallPlacement;
@@ -48,7 +55,7 @@ export function createInteraction(game, view) {
     if (started) view.wallPlacement = null;
   }
   // M6c §1.3: a turret slot found under ferns opens its build menu (no extra travel).
-  events.on('hiddenSlotFound', ({ slotIndex }) => { view.menu = { kind: 'build', index: slotIndex }; });
+  events.on('hiddenSlotFound', ({ slotIndex }) => openBuildMenu('build', slotIndex));
 
   function onLeftClick(world) {
     // Map (M2a §4.3): clicking an available node starts its Prep; anything else does nothing.
@@ -74,7 +81,7 @@ export function createInteraction(game, view) {
       if (target && hit.kind === 'turret') {
         if (startDoubleJob(game, hit.index)) closeMenu(); // unaffordable: nothing happens
       } else if (target) {
-        view.menu = { kind: 'doubleBuild', index: hit.index };
+        openBuildMenu('doubleBuild', hit.index);
       } else {
         closeMenu();
       }
@@ -93,7 +100,7 @@ export function createInteraction(game, view) {
     // cost. Input is ignored while travelling.
     if (isPrep && isStepMode(game)) {
       if (isTravelling(game)) return;
-      if (hit?.kind === 'slot' && canVisit(game, hit)) view.menu = { kind: 'build', index: hit.index };
+      if (hit?.kind === 'slot' && canVisit(game, hit)) openBuildMenu('build', hit.index);
       else if ((hit?.kind === 'feature' || hit?.kind === 'hidden') && startTravel(game, hit)) closeMenu(); // M6c §1.3: a fern clump travels too
       else closeMenu();
       return;
@@ -112,7 +119,7 @@ export function createInteraction(game, view) {
       return;
     }
     if (hit?.kind === 'slot' && isPrep) {
-      if (!isBuildingSlot(game, hit.index)) view.menu = { kind: 'build', index: hit.index };
+      if (!isBuildingSlot(game, hit.index)) openBuildMenu('build', hit.index);
       return;
     }
     // Combat (M1i §2.4): clicking a turret, or a slot a Double is building on, opens its info menu

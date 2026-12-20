@@ -225,3 +225,5 @@ ITCH_URL,,"The itch page address (https://...). Blank: the credits show no link"
 ITCH_FEEDBACK_LINE,"Thank you for playing!
 Tell us what you think on the Itch page, every comment helps.","The text under the itch link in the credits. A line break in the cell starts a new line"
 INTRO_TRIGGER,introAwakening,"The triggers tab id (Narrative sheet) of the opening dialogue. Settings: Play the intro on new runs replays it on every new run, otherwise it plays once ever"
+# Tutorial tips (the Narrative sheet's tips tab),,
+TIP_GAP,20,"TUNING - seconds of play between two tutorial tips (time paused, in a dialogue, in a menu or with a tip open does not count). Tips that come up together wait in order"

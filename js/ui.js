@@ -36,6 +36,7 @@ import { resourcePrice, sellBundle, shopSummary, cheapResources } from './trade.
 import { currentDeal } from './visit.js';
 import { craftableCount, craftBlocker } from './tinker.js';
 import { dialogueChoices, dialogueDebugLines } from './dialogue.js';
+import { tipChoices } from './tips.js';
 
 const RESOURCE_LABELS = Object.fromEntries(Object.entries(C.RESOURCES).map(([k, r]) => [k, r.name])); // full names (data/resources.csv)
 // "Pits 3  Reeds 0  Feathers 2  Boughs 1": every resource, in display order (debug panel).
@@ -516,6 +517,20 @@ export function createUI(callbacks) {
     playSelect.value = '';
     playSelect.blur(); // so the game's keys work again
     if (id) callbacks.onPlayDialogue(id);
+  });
+  // G4: preview any tutorial tip now (nothing marked seen).
+  const tipSelect = document.getElementById('debug-show-tip');
+  for (const { id, label } of tipChoices()) {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = label;
+    tipSelect.append(option);
+  }
+  tipSelect.addEventListener('change', () => {
+    const id = tipSelect.value;
+    tipSelect.value = '';
+    tipSelect.blur();
+    if (id) callbacks.onShowTip(id);
   });
 
   // M6a §5: Jump to region (any region's map, keeping resources and items) and Spawn enemy (any
@@ -1656,7 +1671,7 @@ function tinkerDebugLines(game) {
 function updateDebugPanel(el, game, clock, view, layoutLines, scene) {
   el.debugBox.hidden = !view.debug;
   if (!view.debug) return;
-  const dialogueLines = dialogueDebugLines(game.run); // M5a §5
+  const dialogueLines = [...dialogueDebugLines(game.run), view.tipLine ?? '']; // M5a §5; G4: the tips
   if (!game.run) { // the title and menu (START): no run in play
     setText(el.debugPanel, [`State:  ${game.state}  (no run: title and menu)`, ...dialogueLines].join('\n'));
     return;

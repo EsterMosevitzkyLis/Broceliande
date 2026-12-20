@@ -73,6 +73,11 @@ async function liveSources() {
 const liveUrlFor = (sheet) => (tab) => (sheet.tabs?.[tab] === undefined || sheet.tabs[tab] === null)
   ? `(no gid for "${tab}" in data/sheet_sources.json)`
   : LIVE_URL.replace('{id}', sheet.publishedId).replace('{gid}', sheet.tabs[tab]);
+// The Narrative sheet's: a tab not in data/sheet_sources.json yet (a new tab, e.g. tips, until its
+// gid is added) comes from the project's copy instead.
+const liveNarrativeUrlFor = (sheet) => (tab) => (sheet.tabs?.[tab] === undefined || sheet.tabs[tab] === null)
+  ? `data/narrative/${tab}.csv`
+  : liveUrlFor(sheet)(tab);
 
 // M5a §1.1: the Narrative sheet is set up once its publishedId and every gid are filled in.
 const isSheetSetUp = (sheet) => !!sheet?.publishedId && !sheet.publishedId.startsWith('PASTE')
@@ -92,7 +97,7 @@ async function load() {
     return { tables: {}, narrative: { tables: {}, problems: { errors: [], warnings: [] } }, problems: { errors: [{ tab: 'sheet_sources.json', message: `could not read data/sheet_sources.json (${err.message})` }], warnings: [] } };
   }
   const main = await loadTables(liveUrlFor(sources), LIVE_HINT);
-  if (isSheetSetUp(sources.narrative)) return { ...main, narrative: await loadTables(liveUrlFor(sources.narrative), LIVE_HINT, NARRATIVE_TABS) };
+  if (isSheetSetUp(sources.narrative)) return { ...main, narrative: await loadTables(liveNarrativeUrlFor(sources.narrative), LIVE_HINT, NARRATIVE_TABS) };
   // Not set up yet: the project's copy, with a warning.
   const narrative = await loadTables(local('narrative/'), '', NARRATIVE_TABS);
   narrative.problems.warnings.push({ tab: 'sheet_sources.json', message: 'the Narrative sheet\'s publishedId or gids are not filled in yet, so the dialogues come from data/narrative/*.csv' });

@@ -1074,6 +1074,78 @@ html, body {
 #btn-dialogue-skip:hover { background: #1f3a35; }
 #btn-dialogue-skip .key-hint { opacity: 0.7; }
 
+/* ---------- Tutorial tip (G4) ---------- */
+/* A compact box in the dialogue's colours, in a corner below the HUD strip (data-corner, chosen away
+   from what the tip is about: js/tips.js). Only the box takes clicks. */
+#tip {
+  position: absolute;
+  width: 620px;
+  box-sizing: border-box;
+  display: flex;
+  gap: 18px;
+  padding: 16px 20px 16px 16px;
+  background: #142624;
+  border: 3px solid #3f6a5e;
+  border-radius: 10px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.65);
+  pointer-events: auto;
+  cursor: pointer;
+}
+#tip[hidden] { display: none; }
+#tip[data-corner="tl"] { left: 24px; top: 96px; }
+#tip[data-corner="tr"] { right: 24px; top: 96px; }
+#tip[data-corner="bl"] { left: 24px; bottom: 90px; } /* above the level name */
+#tip[data-corner="br"] { right: 24px; bottom: 24px; }
+.tip-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#tip-name {
+  margin-top: 4px;
+  min-width: 90px;
+  padding: 2px 10px;
+  text-align: center;
+  font-size: 17px;
+  letter-spacing: 0.05em;
+  color: #e6f2ea;
+  background: #0f1d1b;
+  border: 2px solid #3f6a5e;
+  border-radius: 6px;
+}
+.tip-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#tip-line {
+  font-size: 24px;
+  line-height: 1.4;
+  color: #dbe8df;
+}
+/* A telepathic speaker (Reeva), as in dialogues. */
+#tip-line.telepathic { font-style: italic; color: #b7c6d4; }
+#tip-hint {
+  font-family: system-ui, 'Segoe UI', Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+  color: #aebdb3;
+}
+#btn-tip-ok {
+  align-self: flex-end;
+  margin-top: auto;
+  padding: 5px 16px;
+  font-size: 18px;
+  color: #e6f2ea;
+  background: #1f3a35;
+  border: 2px solid #3f6a5e;
+  border-radius: 6px;
+}
+#btn-tip-ok:hover { background: #2a4b44; }
+#btn-tip-ok .key-hint { opacity: 0.7; }
+
 /* M2p §3.3: the map's short message ("Pattern learned: …"), centred over the map. */
 #map-message {
   position: absolute;

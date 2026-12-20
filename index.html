@@ -285,6 +285,15 @@
         <div id="dialogue-box"><div id="dialogue-text"></div><div id="dialogue-continue" hidden>▸</div></div>
         <button id="btn-dialogue-skip" type="button">Skip <span class="key-hint">(Esc)</span></button>
       </div>
+      <!-- G4: a tutorial tip, in a corner below the HUD strip (js/tipBox.js). -->
+      <div id="tip" hidden>
+        <div class="tip-side"><canvas id="tip-portrait"></canvas><div id="tip-name"></div></div>
+        <div class="tip-body">
+          <div id="tip-line"></div>
+          <div id="tip-hint"></div>
+          <button id="btn-tip-ok" type="button">Got it <span class="key-hint">(Enter)</span></button>
+        </div>
+      </div>
 
       <div id="debug-box" hidden>
         <pre id="debug-panel"></pre>
@@ -292,6 +301,7 @@
         <div id="debug-dialogue-buttons">
           <button id="btn-forget-dialogues" type="button">Forget seen dialogues</button>
           <select id="debug-play-dialogue"><option value="">Play dialogue…</option></select>
+          <select id="debug-show-tip"><option value="">Show tip…</option></select>
         </div>
         <!-- M6a §5: jump to any region's map; spawn any enemy (choosing its type spawns it, with the
              count and lane chosen beside it; Combat only). -->

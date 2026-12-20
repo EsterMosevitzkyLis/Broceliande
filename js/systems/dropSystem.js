@@ -8,6 +8,7 @@ import * as C from '../config.js';
 import { laneWorldPos, enemyType } from '../entities/enemy.js';
 import { emptyResources } from '../resources.js';
 import { regionTwist } from '../levelSettings.js';
+import { events } from '../events.js';
 
 // Furthest an item's centre may sit from its lane's centreline, so everything drawn for it
 // (icon, bob and glow, which reaches 0.6 × icon size; see drawDrop) stays inside its lane's corridor (§1.2, M2b §2).
@@ -187,6 +188,7 @@ export function dropLoot(game, enemy) {
     });
     game.dropStats.dropped[resource] += amount;
   });
+  events.emit('dropSpawned', { x: positions[0].x, y: positions[0].y, count: items.length }); // G4: the tutorial tips
 }
 
 // Whether a drop has finished its pop and lies on the ground (M1g §1.3).

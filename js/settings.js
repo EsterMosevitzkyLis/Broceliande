@@ -58,8 +58,8 @@ export function onSettingsChange(f) {
 }
 
 // ---------------------------------------------------------------------------
-// Tutorial tips seen (permanent, TIPS_SEEN_KEY). Nothing shows tips yet: these are for the tutorial
-// tips to come, and Settings' Reset tips clears the list.
+// Tutorial tips seen (permanent, TIPS_SEEN_KEY): js/tips.js shows each tip once ever, and Settings'
+// Reset tips clears the list.
 // ---------------------------------------------------------------------------
 function loadTips() {
   try {
@@ -90,6 +90,11 @@ export function markTipSeen(id) {
   tipsSeen ??= loadTips();
   if (!tipsSeen.includes(id)) tipsSeen.push(id);
   saveTips(tipsSeen);
+}
+
+export function tipsSeenCount() {
+  tipsSeen ??= loadTips();
+  return tipsSeen.length;
 }
 
 export function resetTips() {

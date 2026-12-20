@@ -8,6 +8,7 @@
 
 import * as C from './config.js';
 import { createRng } from './rng.js';
+import { events } from './events.js';
 
 // Potions that do something (phase 5: all of them).
 const WORKING = ['healing', 'regeneration', 'cleansing', 'phoenix', 'wardBark', 'wardVenom', 'fury', 'quickening', 'foresight', 'burrowcall',
@@ -137,6 +138,7 @@ export function addPotion(run, key, count = 1) {
   if (!run.hasPotions) {
     run.hasPotions = true;
     fitBelt(run);
+    events.emit('potionGained', { run, key }); // G4: the run's first potion (the tutorial tips)
   }
   return true;
 }

@@ -7,6 +7,17 @@ export const DIALOGUE_EVENTS = ['prepStart', 'battleWon', 'death', 'itemAcquired
 export const REPEAT_MODES = ['onceEver', 'oncePerRun', 'always']; // §2.2
 export const DEFAULT_REPEAT = 'onceEver';
 export const PORTRAIT_FOLDER = 'data/narrative/portraits/';
+// G4: the tips tab's hooks, each with the kind of hookArg it takes (null: none; 'enemy': an enemy
+// type, matching its Grim too; 'region': a region id). js/tips.js says when each one fires.
+export const TIP_HOOKS = {
+  prepStart: 'region', searchStarted: null, buildMenuOpened: 'region', combatStarted: null, waveStarts: null,
+  doubleAppears: null, dropSpawned: null, enemySpawned: 'enemy', grimSpawned: null, magicFound: null,
+  mapChoice: null, itemAcquired: null, traderVisit: null, tinkerVisit: null, potionGained: null, regionEntered: 'region',
+  enemyRose: null, bogKingSinks: null, fernsParted: null, hunterRevealed: null, turretHit: null, shamanCast: null,
+  druidVenomTick: null, eggLaid: null, relicPulse: null, ironCall: null,
+};
+// Hooks whose hookArg can't be left blank.
+export const TIP_HOOKS_NEEDING_ARG = ['enemySpawned'];
 
 // characters: id → { name, image (a loaded Image, or null: the drawn placeholder), telepathic (speaks
 // in the Druid's mind: italic, paler lines and a whisper sound) }
@@ -16,6 +27,16 @@ export let DIALOGUES = {};
 // triggers: in row order, [{ id, enabled, event, regionOrder, row, level, item, occurrence, dialogue,
 // left, right, repeat, priority }]; a blank condition is undefined (= any)
 export let TRIGGERS = [];
+// tips (G4): in order, [{ id, order, speaker (a character id), line, hint, hook, hookArg }]
+export let TIPS = [];
+
+// A tips tab speaker ("Diaena", "Reeva", "the Druid") as a character id: a character's id or name,
+// any case, with a leading "the" dropped. null if none fits.
+export function tipSpeakerId(speaker, characters) {
+  const s = String(speaker ?? '').trim().replace(/^the\s+/i, '').toLowerCase();
+  const c = characters.find((r) => r.id?.toLowerCase() === s || r.name?.toLowerCase() === s);
+  return c ? c.id : null;
+}
 
 // t: the narrative tables (rows as from js/data/loader.js, already checked); images: portrait file
 // name → loaded Image (missing files are left out).
@@ -30,6 +51,10 @@ export function applyNarrative(t, images = {}) {
     regionOrder: r.regionOrder, row: r.row, level: r.level, item: r.item, occurrence: r.occurrence,
     dialogue: r.dialogue, left: r.left, right: r.right,
     repeat: r.repeat ?? DEFAULT_REPEAT, priority: r.priority ?? 0,
+  }));
+  TIPS = [...(t.tips ?? [])].sort((a, b) => a.order - b.order).map((r) => ({
+    id: r.id, order: r.order, speaker: tipSpeakerId(r.speaker, t.characters), line: r.line, hint: r.hint ?? '',
+    hook: r.hook, hookArg: r.hookArg,
   }));
 }
 

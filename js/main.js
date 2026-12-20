@@ -35,6 +35,8 @@ import { writeSave, clearSave } from './save.js';
 import { getSettings } from './settings.js';
 import { createFrontEnd } from './frontEnd.js';
 import { createDialogueBox } from './dialogueBox.js';
+import { createTips } from './tips.js';
+import { createTipBox } from './tipBox.js';
 import { createVillageScreen } from './villageScreen.js';
 import { selectVillageTab, villageDeal, villageCraft, undoVillage, leaveVillage } from './village.js';
 
@@ -222,8 +224,14 @@ initAudio(); // M1g §3: subscribes to gameplay events; starts on the first clic
 initDialogues(); // M5a §2: subscribes to the dialogue events, before the first run starts (regionEntered)
 const dialogueBox = createDialogueBox(); // M5a §3: after initAudio, so the first key still unlocks audio
 
-// M5a §2: opens the next queued dialogue if one can show now (none while one is open).
+// G4: the tutorial tips, one at a time, never over a dialogue (and no dialogue opens over a tip).
+// None in the map editor's test plays (?level=).
+const tipBox = createTipBox({ canTakeKeys: () => !front.isOpen() && !isDialogueOpen() });
+const tips = createTips(game, tipBox, { enabled: !new URLSearchParams(location.search).has('level') });
+
+// M5a §2: opens the next queued dialogue if one can show now (none while one, or a tip, is open).
 function openNextDialogue() {
+  if (tips.isOpen()) return;
   const entry = takeNextDialogue(game);
   if (entry) dialogueBox.open(entry);
 }
@@ -243,6 +251,7 @@ const ui = createUI({
   onForgetAllPatterns: forgetAllPatterns,
   onForgetDialogues: () => forgetSeenDialogues(game.run), // M5a §5
   onPlayDialogue: playDialogueNow,
+  onShowTip: (id) => tips.preview(id),       // G4
   onJumpToRegion: (id, useLoadout) => { if (debugJumpToRegion(game, id, useLoadout)) afterRestart(); }, // M6a §5
   onSpawnEnemy: (type, count, laneId) => spawnDebugEnemy(game, type, count, laneId),
 });
@@ -356,6 +365,7 @@ function isPlaceScene(state) {
 const input = createInput(stage, canvas, () => scale, {
   onPointerDown(world, button) {
     if (front.isOpen()) return; // the title, menu or pause menu takes the clicks
+    if (tips.isOpen() && game.state === GameState.COMBAT) return; // G4: Combat is paused under a tip
     if (button === 0) {
       view.clickMarker = world;
       interaction.onLeftClick(world);
@@ -558,7 +568,8 @@ function frame(now) {
   // M5a §3.1: a dialogue pauses the game underneath. One that became due since the last frame (a
   // map node's prepStart, an item bought) opens before any simulation runs.
   // The title, menu and pause menu stop the game underneath (and no dialogue opens over them).
-  const frozen = clock.paused || front.isOpen();
+  // G4: so does a tutorial tip in Combat.
+  const frozen = clock.paused || front.isOpen() || (tips.isOpen() && game.state === GameState.COMBAT);
   if (!front.isOpen()) openNextDialogue();
   if (!frozen && !isDialogueOpen()) accumulator += realDt * clock.speed;
 
@@ -572,6 +583,8 @@ function frame(now) {
   if (steps === C.MAX_STEPS_PER_FRAME) accumulator = 0; // drop backlog rather than spiral
   dialogueBox.update(now);
   view.dialogueOpen = isDialogueOpen(); // the UI holds back the Victory / Defeat overlay meanwhile
+  tips.update(realDt, { blocked: isDialogueOpen() || front.isOpen(), paused: clock.paused }); // G4
+  view.tipLine = view.debug ? tips.debugLine() : '';
 
   // Hover is re-picked every frame so it stays correct when objects change under a still cursor.
   view.pointer = input.mouse.inside ? { x: input.mouse.x, y: input.mouse.y } : null;

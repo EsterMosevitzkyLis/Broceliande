@@ -630,6 +630,8 @@ export const ITEM_FLOATER_SIZE = 40;      // px, the slot-type silhouette floate
 // Dialogues (M5a §3): the box's sizes (its timings are in the globals tab). Visual only.
 export const DIALOGUE_PORTRAIT_W = 380;     // px, each portrait's frame (§3.1)
 export const DIALOGUE_PORTRAIT_H = 480;
+export const TIP_PORTRAIT_W = 110;          // px, a tutorial tip's portrait (G4, js/tipBox.js), the dialogue portrait's proportions
+export const TIP_PORTRAIT_H = 139;
 export const DIALOGUE_TILT_ANGLE = 4;       // degrees, a telepathic speaker's head tilt as she hops (visual only)
 export const DIALOGUE_TILT_TIME_MULT = 2.2; // the tilt lasts this many hop times
 export const DIALOGUE_SEEN_KEY = 'broceliande.dialoguesSeen.v1';   // localStorage: onceEver trigger IDs already played (§2.2)
@@ -722,7 +724,7 @@ export let DROP_SCATTER_BASE, DROP_SCATTER_PER, DROP_SCATTER_MAX, DROP_MIN_GAP, 
 export let FLOATER_RISE_PX, FLOATER_TIME, FLOATER_STAGGER, FLOATER_STACK_PX;
 export let SWEEP_FLIGHT_TIME, SWEEP_STAGGER, SWEEP_END_MARGIN, SWEEP_END_SCALE, SWEEP_PULSE_TIME;
 export let ITEMS_PER_BATTLE, RARITY_WEIGHT_0, RARITY_WEIGHT_1, RARITY_WEIGHT_2, RARITY_WEIGHT_3, FIND_PATTERN_CHANCE, WORK_SPEED, SEARCH_MAIN_BONUS, BOUGH_REFUND_CHANCE;
-export let MASTER_VOLUME, SOUND_PITCH_JITTER; // MASTER_VOLUME: the Settings' master volume until the player moves it (js/settings.js)
+export let MASTER_VOLUME, SOUND_PITCH_JITTER, TIP_GAP; // TIP_GAP: s of play between two tutorial tips (js/tips.js) // MASTER_VOLUME: the Settings' master volume until the player moves it (js/settings.js)
 export let GAME_TITLE, GAME_VERSION, CREDITS_BYLINE, ITCH_URL, ITCH_FEEDBACK_LINE, INTRO_TRIGGER; // title, menu and credits (js/frontEnd.js); ITCH_URL and INTRO_TRIGGER may be null
 export let TRADE_TAG_CHEAP, TRADE_TAG_PRICEY, GOLD_PER_VALUE, RESOURCE_SELL_FRACTION, ITEM_SELL_FRACTION, SHOP_PRICE_JITTER;
 export let ITEM_PRICE_R0, ITEM_PRICE_R1, ITEM_PRICE_R2, ITEM_PRICE_R3, PATTERN_PRICE_R0, PATTERN_PRICE_R1, PATTERN_PRICE_R2, PATTERN_PRICE_R3;
@@ -852,7 +854,7 @@ export function applyData(t, maps = {}, backgrounds = {}) {
     FLOATER_RISE_PX, FLOATER_TIME, FLOATER_STAGGER, FLOATER_STACK_PX,
     SWEEP_FLIGHT_TIME, SWEEP_STAGGER, SWEEP_END_MARGIN, SWEEP_END_SCALE, SWEEP_PULSE_TIME,
     ITEMS_PER_BATTLE, RARITY_WEIGHT_0, RARITY_WEIGHT_1, RARITY_WEIGHT_2, RARITY_WEIGHT_3, FIND_PATTERN_CHANCE, WORK_SPEED, SEARCH_MAIN_BONUS, BOUGH_REFUND_CHANCE,
-    MASTER_VOLUME, SOUND_PITCH_JITTER,
+    MASTER_VOLUME, SOUND_PITCH_JITTER, TIP_GAP,
     TRADE_TAG_CHEAP, TRADE_TAG_PRICEY, GOLD_PER_VALUE, RESOURCE_SELL_FRACTION, ITEM_SELL_FRACTION, SHOP_PRICE_JITTER,
     ITEM_PRICE_R0, ITEM_PRICE_R1, ITEM_PRICE_R2, ITEM_PRICE_R3, PATTERN_PRICE_R0, PATTERN_PRICE_R1, PATTERN_PRICE_R2, PATTERN_PRICE_R3,
     DIALOGUE_TYPE_SPEED, DIALOGUE_HOP_HEIGHT, DIALOGUE_HOP_TIME, DIALOGUE_DIM_BRIGHTNESS,

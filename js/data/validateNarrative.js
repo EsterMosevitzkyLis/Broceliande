@@ -2,7 +2,7 @@
 // { tab, row, column, message } problems to problems.errors / problems.warnings, like validate.js.
 // mainTables: the main sheet's tabs (items and levels are referenced from triggers).
 
-import { DIALOGUE_EVENTS, REPEAT_MODES, DEFAULT_REPEAT } from '../narrative.js';
+import { DIALOGUE_EVENTS, REPEAT_MODES, DEFAULT_REPEAT, TIP_HOOKS, TIP_HOOKS_NEEDING_ARG, tipSpeakerId } from '../narrative.js';
 
 export function validateNarrative(t, problems, mainTables) {
   const tabName = (tab) => `narrative/${tab}`;
@@ -49,6 +49,25 @@ export function validateNarrative(t, problems, mainTables) {
     if (r.level !== undefined && !levels.has(r.level)) warn('triggers', r, 'level', `unknown level "${r.level}" (the trigger can never match)`);
     // A speaker who is neither of the trigger's two characters steps in on the right for their
     // lines (js/dialogueBox.js), so any known character may speak.
+  }
+
+  // tips (G4): a known speaker and hook, and a hookArg of the hook's kind.
+  unique('tips', 'id');
+  const enemies = new Set(mainTables.enemies.map((r) => r.id));
+  const regions = new Set(mainTables.regions.map((r) => r.id));
+  for (const r of t.tips ?? []) {
+    if (r.speaker !== undefined && !tipSpeakerId(r.speaker, t.characters)) err('tips', r, 'speaker', `"${r.speaker}" is not a character (an id or name from the characters tab, e.g. Reeva or the Druid)`);
+    if (r.hook === undefined) continue;
+    if (!(r.hook in TIP_HOOKS)) {
+      err('tips', r, 'hook', `unknown hook "${r.hook}" (one of ${Object.keys(TIP_HOOKS).join(', ')})`);
+      continue;
+    }
+    const kind = TIP_HOOKS[r.hook];
+    if (r.hookArg === undefined) {
+      if (TIP_HOOKS_NEEDING_ARG.includes(r.hook)) err('tips', r, 'hookArg', `${r.hook} needs an enemy type`);
+    } else if (!kind) warn('tips', r, 'hookArg', `${r.hook} takes no hookArg (ignored)`);
+    else if (kind === 'enemy' && !enemies.has(r.hookArg)) err('tips', r, 'hookArg', `unknown enemy "${r.hookArg}"`);
+    else if (kind === 'region' && !regions.has(r.hookArg)) err('tips', r, 'hookArg', `unknown region "${r.hookArg}"`);
   }
   return problems;
 }
