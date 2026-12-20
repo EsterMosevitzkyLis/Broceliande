@@ -2224,3 +2224,113 @@ body:not(.debug-on):not(.debug-param) #data-warnings {
 #potion-menu button:hover:not(:disabled) { background: rgba(255, 236, 170, 0.14); }
 #potion-menu button:disabled { color: #8a8470; border-color: #5a5240; cursor: default; }
 .potion-menu-reason { padding: 0 4px 2px; font-size: 12px; font-style: italic; color: #c8a890; }
+
+/* ---------- Title, main menu and pause (js/frontEnd.js) ---------- */
+/* The panels match the crossing dialog and the dialogue box: deep green, a teal border, Georgia. */
+#front,
+#pause {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+#front { justify-content: flex-start; padding-top: 190px; box-sizing: border-box; }
+#pause { justify-content: center; background: rgba(0, 0, 0, 0.55); }
+#front-title {
+  font-size: 150px;
+  letter-spacing: 0.1em;
+  color: #e9e4d0;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.9), 0 0 80px rgba(255, 190, 110, 0.18);
+}
+#front-press {
+  margin-top: 120px;
+  font-size: 30px;
+  font-style: italic;
+  color: #cfe3d4;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  animation: dialogue-pulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #front-press { animation: none; }
+}
+.front-panel {
+  margin-top: 60px;
+  min-width: 520px;
+  max-width: 900px;
+  padding: 36px 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  text-align: center;
+  background: #142624;
+  border: 3px solid #3f6a5e;
+  border-radius: 10px;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.7);
+}
+#pause .front-panel { margin-top: 0; }
+.front-heading {
+  margin-bottom: 6px;
+  font-size: 40px;
+  letter-spacing: 0.08em;
+  color: #cfe3d4;
+}
+#ui-layer .front-button {
+  font-size: 28px;
+  padding: 10px 40px;
+  background: #1b302c;
+  color: #e6f2ea;
+  border: 2px solid #3f6a5e;
+  border-radius: 6px;
+}
+#ui-layer .front-button:hover { background: #24433c; border-color: #6fa08e; }
+#ui-layer .front-button.front-primary { background: #24433c; border-color: #6fa08e; }
+#ui-layer .front-button.front-primary:hover { background: #2e564c; }
+.front-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 20px;
+  font-style: italic;
+  color: #b8cbbd;
+}
+.front-row { display: flex; justify-content: center; gap: 20px; }
+.front-note {
+  font-size: 22px;
+  font-style: italic;
+  line-height: 1.4;
+  color: #e0b090;
+}
+/* Settings: a label on the left, its controls on the right. */
+.front-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  text-align: left;
+}
+.front-label { font-size: 25px; color: #dbe8df; }
+.front-controls { display: flex; align-items: center; gap: 12px; }
+#ui-layer .front-setting .front-button { font-size: 22px; padding: 6px 18px; }
+#ui-layer .front-button.front-toggle.on { background: #3d5a2a; border-color: #7fa55a; color: #f0f5e0; }
+.front-slider { width: 260px; accent-color: #6fa08e; pointer-events: auto; cursor: pointer; }
+.front-value { width: 64px; text-align: right; font-size: 22px; color: #b8cbbd; }
+/* Credits */
+.front-credits-title { font-size: 56px; }
+.front-credit { font-size: 30px; color: #dbe8df; }
+.front-version { font-size: 22px; color: #9fb5a8; }
+.front-link {
+  font-size: 26px;
+  color: #9fd0b8;
+  pointer-events: auto;
+}
+.front-link:hover { color: #cfeedd; }
+.front-credit-line {
+  max-width: 640px;
+  align-self: center;
+  font-size: 24px;
+  font-style: italic;
+  line-height: 1.5;
+  color: #b8cbbd;
+}

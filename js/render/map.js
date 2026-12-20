@@ -90,7 +90,7 @@ function mapBackground(map) {
 // A hand-drawn background (the art tab's mapBackground, sprite_<region>: 1920 x 1080) replaces both
 // layers.
 let stillLayer = { bg: null, canvas: null, ratio: 0 };
-function drawMapBackground(ctx, map, t) {
+export function drawMapBackground(ctx, map, t) {
   const art = artSprite('mapBackground', map.regionId);
   if (art) {
     drawSpriteImage(ctx, art.sp, 0, 0, art.tint);

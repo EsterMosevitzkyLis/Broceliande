@@ -359,6 +359,19 @@ export const SOUND_STATS_WINDOW = 5;      // s, debug panel: sounds played / ski
 export const SOUND_MUTE_KEY = 'broceliande.muted'; // localStorage key for the mute state
 
 // ---------------------------------------------------------------------------
+// Saving, settings and the front end (title, menu, pause). localStorage keys; the saved run is one
+// slot, versioned: a save with another SAVE_VERSION is from an older game and can't be continued.
+// Raise SAVE_VERSION whenever the run's shape changes so an old save can't load into new code.
+// Permanent progress (patterns, seen dialogues, seen tips) has keys of its own and survives a new run.
+// ---------------------------------------------------------------------------
+export const SAVE_KEY = 'broceliande.save';
+export const SAVE_VERSION = 1;
+export const SETTINGS_KEY = 'broceliande.settings.v1';
+export const TIPS_SEEN_KEY = 'broceliande.tipsSeen.v1';  // tutorial tips already shown (permanent; Settings: Reset tips)
+export const TITLE_DIM = 0.5;               // darkness laid over the title's backdrop (0 = none, 1 = black) until the title art exists
+export const TITLE_BACKDROP_SEED = 20240;   // the map seed the title's Cinderwood backdrop is drawn from (its shapes avoid its nodes)
+
+// ---------------------------------------------------------------------------
 // Place scenes (M2n §1): full-screen scenes of non-combat map nodes, the Trader's first. A scene
 // template: a background in the place's palette (PLACE_PALETTE) with decoration, a character on
 // the left (the Druid) and one on the right (the host), and the interaction area between them.
@@ -671,7 +684,7 @@ export const SUMMON_KINDS = ['vulture', 'squirrel', 'double', 'slowWisp'];
 // iconMark acorn), and a slot icon's slotIcon + the slot (slotIconCrown).
 export const ART_SLOTS = [
   'pebble', 'pellet', 'spear', 'pylon', 'pylonBroken', 'fernClump', 'bulwarkScale', 'bulwarkScaleCracked', 'turretWreck', 'elderSquirrel',
-  'nodeWilds', 'nodeFell', 'nodeBoss', 'nodeTrader', 'nodeTinker', 'nodeVillage', 'mapMarkCoin', 'mapMarkHammer', 'druidToken', 'mapBackground',
+  'nodeWilds', 'nodeFell', 'nodeBoss', 'nodeTrader', 'nodeTinker', 'nodeVillage', 'mapMarkCoin', 'mapMarkHammer', 'druidToken', 'mapBackground', 'titleArt',
   'sceneTrader', 'sceneTinker', 'sceneGrove', 'pedlar', 'rootkeeper', 'sceneDruid', 'equipmentDruid',
   'slotIconCrown', 'slotIconNecklace', 'slotIconBelt', 'slotIconShoes', 'slotIconGrip', 'slotIconFerrule',
   'patternScroll', 'vesselFaint', 'vesselPotent', 'vesselSublime', 'vesselSovereign',
@@ -709,7 +722,8 @@ export let DROP_SCATTER_BASE, DROP_SCATTER_PER, DROP_SCATTER_MAX, DROP_MIN_GAP, 
 export let FLOATER_RISE_PX, FLOATER_TIME, FLOATER_STAGGER, FLOATER_STACK_PX;
 export let SWEEP_FLIGHT_TIME, SWEEP_STAGGER, SWEEP_END_MARGIN, SWEEP_END_SCALE, SWEEP_PULSE_TIME;
 export let ITEMS_PER_BATTLE, RARITY_WEIGHT_0, RARITY_WEIGHT_1, RARITY_WEIGHT_2, RARITY_WEIGHT_3, FIND_PATTERN_CHANCE, WORK_SPEED, SEARCH_MAIN_BONUS, BOUGH_REFUND_CHANCE;
-export let MASTER_VOLUME, SOUND_PITCH_JITTER;
+export let MASTER_VOLUME, SOUND_PITCH_JITTER; // MASTER_VOLUME: the Settings' master volume until the player moves it (js/settings.js)
+export let GAME_TITLE, GAME_VERSION, CREDITS_MADE_BY, ITCH_URL, ITCH_FEEDBACK_LINE, INTRO_TRIGGER; // title, menu and credits (js/frontEnd.js); ITCH_URL and INTRO_TRIGGER may be null
 export let TRADE_TAG_CHEAP, TRADE_TAG_PRICEY, GOLD_PER_VALUE, RESOURCE_SELL_FRACTION, ITEM_SELL_FRACTION, SHOP_PRICE_JITTER;
 export let ITEM_PRICE_R0, ITEM_PRICE_R1, ITEM_PRICE_R2, ITEM_PRICE_R3, PATTERN_PRICE_R0, PATTERN_PRICE_R1, PATTERN_PRICE_R2, PATTERN_PRICE_R3;
 export let ITEM_PRICE, PATTERN_PRICE; // M3e §4: rarity → default price (from the globals above)
@@ -853,6 +867,9 @@ export function applyData(t, maps = {}, backgrounds = {}) {
     SLOT_FILL_ALPHA, SLOT_OUTLINE_ALPHA, SPOT_BASE_ALPHA, ENEMY_DAMAGE_NUMBERS,
   } = keyed(t.globals));
   const g = keyed(t.globals);
+  ({ GAME_TITLE, GAME_VERSION, CREDITS_MADE_BY, ITCH_FEEDBACK_LINE } = g);
+  ITCH_URL = g.ITCH_URL || null;
+  INTRO_TRIGGER = g.INTRO_TRIGGER || null;
   POTION_RECIPES_KNOWN = String(POTION_RECIPES_KNOWN ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   BELT_SLOT_ODDS = [g.BELT_SLOT_ODDS_R0, g.BELT_SLOT_ODDS_R1, g.BELT_SLOT_ODDS_R2, g.BELT_SLOT_ODDS_R3];
   REPAIR_COST = { pits: REPAIR_COST };

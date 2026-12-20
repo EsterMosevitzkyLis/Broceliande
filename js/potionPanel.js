@@ -39,6 +39,7 @@ export function createPotionPanel(callbacks) {
   });
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (!menu.hidden || open) e.preventDefault(); // this Esc is used: it doesn't also open the pause menu (main.js)
     menu.hidden = true;
     setOpen(false);
   });

@@ -83,7 +83,11 @@ export function createEquipmentPanel(callbacks) {
   window.addEventListener('click', (e) => {
     if (!popover.contains(e.target) && !e.target.closest?.('.equip-slot')) closePopover();
   });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePopover(); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || popover.hidden) return;
+    closePopover();
+    e.preventDefault(); // this Esc is used: it doesn't also open the pause menu (main.js)
+  });
 
   let run = null;
   let openSlot = null;

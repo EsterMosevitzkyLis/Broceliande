@@ -1551,7 +1551,8 @@ function updateEndOverlay(el, game, view) {
       el.endCarryRows.replaceChildren(any ? costRowsElement(inv, inv) : document.createTextNode('nothing'));
     }
   }
-  setText(el.restart, goesOn ? 'Continue' : loss ? `Return to ${C.REGIONS[game.run.regionId].name}` : 'Start again');
+  // A run that ends here (its last boss won, or a death that ends it) goes back to the menu, its save cleared.
+  setText(el.restart, goesOn ? 'Continue' : loss ? `Return to ${C.REGIONS[game.run.regionId].name}` : 'Back to the menu');
 }
 
 // Equipment (M2e §6): owned and equipped items, and every stat the resolver has changed
@@ -1656,6 +1657,10 @@ function updateDebugPanel(el, game, clock, view, layoutLines, scene) {
   el.debugBox.hidden = !view.debug;
   if (!view.debug) return;
   const dialogueLines = dialogueDebugLines(game.run); // M5a §5
+  if (!game.run) { // the title and menu (START): no run in play
+    setText(el.debugPanel, [`State:  ${game.state}  (no run: title and menu)`, ...dialogueLines].join('\n'));
+    return;
+  }
   if (game.state === GameState.MAP || game.state === GameState.CROSSING) {
     setText(el.debugPanel, [`State:  ${game.state}`, ...runLines(game), `Level:  ${game.levelId} (last scene)`, ...dialogueLines].join('\n'));
     return;

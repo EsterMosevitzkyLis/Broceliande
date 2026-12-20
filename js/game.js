@@ -51,18 +51,18 @@ export { GameState };
 // Allowed transitions (M2a §2.1). Restart (→ PREP) is allowed from any encounter state, since the
 // debug R key can restart mid-encounter; a new run (→ MAP) from any state (Start again, Shift+R).
 const TRANSITIONS = {
-  [GameState.START]: [GameState.MAP, GameState.PREP], // PREP: a direct start without the map (tests, debug)
-  [GameState.MAP]: [GameState.PREP, GameState.MAP, GameState.TRADER, GameState.TINKER, GameState.VILLAGE],
+  [GameState.START]: [GameState.MAP, GameState.PREP, GameState.CROSSING], // PREP: a direct start without the map (tests, debug); CROSSING: Continue a run saved after a region's boss
+  [GameState.MAP]: [GameState.PREP, GameState.MAP, GameState.TRADER, GameState.TINKER, GameState.VILLAGE, GameState.START],
   [GameState.TRADER]: [GameState.MAP], // M2n §4.1
   [GameState.TINKER]: [GameState.MAP], // M2p §4.2
   [GameState.VILLAGE]: [GameState.MAP], // M6a §2.3
-  [GameState.CROSSING]: [GameState.MAP], // M3a §3: Enter the next region
-  [GameState.PREP]: [GameState.COMBAT, GameState.PREP, GameState.MAP],
-  [GameState.COMBAT]: [GameState.ENDING, GameState.PREP, GameState.MAP],
-  [GameState.ENDING]: [GameState.VICTORY, GameState.DEFEAT, GameState.PREP, GameState.MAP],
-  [GameState.VICTORY]: [GameState.MAP, GameState.PREP, GameState.CROSSING],
-  [GameState.DEFEAT]: [GameState.MAP, GameState.PREP],
-};
+  [GameState.CROSSING]: [GameState.MAP, GameState.START], // M3a §3: Enter the next region
+  [GameState.PREP]: [GameState.COMBAT, GameState.PREP, GameState.MAP, GameState.START],
+  [GameState.COMBAT]: [GameState.ENDING, GameState.PREP, GameState.MAP, GameState.START],
+  [GameState.ENDING]: [GameState.VICTORY, GameState.DEFEAT, GameState.PREP, GameState.MAP, GameState.START],
+  [GameState.VICTORY]: [GameState.MAP, GameState.PREP, GameState.CROSSING, GameState.START],
+  [GameState.DEFEAT]: [GameState.MAP, GameState.PREP, GameState.START],
+}; // START (the title and menu, js/frontEnd.js): Return to menu from the map, a stage or a run's end
 
 // Druid melee slots: DRUID_MELEE_SLOTS evenly spaced on the melee ring around home (§12.5).
 function createMeleeSlots(home) {
@@ -363,6 +363,47 @@ export function newRun(game) {
   showRunOnHud(game);
   setState(game, GameState.MAP);
   emitRegionEntered(game);
+}
+
+// Return to menu (js/frontEnd.js): the title and menu, with no run in play. The run itself is in
+// the save (js/save.js); leaving a stage this way counts as a defeat when it's continued.
+export function returnToMenu(game) {
+  if (game.state === GameState.START || !setState(game, GameState.START)) return false;
+  game.run = null;
+  game.encounterStart = null;
+  game.deathLoss = null;
+  game.mapMessage = null;
+  game.visit = null;
+  game.tinker = null;
+  game.village = null;
+  return true;
+}
+
+// Continue (js/frontEnd.js): the saved run (js/save.js) picks up where its resume says. A stage
+// left before it ended counts as a defeat there, exactly as losing it: in a region where a death
+// ends the run, the run is over (returns { fled: true, ended: true }, back on the menu); otherwise
+// the death's losses are taken and the run goes back to the region's start, with a line on the map.
+export function resumeRun(game, run, resume) {
+  if (game.state !== GameState.START) return { ok: false };
+  game.run = run;
+  game.encounterStart = null;
+  game.deathLoss = null;
+  game.mapMessage = null;
+  game.mapAmbience = { at: C.MAP_AMBIENCE_GAPS[0], count: 0 };
+  if (resume === 'stage') {
+    const loss = deathLoss(run);
+    if (!loss) {
+      game.run = null;
+      return { ok: true, fled: true, ended: true };
+    }
+    applyDeathLoss(run, loss);
+  }
+  if (resume === 'stage' || resume === 'return') enterRegion(run, run.regionId); // M3a §4: a new map of the region, from its start
+  showRunOnHud(game);
+  if (!setState(game, resume === 'crossing' ? GameState.CROSSING : GameState.MAP)) return { ok: false };
+  if (resume === 'stage' || resume === 'return') emitRegionEntered(game);
+  if (resume === 'stage') game.mapMessage = { text: 'You fled the battle: it counts as a defeat', age: 0 };
+  return { ok: true, fled: resume === 'stage' };
 }
 
 // M5a §2.1: a region's map opens at its start (a new run, a crossing, a return after a death).

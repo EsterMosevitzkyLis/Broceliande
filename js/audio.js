@@ -6,12 +6,14 @@
 import * as C from './config.js';
 import { events } from './events.js';
 import { createRng } from './rng.js';
+import { getSettings, onSettingsChange } from './settings.js';
 
 const AUDIO_RNG_SEED = 0x5eed50; // audio-only stream (pitch jitter, noise, rustle timing)
 const rng = createRng(AUDIO_RNG_SEED);
 
 let ctx = null;        // AudioContext, created on the first click or key press (§3.3)
-let master = null;     // master gain → speakers
+let master = null;     // master gain → speakers (Settings: master volume, or 0 when muted)
+let effects = null;    // effects gain → master; every sound effect plays through it (Settings: effects volume)
 let noiseBuffer = null;
 let muted = loadMuted();
 
@@ -28,6 +30,15 @@ export function initAudio() {
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
   subscribe();
+  onSettingsChange(applyVolumes);
+}
+
+// The Settings' volumes (and mute) onto the gains.
+function applyVolumes() {
+  if (!master) return;
+  const s = getSettings();
+  master.gain.value = muted ? 0 : s.masterVolume;
+  effects.gain.value = s.effectsVolume;
 }
 
 // Chrome only lets audio start from a user gesture. Until then plays are skipped silently.
@@ -38,8 +49,10 @@ function unlock() {
       if (!AudioContextClass) return;
       ctx = new AudioContextClass();
       master = ctx.createGain();
-      master.gain.value = muted ? 0 : C.MASTER_VOLUME;
       master.connect(ctx.destination);
+      effects = ctx.createGain();
+      effects.connect(master);
+      applyVolumes();
       noiseBuffer = makeNoiseBuffer();
     }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
@@ -63,7 +76,7 @@ export function isMuted() {
 // V key and the HUD speaker icon (§3.6). Remembered in localStorage.
 export function toggleMute() {
   muted = !muted;
-  if (master) master.gain.value = muted ? 0 : C.MASTER_VOLUME;
+  applyVolumes();
   try {
     localStorage.setItem(C.SOUND_MUTE_KEY, muted ? '1' : '0');
   } catch {
@@ -195,7 +208,7 @@ function play(name, data) {
   }
   const out = ctx.createGain();
   out.gain.value = def.volume;
-  out.connect(master);
+  out.connect(effects);
   const pitch = def.pitch * (data?.pitchMult ?? 1) * (1 + rng.range(-C.SOUND_PITCH_JITTER, C.SOUND_PITCH_JITTER));
   const duration = RECIPES[name](now, out, pitch, data);
   live.push(now + duration);

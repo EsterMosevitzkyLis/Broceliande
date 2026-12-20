@@ -21,6 +21,7 @@ import { isStepMode, routePreview } from './systems/stepSystem.js';
 import { drawFootsteps, drawTrail } from './render/footsteps.js';
 import { animationTime } from './game.js';
 import { drawMap } from './render/map.js';
+import { drawTitleScreen } from './render/title.js';
 import { drawTraderScene } from './render/trader.js';
 import { drawTinkerScene } from './render/tinker.js';
 import { drawVillageScene } from './render/village.js';
@@ -92,6 +93,10 @@ export function createRenderer(canvas) {
   function render(game, view) {
     newScratchFrame();
     ctx.setTransform(pixelRatio(), 0, 0, pixelRatio(), 0, 0); // world px onto the screen-resolution canvas
+    if (game.state === GameState.START) {
+      drawTitleScreen(ctx, performance.now() / 1000); // the title and menu (js/frontEnd.js) over it
+      return;
+    }
     if (game.state === GameState.MAP || game.state === GameState.CROSSING) {
       // The level map (M2a §4) instead of an encounter scene (M3a §3: under the crossing dialog too).
       drawMap(ctx, game.run, view.mapHover, performance.now() / 1000, view.debug);

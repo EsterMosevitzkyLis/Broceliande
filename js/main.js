@@ -1,7 +1,7 @@
 // Bootstrap, stage scaling and the fixed-timestep loop (spec §3.4, §3.5).
 
 import * as C from './config.js';
-import { GameState, createGame, startEncounter, startCombat, beginEnding, updateGame, validateConfig, killAllEnemies, spawnDebugBear, spawnDebugOgre, spawnDebugStirges, spawnDebugGrimWolves, spawnDebugBogKing, grantResources, togglePrepMode, newRun, restartEncounter, continueRun, winNow, crossRegion, returnToRegion, debugNextRegion, debugJumpToRegion, spawnDebugEnemy, showRunOnHud } from './game.js';
+import { GameState, createGame, startEncounter, startCombat, beginEnding, updateGame, validateConfig, killAllEnemies, spawnDebugBear, spawnDebugOgre, spawnDebugStirges, spawnDebugGrimWolves, spawnDebugBogKing, grantResources, togglePrepMode, newRun, restartEncounter, continueRun, winNow, crossRegion, returnToRegion, debugNextRegion, debugJumpToRegion, spawnDebugEnemy, showRunOnHud, returnToMenu, resumeRun } from './game.js';
 import { createInput } from './input.js';
 import { setPixelRatio } from './render/resolution.js';
 import { createRenderer } from './renderer.js';
@@ -14,7 +14,7 @@ import { ActionState } from './states.js';
 import { undoLastMove } from './systems/actionSystem.js';
 import { toggleDropMult } from './systems/dropSystem.js';
 import { initAudio, toggleMute } from './audio.js';
-import { isRunComplete, availableNodeAt, validateMap, regenerateMap, addItem, equipItem, unequipSlot, randomUnownedItem, markSlotSeen, regionStartNode, enterRegion, consumePotion } from './run.js';
+import { isRunComplete, isRegionComplete, availableNodeAt, validateMap, regenerateMap, addItem, equipItem, unequipSlot, randomUnownedItem, markSlotSeen, regionStartNode, enterRegion, consumePotion } from './run.js';
 import { createEquipmentPanel } from './equipmentPanel.js';
 import { createPotionBelt } from './potionBelt.js';
 import { createPotionPanel } from './potionPanel.js';
@@ -30,7 +30,10 @@ import { createTinkerScreen } from './tinkerScreen.js';
 import { openDebugTinker, selectTab, selectRecipe, craft, undoCraft, leaveTinker } from './tinker.js';
 import { learnPattern, randomUnknownPattern, knownPatterns, learnAllPatterns, forgetAllPatterns, patternName } from './patterns.js';
 import { openDebugTrader, selectGoods, stepQty, maxQty, makeDeal, undoVisitTrade, leaveVisit } from './visit.js';
-import { initDialogues, takeNextDialogue, isDialogueOpen, forgetSeenDialogues, playDialogueNow } from './dialogue.js';
+import { initDialogues, takeNextDialogue, isDialogueOpen, forgetSeenDialogues, playDialogueNow, forgetSeenTrigger, hasTrigger } from './dialogue.js';
+import { writeSave, clearSave } from './save.js';
+import { getSettings } from './settings.js';
+import { createFrontEnd } from './frontEnd.js';
 import { createDialogueBox } from './dialogueBox.js';
 import { createVillageScreen } from './villageScreen.js';
 import { selectVillageTab, villageDeal, villageCraft, undoVillage, leaveVillage } from './village.js';
@@ -101,11 +104,87 @@ function restart(options) {
   afterRestart();
 }
 
-// Start again (M2a §2.1): a new run on the map. (The old debug Shift+R new run is gone, M2k §4.)
+// New run (the menu; M2a §2.1): a new run on the map. (The old debug Shift+R new run is gone, M2k §4.)
+// Settings' Play the intro on new runs: the opening dialogue may play again (otherwise once ever).
 function startNewRun() {
+  if (getSettings().introOnNewRuns && C.INTRO_TRIGGER) forgetSeenTrigger(C.INTRO_TRIGGER);
   newRun(game);
   afterRestart();
 }
+
+// ---------------------------------------------------------------------------
+// Saving (js/save.js): one slot. Written when the player arrives on the region map (after a stage,
+// a trade, a craft, a crossing, a new run) and after equipping or drinking there; marked "in a
+// stage" when a stage starts (and again as the page closes mid-stage, with the potions used), so
+// leaving a stage counts as a defeat on Continue. A run that ends clears it. Not in ?level= plays
+// (the map editor's Play this level), which mustn't overwrite the player's run.
+// ---------------------------------------------------------------------------
+const savingOn = !new URLSearchParams(location.search).has('level');
+const inStage = () => [GameState.PREP, GameState.COMBAT, GameState.ENDING].includes(game.state);
+let savedState = game.state;
+function autosave() {
+  if (game.state === savedState) return;
+  const from = savedState;
+  savedState = game.state;
+  const run = game.run;
+  if (!savingOn || !run) return;
+  switch (game.state) {
+    case GameState.MAP: writeSave(run, 'map'); break;
+    case GameState.PREP: if (from === GameState.MAP) writeSave(run, 'stage'); break;
+    case GameState.CROSSING: writeSave(run, 'crossing'); break;
+    case GameState.VICTORY:
+      if (isRunComplete(run)) clearSave(); // the run ends here
+      else writeSave(run, isRegionComplete(run) ? 'crossing' : 'map');
+      break;
+    case GameState.DEFEAT:
+      if (game.deathLoss) writeSave(run, 'return'); // the losses are taken: Continue goes back to the region's start
+      else clearSave(); // a death that ends the run
+      break;
+    default: break;
+  }
+}
+function saveOnMap() {
+  if (savingOn && game.run && game.state === GameState.MAP) writeSave(game.run, 'map');
+}
+window.addEventListener('pagehide', () => {
+  autosave();
+  if (savingOn && game.run && inStage()) writeSave(game.run, 'stage');
+});
+
+// Return to menu (the pause menu; the end of a run): the title and menu. Leaving a stage saves it
+// as left unfinished (the potions used count), so Continue applies its defeat.
+function backToMenu() {
+  autosave();
+  if (savingOn && game.run && inStage()) writeSave(game.run, 'stage');
+  returnToMenu(game);
+  savedState = game.state;
+  afterRestart();
+  view.aiming = null;
+  view.wallPlacement = null;
+  view.showcase = null;
+}
+
+// The run ends (its last boss won, a death that ends it, Abandon): the save is cleared, back to the menu.
+function endRun() {
+  if (savingOn) clearSave();
+  backToMenu();
+  front.showMenu();
+}
+
+// Continue (the menu): the saved run where it left off; a stage left unfinished is a defeat.
+function continueSavedRun(save) {
+  const result = resumeRun(game, save.run, save.resume);
+  if (result.ended && savingOn) clearSave();
+  if (result.ok && !result.ended) afterRestart();
+  return result;
+}
+
+const front = createFrontEnd({
+  onContinue: continueSavedRun,
+  onNewRun: startNewRun,
+  onReturnToMenu: backToMenu,
+});
+if (C.INTRO_TRIGGER && !hasTrigger(C.INTRO_TRIGGER)) console.warn(`globals INTRO_TRIGGER: no trigger "${C.INTRO_TRIGGER}" in the Narrative sheet's triggers tab`);
 
 // The Victory / Defeat overlay's button (M2a §4.4): Continue back to the map (or, after a region's
 // boss, to the crossing, M3a §3) while the run goes on; after a death in a region that keeps part of
@@ -114,7 +193,10 @@ function endButton() {
   const goOn = game.state === GameState.VICTORY && !isRunComplete(game.run);
   if (goOn) continueRun(game);
   else if (game.state === GameState.DEFEAT && game.deathLoss) returnToRegion(game);
-  else startNewRun();
+  else {
+    endRun(); // the run is over: back to the menu
+    return;
+  }
   afterRestart();
 }
 
@@ -150,7 +232,7 @@ const renderer = createRenderer(canvas);
 const ui = createUI({
   onStartCombat: () => interaction.onStartCombat(),
   onEndButton: endButton,
-  onAbandon: () => { startNewRun(); },          // M3a §4: Abandon the run
+  onAbandon: () => { endRun(); },               // M3a §4: Abandon the run (back to the menu)
   onCross: startCrossing,                       // M3a §3: Enter the next region
   onMenuAction: (option) => interaction.onMenuAction(option),
   onSummonCard: (kind) => interaction.onSummonKey(kind),
@@ -172,7 +254,10 @@ if (view.debug) logWaveTotals();              // M2i §2: per-wave totals, to co
 // Equipment panel on the map (M2e §4): equipping is free and only possible there, between battles.
 // The HUD's HP bar follows (Potions §6: his max HP may change, and drinking heals him).
 const onMap = (done) => {
-  if (done && game.state === GameState.MAP) showRunOnHud(game);
+  if (done && game.state === GameState.MAP) {
+    showRunOnHud(game);
+    saveOnMap();
+  }
   return done;
 };
 const equipPanel = createEquipmentPanel({
@@ -182,8 +267,8 @@ const equipPanel = createEquipmentPanel({
 });
 // Potions §3.2: the belt and the potion inventory on the map; §3.3: the belt in battle.
 const potionPanel = createPotionPanel({
-  onEquip: (key) => equipPotion(game.run, key),
-  onUnequip: (slot) => unequipPotion(game.run, slot),
+  onEquip: (key) => onMap(equipPotion(game.run, key)),
+  onUnequip: (slot) => onMap(unequipPotion(game.run, slot)),
   onConsume: (key, slot) => onMap(consumePotion(game.run, key, slot)),
 });
 const potionBelt = createPotionBelt({ onUse: (slot) => chooseSlot(slot) });
@@ -270,6 +355,7 @@ function isPlaceScene(state) {
 
 const input = createInput(stage, canvas, () => scale, {
   onPointerDown(world, button) {
+    if (front.isOpen()) return; // the title, menu or pause menu takes the clicks
     if (button === 0) {
       view.clickMarker = world;
       interaction.onLeftClick(world);
@@ -278,6 +364,12 @@ const input = createInput(stage, canvas, () => scale, {
     }
   },
   onKeyDown(key, e) {
+    // The title, menu or pause menu takes every key: Esc goes back, any key leaves the title.
+    if (front.isOpen()) {
+      if (key === 'Tab' && !isTextField(e.target)) e.preventDefault();
+      front.onKey(key);
+      return;
+    }
     // Game speed (M2k §1, Potions §3.3): Shift+1 / 2 / 4 set it directly, Tab cycles it. Tab never
     // moves the page's focus here, except in a text field.
     if (e.shiftKey && /^Digit\d$/.test(e.code)) {
@@ -353,7 +445,11 @@ const input = createInput(stage, canvas, () => scale, {
         if (game.state === GameState.MAP) debugAddItem();
         else view.revealItem = !view.revealItem;
         break;
-      case 'Escape': interaction.onEscape(); break;
+      case 'Escape': // cancels what's in progress; otherwise the pause menu (Prep, Combat, the map)
+        if (e.defaultPrevented || interaction.onEscape()) break;
+        if (game.state === GameState.PREP || game.state === GameState.COMBAT) front.openPause('stage');
+        else if (game.state === GameState.MAP) front.openPause('map');
+        break;
       default: break;
     }
   },
@@ -417,8 +513,14 @@ function debugAddItem() {
   if (id) addItem(game.run, id);
 }
 
-newRun(game); // START → MAP on page load (M2a §2.1)
-playLevelFromUrl();
+// On page load: the title screen, then the menu (START); ?level= (the map editor's Play this level)
+// goes straight to that level instead.
+if (new URLSearchParams(location.search).has('level')) {
+  newRun(game);
+  playLevelFromUrl();
+} else {
+  front.showTitle();
+}
 
 // M4a §5.6: index.html?level=<id> (the map editor's Play this level) goes straight to that level's
 // Prep, in a new run of its region, with the run's starting resources; &debugResources adds the
@@ -455,11 +557,13 @@ function frame(now) {
   clock.speed = game.state === GameState.COMBAT ? chosenSpeed() : 1; // M2k §1.2
   // M5a §3.1: a dialogue pauses the game underneath. One that became due since the last frame (a
   // map node's prepStart, an item bought) opens before any simulation runs.
-  openNextDialogue();
-  if (!clock.paused && !isDialogueOpen()) accumulator += realDt * clock.speed;
+  // The title, menu and pause menu stop the game underneath (and no dialogue opens over them).
+  const frozen = clock.paused || front.isOpen();
+  if (!front.isOpen()) openNextDialogue();
+  if (!frozen && !isDialogueOpen()) accumulator += realDt * clock.speed;
 
   let steps = 0;
-  while (accumulator >= C.SIM_STEP && steps < C.MAX_STEPS_PER_FRAME && !isDialogueOpen()) {
+  while (!frozen && accumulator >= C.SIM_STEP && steps < C.MAX_STEPS_PER_FRAME && !isDialogueOpen()) {
     updateGame(game, C.SIM_STEP);
     accumulator -= C.SIM_STEP;
     steps++;
@@ -504,6 +608,8 @@ function frame(now) {
   potionPanel.update(game);
   potionBelt.update(game, view.aiming?.slot ?? null);
   updateSceneFade(Math.max(traderScreen.update(game), tinkerScreen.update(game), villageScreen.update(game)));
+  front.update(game);
+  autosave();
   requestAnimationFrame(frame);
 }
 

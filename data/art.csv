@@ -19,6 +19,7 @@ mapMarkCoin,,,,,,,,,Mark on a visited Trader or village. Anchor at its centre
 mapMarkHammer,,,,,,,,,Mark on a visited Tinker Rest. Anchor at its centre
 druidToken,,,,,,,,,The Druid beside his node on the map. Anchor at his feet
 mapBackground,,,,,,,,,"Region map painting, 1920 x 1080, one per region in sprite_<region>. Replaces the drawn background"
+titleArt,,,,,,,,,"Title screen painting, 1920 x 1080, with the game's name lettered in it. Until it exists the title shows the Cinderwood map, dimmed, with GAME_TITLE (globals) lettered over it"
 sceneTrader,,,,,,,,,"Trader scene painting, 1920 x 1080. Replaces the ground, trees, cart and campfire. tint_<region> tints it per region"
 sceneTinker,,,,,,,,,"Tinker Rest scene painting, 1920 x 1080. Replaces the ground, ruins, forge, beam and workbench. tint_<region> tints it per region"
 sceneGrove,,,,,,,,,"Rootkeeper Grove scene painting, 1920 x 1080. Replaces the ground, ferns, trees, huts, walkway and workshop"

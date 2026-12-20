@@ -59,6 +59,9 @@ export const GLOBAL_TYPES = {
   HP_BETWEEN_BATTLES_PCT: 'number', POTION_RECIPES_KNOWN: 'string', SOVEREIGN_RECIPE_FIND_CHANCE: 'number', PHOENIX_IMMUNE_TIME: 'number', POTION_TICK_INTERVAL: 'number', ROOTGRIP_INTERVAL: 'number', BEWILDER_REPEAT: 'number', POTION_COOLDOWN: 'number', POTION_SLOTS_BASE: 'int', // Potions §3.1, §4.1
   SLOT_FILL_ALPHA: 'number', SLOT_OUTLINE_ALPHA: 'number', SPOT_BASE_ALPHA: 'number', // spot markings, x the full look
   ENEMY_DAMAGE_NUMBERS: 'bool', // a number over an enemy on each direct hit
+  // Title, menu and credits texts (js/frontEnd.js). An optionalString may be left blank.
+  GAME_TITLE: 'string', GAME_VERSION: 'string', CREDITS_MADE_BY: 'string', ITCH_URL: 'optionalString', ITCH_FEEDBACK_LINE: 'string',
+  INTRO_TRIGGER: 'optionalString', // the triggers tab's id of the opening dialogue (Settings: Play the intro on new runs)
   BELT_SLOT_ODDS_R0: 'list', BELT_SLOT_ODDS_R1: 'list', BELT_SLOT_ODDS_R2: 'list', BELT_SLOT_ODDS_R3: 'list', // chances of 2, 3, 4, 5 potion slots
   MOTION_REDUCED: 'bool', // sprite motion (render/motion.js): every MOTION_KEYS setting below is a number
   ...Object.fromEntries(MOTION_KEYS.map((k) => [k, 'number'])),

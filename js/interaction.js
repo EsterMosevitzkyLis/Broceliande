@@ -126,22 +126,23 @@ export function createInteraction(game, view) {
     closeMenu();
   }
 
+  // Returns whether Esc cancelled something (otherwise main.js opens the pause menu).
   function onEscape() {
     if (view.aiming) {
       view.aiming = null; // Potions §4.4: the flask stays in its slot
-      return;
+      return true;
     }
-    if (game.state === GameState.ENDING) return; // M1e §1.2: input disabled while the battle ends
+    if (game.state === GameState.ENDING) return true; // M1e §1.2: input disabled while the battle ends
     if (view.wallPlacement) {
       view.wallPlacement = null; // M6d §2.4: cancelled at no cost (a Double keeps targeting)
-      return;
+      return true;
     }
     if (view.menu) {
       closeMenu(); // closing the turret choice returns to Double targeting
-      return;
+      return true;
     }
-    if (exitSummonPlacement(game)) return;
-    cancelAction(game);
+    if (exitSummonPlacement(game)) return true;
+    return cancelAction(game);
   }
 
   // option: which of the menu's options was clicked.

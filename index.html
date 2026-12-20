@@ -267,6 +267,16 @@
       <!-- M2p §3.3: a short message on the map, e.g. "Pattern learned: …". -->
       <div id="map-message" hidden></div>
 
+      <!-- The title screen and main menu (js/frontEnd.js), over the title backdrop the canvas draws
+           in the START state; the panel holds the menu, Settings, Credits or a confirmation. -->
+      <div id="front" hidden>
+        <div id="front-title"></div>
+        <div id="front-press">Click or press any key</div>
+        <div id="front-panel" class="front-panel" hidden></div>
+      </div>
+      <!-- The pause menu (Esc in Prep, Combat and on the map), its Settings and the leave warning. -->
+      <div id="pause" hidden><div id="pause-panel" class="front-panel"></div></div>
+
       <!-- M5a §3: the dialogue box, over everything but the debug panel; built by js/dialogueBox.js.
            While it's open it takes every click and key. -->
       <div id="dialogue" hidden>

@@ -150,6 +150,18 @@ export function dialogueClosed() {
 // Debug (§5)
 // ---------------------------------------------------------------------------
 
+// Settings' Play the intro on new runs: one onceEver trigger may play again (called as a new run starts).
+export function forgetSeenTrigger(triggerId) {
+  if (!seenEver.includes(triggerId)) return;
+  seenEver = seenEver.filter((id) => id !== triggerId);
+  save(C.DIALOGUE_SEEN_KEY, seenEver);
+}
+
+// Whether a trigger exists (start-up check of INTRO_TRIGGER).
+export function hasTrigger(triggerId) {
+  return TRIGGERS.some((t) => t.id === triggerId);
+}
+
 // Forget seen dialogues: the saved list and the run's list.
 export function forgetSeenDialogues(run) {
   seenEver = [];

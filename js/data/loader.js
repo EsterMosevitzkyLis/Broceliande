@@ -99,7 +99,7 @@ export function readTab(tab, text, problems, tabs = TABS) {
         continue;
       }
       if (row.value === undefined) {
-        if (type === 'sprite') continue; // a sprite may be left blank
+        if (type === 'sprite' || type === 'optionalString') continue; // a sprite (or an optional text) may be left blank
         problems.errors.push({ tab, row: row._row, column: 'value', message: `${row.key} needs a value` });
         continue;
       }
