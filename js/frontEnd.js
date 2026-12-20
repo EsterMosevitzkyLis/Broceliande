@@ -154,7 +154,7 @@ export function createFrontEnd(callbacks) {
 
   function creditsPanel() {
     const out = [el('div', 'front-heading front-credits-title', C.GAME_TITLE)];
-    out.push(el('div', 'front-credit', `Made by ${C.CREDITS_MADE_BY}`));
+    out.push(el('div', 'front-credit', C.CREDITS_BYLINE));
     out.push(el('div', 'front-version', `Version ${C.GAME_VERSION}`));
     if (C.ITCH_URL) {
       const a = el('a', 'front-link', C.ITCH_URL.replace(/^https?:\/\//, ''));

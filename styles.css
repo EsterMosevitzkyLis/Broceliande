@@ -2327,7 +2327,8 @@ body:not(.debug-on):not(.debug-param) #data-warnings {
 }
 .front-link:hover { color: #cfeedd; }
 .front-credit-line {
-  max-width: 640px;
+  white-space: pre-line; /* a line break in the sheet cell starts a new line */
+  max-width: 820px;
   align-self: center;
   font-size: 24px;
   font-style: italic;
