@@ -1,56 +1,99 @@
-region,row,level,name,nodeType,newEnemies,newAbilities,newResources,newSearchSpots,newTurrets,newSummons,newEquipment,newServices,newTwists,trigger,notes
-The Cinderwood,1,tornville,Tornville Haunt,wilds,"Wolf, Bear, Stirge",flying (Stirge),"Gold, Peach Pits, Reeds, Feathers, Mossy Boughs, Snail Shells","Tree search spot, Reed Patch search spot, Shrub search spot, Ruins search spot, Pond search spot","Pebble Sprinkler, Poison Toader, Cinderjaw","Vulture, Squirrel, Bough Double, Slow Wisp","hidden find after a battle (item or pattern), potion belt, Healing (Faint) recipe known",,death ends the run,"introAwakening (opening dialogue, prepStart)",
-The Cinderwood,2,gallows,Gallows Copse,wilds,,,,,,,,,,,
-The Cinderwood,2,blackthorn,Blackthorn Hollow,wilds,,,,,,,,,,,
-The Cinderwood,3,drowned,The Burnt Hamlet,wilds,,,,,,,,,,,
-The Cinderwood,3,wychwood,Wychwood Circle,wilds,,,,,,,,,,,
-The Cinderwood,3,barrow,Forgotten Barrow,fell,Ogre (mini-boss),,,,,,,,,,Fell Wilds (the map always leaves a path round it)
-The Cinderwood,4,charcoal,Charcoal Burner's Camp,wilds,Grim Wolf,slow resistance,,,,,,,,,
-The Cinderwood,4,stags,Stag's Crossing,wilds,Grim Wolf,slow resistance,,,,,,,,,
-The Cinderwood,5,briar,Briar Chapel,wilds,Grim Stirge,lifesteal,,,,,,,,,
-The Cinderwood,5,causeway,The Ember Road,wilds,Grim Stirge,lifesteal,,,,,,,,,
-The Cinderwood,5,widows,Blackbark Orchard,wilds,Grim Stirge,lifesteal,,,,,,,,,
-The Cinderwood,6,mossbound,Mossbound Cairn,wilds,Grim Bear,armor,,,,,,,,,
-The Cinderwood,6,ashen,The Ashen Glade,fell,Grim Bear,armor,,,,,,,,,Fell Wilds (the map always leaves a path round it)
-The Cinderwood,7,bone,Bone Orchard,wilds,,,,,,,,,,,
-The Cinderwood,7,weeping,The Weeping Stones,wilds,,,,,,,,,,,
-The Cinderwood,7,bells,Hollow of Bells,wilds,,,,,,,,,,,
-The Cinderwood,8,heartwood,The Heartwood,boss,Grim Ogre (mini-boss),splash damage,,,,,boss hidden find may be a Sovereign potion recipe,,,,
-Hag's Causeway,1,tallowFen,Tallow Fen,wilds,"Drowned Thrall, Mirebound Brute",rising dead,Peat,Peat Bog search spot,Peatjaw (replaces the Cinderjaw),,,,"mire ground (steps cost double), sinking drops, death sends you back to the region start, keeping part of your pack",,
-Hag's Causeway,2,lanternFen,The Lantern Fen,wilds,,,,,,,,,,,
-Hag's Causeway,2,rottingFord,The Rotting Ford,wilds,,,,,,,,,,,
-Hag's Causeway,2,bonewhiteWillows,Bonewhite Willows,wilds,,,,,,,,,,,
-Hag's Causeway,3,corpseReedbeds,The Corpse Reedbeds,wilds,Grim Drowned Thrall,,,,,,,,,,
-Hag's Causeway,3,drownedGallows,The Drowned Gallows,fell,"The Drowned Knight (mini-boss), Grim Drowned Thrall",,,,,,,,,,Fell Wilds (the map always leaves a path round it)
-Hag's Causeway,4,leechwaterPools,The Leechwater Pools,wilds,,,,,,,,,,,
-Hag's Causeway,4,wormwoodHollow,Wormwood Hollow,wilds,,,,,,,,,,,
-Hag's Causeway,4,sallowMere,The Sallow Mere,wilds,,,,,,,,,,,
-Hag's Causeway,5,drownedTannery,The Drowned Tannery,wilds,Grim Mirebound Brute,,,,,,,,,,
-Hag's Causeway,5,sunkenOssuary,The Sunken Ossuary,fell,,,,,,,,,,,Fell Wilds (the map always leaves a path round it)
-Hag's Causeway,6,widowsMire,The Widow's Mire,wilds,,,,,,,,,,,
-Hag's Causeway,6,plagueCarts,The Plague Carts,wilds,,,,,,,,,,,
-Hag's Causeway,6,weepingSluice,The Weeping Sluice,wilds,,,,,,,,,,,
-Hag's Causeway,7,carrionOrchard,Carrion Orchard,wilds,,,,,,,,,,,
-Hag's Causeway,7,drownedBellTower,The Drowned Bell Tower,fell,,,,,,,,,,,Fell Wilds (the map always leaves a path round it)
-Hag's Causeway,7,blackwaterShrine,The Blackwater Shrine,wilds,,,,,,,,,,,
-Hag's Causeway,8,bogKingsRest,Bog King's Rest,boss,"Grim Drowned Knight (mini-boss), The Bog King (boss)","raises Drowned Thralls, sinks and resurfaces in another lane",,,,,,,,,
-The Lost Vale,1,emeraldGully,Emerald Gully,wilds,"Spider, Lizardman, Lizard Hunter, Giant Lizard, Lizard Shaman","venom (poisons the Druid), ranged spears, turret damage, camouflage, shields on lizardfolk",Lizard Scales,Saurian Den search spot,Scale Bulwark (wall),,,,"hidden spots (revealed near the Druid), turret HP, Bough Double Repair job",,
-The Lost Vale,2,serpentsRest,Serpent's Rest,wilds,,,,,,,,,,,
-The Lost Vale,2,fernboundCourt,Fernbound Court,wilds,,,,,,,,,,,More hidden spots than the region default
-The Lost Vale,2,whisperingCanopy,The Whispering Canopy,wilds,,,,,,,,,,,
-The Lost Vale,3,blackstoneSteps,The Blackstone Steps,wilds,Grim Lizardman,,,,,,,,,,
-The Lost Vale,3,broodmothersHollow,Broodmother's Hollow,fell,"Grim Spider, The Broodmother (mini-boss), Egg Sac",egg sacs (hatch spiders),,,,,,,,,Fell Wilds (the map always leaves a path round it)
-The Lost Vale,4,sunkenAtrium,Sunken Atrium,wilds,,,,,,,,,,,
-The Lost Vale,4,mossCrownedGate,The Moss-Crowned Gate,wilds,Grim Lizard Shaman,,,,,,,,,,
-The Lost Vale,4,glasswaterBasin,Glasswater Basin,wilds,Grim Lizard Hunter,,,,,,,,,,
-The Lost Vale,5,scaleShrine,The Scale-Shrine,fell,The High-Shaman (mini-boss),speed aura,,,,,,,,,Fell Wilds (the map always leaves a path round it)
-The Lost Vale,5,drownedObservatory,The Drowned Observatory,wilds,,,,,,,,,,,
-The Lost Vale,5,coilstoneCircle,The Coilstone Circle,wilds,Grim Giant Lizard,,,,,,,,,,
-The Lost Vale,5,rootkeeperGrove,Rootkeeper Grove,village,,,,,,,,Village (trade and craft in one stop),,,Optional node (Trader and Tinker tabs)
-The Lost Vale,6,fallenColossus,The Fallen Colossus,wilds,,,,,,,,,,,
-The Lost Vale,6,fernsea,The Fernsea,wilds,,,,,,,,,,,More hidden spots than the region default
-The Lost Vale,6,broodmothersDen,Broodmother's Den,fell,"Grim Broodmother (mini-boss), Grim Egg Sac",,,,,,,,,,Fell Wilds (the map always leaves a path round it)
-The Lost Vale,7,saurianCrossing,The Saurian Crossing,wilds,,,,,,,,,,,
-The Lost Vale,7,hollowZiggurat,The Hollow Ziggurat,wilds,,,,,,,,,,,
-The Lost Vale,7,ironspan,The Ironspan,wilds,,,,,,,,,,,
-The Lost Vale,8,shamansPerch,The Shaman's Perch,boss,The Iron Oracle (boss),"relic pylons (invulnerable while they stand), Iron Call (shields all lizardfolk, brings lizardmen)",,,,,,,,,
+id,name,kind,region,firstRow,firstStages,certainByRow,hookEvent,existingTrigger,notes
+prep,Prep and the step budget,basic,The Cinderwood,1,Tornville Haunt,row 1,prepStart,"introAwakening (opening dialogue on that Prep, explains no mechanic)","Step mode (PREP_MODE steps): the level stepBudget, STEP_PX 25 px of travel a step. Shoes (Fernstep Boots and others) and a Foresight Draught add steps. The Start Battle button ends it"
+travel,Travelling,basic,The Cinderwood,1,Tornville Haunt,row 1,"prepStart (first click on a spot or slot starts it, action TRAVELLING, no event)",none,Clicking a spot or slot walks the Druid there and spends its steps (U undoes in debug only)
+search,Searching spots,basic,The Cinderwood,1,Tornville Haunt,row 1,searchStarted,none,"resourcesGained when it gives something, magicFound when it holds the hidden find"
+build,Building turrets,basic,The Cinderwood,1,Tornville Haunt,row 1,turretBuilt,none,In Prep the Druid builds (after travelling there). In Combat only a Bough Double builds
+upgrade,Upgrading turrets,basic,The Cinderwood,1,Tornville Haunt,row 1,upgradeCompleted,none,Only through a Bough Double job in Combat (target the turret). Levels 1-5 of every turret are open from the start
+startCombat,Starting Combat,basic,The Cinderwood,1,Tornville Haunt,row 1,"state PREP to COMBAT (startCombat, no event)",none,The Start Battle button or N. Combat opens with a FIRST_WAVE_DELAY countdown
+waves,Waves and Call next wave,basic,The Cinderwood,1,Tornville Haunt,row 1,"waveStarts, waveCleared",none,The wave preview and Next wave button (Space) show during the countdown and the gaps between waves
+gameSpeed,Game speed,basic,The Cinderwood,1,Tornville Haunt,row 1,state COMBAT (no event when the speed changes),none,"The HUD button, Tab or Shift+1/2/4, Combat only. Each Combat starts at the Settings default speed"
+summons,Summons (Q W E R) and their costs,basic,The Cinderwood,1,Tornville Haunt,row 1,"summonPlaced, summonDenied",none,"Vulture (Q, 1 Feather), Squirrel (W, 1 Pit), Bough Double (E, 1 Bough), Slow Wisp (R, 2 Snail Shells). Combat only, through the summon panel or the keys"
+double,The Bough Double's jobs,basic,The Cinderwood,1,Tornville Haunt,row 1,doubleAppears,none,"Build on an empty slot, upgrade a turret, Cancel job from the turret menu, place a Scale Bulwark wall (Lost Vale), Repair a damaged turret (Lost Vale). Needs a Bough"
+druidStrike,The Druid's strike,basic,The Cinderwood,1,Tornville Haunt,row 1,druidSwing,none,Automatic in Combat on an enemy in his melee ring while he is idle. druidImpact when it lands
+drops,Drops and the Victory sweep,basic,The Cinderwood,1,Tornville Haunt,row 1,"enemyDied (no event for a drop itself), resourcesGained",none,Killed enemies drop resources by their drops tab chances. A Squirrel fetches them in Combat. On Victory the field sweep flies the rest to the HUD (Gathered from the field)
+hiddenFind,The hidden find (an item or a pattern in one spot),basic,The Cinderwood,1,Tornville Haunt,never,magicFound,none,"One per battle (ITEMS_PER_BATTLE). Found only by searching the right spot, so never certain. The item joins on Victory (itemAcquired), a pattern is learned with a map message"
+map,The region map and choosing a path,basic,The Cinderwood,1,"Tornville Haunt (the map at the start of a run), first choice at row 2",row 2,"regionEntered, mapNodeChosen",none,"Row 1 has one stage, so the first real choice is after it. Fell Wilds stages (red eyes) can always be avoided"
+equipment,Equipment,basic,The Cinderwood,1,"The map, from the first Victory with an item",never,itemAcquired,"none (the itemAcquired event exists, no trigger uses it)","The equipment panel is on the map from the start. Items come from hidden finds, Traders and crafting"
+potions,Potions,basic,The Cinderwood,2,A Wandering Trader (rows 2-4) or a Tinker's Rest (rows 4-7),never,"potionUsed (no event when the first potion arrives, run.hasPotions turns true)",none,"No battle gives potions. Healing (Faint) is known from the start (POTION_RECIPES_KNOWN), so the first Tinker's Rest can craft it. The belt shows from the first potion"
+trader,The Wandering Trader,basic,The Cinderwood,2,"A Trader node in rows 2-4, another in rows 5-7 (random per map)",never,"state TRADER, traderGreet",none,"An optional node, so never certain"
+tinker,The Tinker's Rest and crafting,basic,The Cinderwood,4,"A Tinker's Rest node in rows 4-5, another in rows 6-7 (random per map)",never,"state TINKER, craftComplete",none,Crafts items from known patterns and potions from known recipes. An optional node
+defeat,Defeat and the death penalty,basic,The Cinderwood,1,Any stage,never,death,"none (the death event exists, no trigger uses it)","In the Cinderwood a death ends the run (deathLossPct 1, Back to the menu). From Hag's Causeway it takes part of the pack instead (see deathKeepsPart)"
+crossing,The crossing into a new region,basic,The Cinderwood,8,After The Heartwood (the region boss),row 8,"state CROSSING, then regionCrossing and regionEntered",none,The crossing dialog shows the next region's introTitle and introText
+saving,Saving and Continue,basic,The Cinderwood,1,"The first map of a run (the first autosave), Continue on the next visit to the menu",row 1,"main.js autosave() on arriving on the map, frontEnd.js menu with a saved run (no event bus event)",none,"Leaving a stage before it ends counts as a defeat on Continue (resumeRun, the map line ""You fled the battle"")"
+wolf,Wolf,enemy,The Cinderwood,1,Tornville Haunt,row 1,enemySpawned (type wolf),"introAwakening (opening dialogue on that Prep, explains no mechanic)",
+bear,Bear,enemy,The Cinderwood,1,Tornville Haunt,row 1,enemySpawned (type bear),"introAwakening (opening dialogue on that Prep, explains no mechanic)",
+stirge,Stirge,enemy,The Cinderwood,1,Tornville Haunt,row 1,enemySpawned (type stirge),"introAwakening (opening dialogue on that Prep, explains no mechanic)",
+flying,Flying (Poison Toader clouds miss it while CLOUDS_HIT_FLYERS is FALSE),ability,The Cinderwood,1,Tornville Haunt,row 1,enemySpawned (type stirge),"introAwakening (opening dialogue on that Prep, explains no mechanic)",Stirges and Grim Stirges
+gold,Gold,resource,The Cinderwood,1,Tornville Haunt,row 1,resourcesGained (resources includes gold),"introAwakening (opening dialogue on that Prep, explains no mechanic)",
+pits,Peach Pits,resource,The Cinderwood,1,Tornville Haunt,row 1,resourcesGained (resources includes pits),"introAwakening (opening dialogue on that Prep, explains no mechanic)",
+reeds,Reeds,resource,The Cinderwood,1,Tornville Haunt,row 1,resourcesGained (resources includes reeds),"introAwakening (opening dialogue on that Prep, explains no mechanic)",
+feathers,Feathers,resource,The Cinderwood,1,Tornville Haunt,row 1,resourcesGained (resources includes feathers),"introAwakening (opening dialogue on that Prep, explains no mechanic)",
+boughs,Mossy Boughs,resource,The Cinderwood,1,Tornville Haunt,row 1,resourcesGained (resources includes boughs),"introAwakening (opening dialogue on that Prep, explains no mechanic)",
+shells,Snail Shells,resource,The Cinderwood,1,Tornville Haunt,row 1,resourcesGained (resources includes shells),"introAwakening (opening dialogue on that Prep, explains no mechanic)",
+tree,Tree search spot,spot,The Cinderwood,1,Tornville Haunt,row 1,searchStarted (its featureIndex is a tree),"introAwakening (opening dialogue on that Prep, explains no mechanic)","Gives Peach Pits, Mossy Boughs"
+reedPatch,Reed Patch search spot,spot,The Cinderwood,1,Tornville Haunt,row 1,searchStarted (its featureIndex is a reedPatch),"introAwakening (opening dialogue on that Prep, explains no mechanic)",Gives Reeds
+shrub,Shrub search spot,spot,The Cinderwood,1,Tornville Haunt,row 1,searchStarted (its featureIndex is a shrub),"introAwakening (opening dialogue on that Prep, explains no mechanic)","Gives Feathers, Mossy Boughs, Snail Shells"
+ruins,Ruins search spot,spot,The Cinderwood,1,Tornville Haunt,row 1,searchStarted (its featureIndex is a ruins),"introAwakening (opening dialogue on that Prep, explains no mechanic)","Gives Gold, Peach Pits, Feathers, Snail Shells"
+pond,Pond search spot,spot,The Cinderwood,1,Tornville Haunt,row 1,searchStarted (its featureIndex is a pond),"introAwakening (opening dialogue on that Prep, explains no mechanic)","Gives Gold, Peach Pits, Reeds, Snail Shells"
+sprinkler,Pebble Sprinkler (levels 1-5),turret,The Cinderwood,1,Tornville Haunt,row 1,prepStart (the build menu offers it),"introAwakening (opening dialogue on that Prep, explains no mechanic)",turretBuilt (type sprinkler) when one is built
+toader,Poison Toader (levels 1-5),turret,The Cinderwood,1,Tornville Haunt,row 1,prepStart (the build menu offers it),"introAwakening (opening dialogue on that Prep, explains no mechanic)",turretBuilt (type toader)
+cinderjaw,Cinderjaw (levels 1-5),turret,The Cinderwood,1,Tornville Haunt,row 1,prepStart (the build menu offers it),"introAwakening (opening dialogue on that Prep, explains no mechanic)",turretBuilt (type cinderjaw)
+ogre,Ogre (mini-boss),enemy,The Cinderwood,3,Forgotten Barrow (fell),row 8,enemySpawned (type ogre),none,banner: An Ogre approaches!
+windupBlow,"Wind-up blow (a slow, heavy strike with a screen shake)",ability,The Cinderwood,3,Forgotten Barrow (fell),row 8,enemyWindup,none,Mini-bosses and bosses
+grimWolf,Grim Wolf,enemy,The Cinderwood,4,"Charcoal Burner's Camp, Stag's Crossing",row 4,enemySpawned (type grimWolf),none,Grim version of the Wolf
+slowResist,Slow resistance,ability,The Cinderwood,4,"Charcoal Burner's Camp, Stag's Crossing",row 4,enemySpawned (a Grim with slowResist),none,"Grim Wolf, Grim Drowned Thrall, Grim Spider, the Bog King"
+grimStirge,Grim Stirge,enemy,The Cinderwood,5,"Briar Chapel, The Ember Road, Blackbark Orchard",row 5,enemySpawned (type grimStirge),none,Grim version of the Stirge
+lifesteal,Lifesteal (heals as it bites),ability,The Cinderwood,5,"Briar Chapel, The Ember Road, Blackbark Orchard",row 5,enemySpawned (type grimStirge),none,
+grimBear,Grim Bear,enemy,The Cinderwood,6,"Mossbound Cairn, The Ashen Glade (fell)",row 6,enemySpawned (type grimBear),none,Grim version of the Bear
+armor,Armor (each hit loses some damage),ability,The Cinderwood,6,"Mossbound Cairn, The Ashen Glade (fell)",row 6,enemySpawned (a type with armor),none,"Grim Bear first, later many Vale enemies"
+grimOgre,Grim Ogre (mini-boss),enemy,The Cinderwood,8,The Heartwood,row 8,enemySpawned (type grimOgre),none,"Grim version of the Ogre, banner: A Grim Ogre approaches!"
+splash,Splash damage (its blow also hits what stands near),ability,The Cinderwood,8,The Heartwood,row 8,enemyWindup (a type with splash),none,"Grim Ogre, Grim Drowned Knight, the Bog King"
+sovereignRecipe,A boss battle's hidden find may be a Sovereign potion recipe,basic,The Cinderwood,8,The Heartwood,row 8,magicFound (pattern) in a boss battle,none,SOVEREIGN_RECIPE_FIND_CHANCE
+thrall,Drowned Thrall,enemy,Hag's Causeway,1,Tallow Fen,row 1,enemySpawned (type thrall),none,
+brute,Mirebound Brute,enemy,Hag's Causeway,1,Tallow Fen,row 1,enemySpawned (type brute),none,
+risesAgain,Rising dead (a killed body stands up again unless finished),ability,Hag's Causeway,1,Tallow Fen,row 1,enemyRose,none,Hag's Causeway twist (regions risingDead)
+peat,Peat,resource,Hag's Causeway,1,Tallow Fen,row 1,resourcesGained (resources includes peat),none,
+peatBog,Peat Bog search spot,spot,Hag's Causeway,1,Tallow Fen,row 1,searchStarted (its featureIndex is a peatBog),none,"Gives Gold, Snail Shells, Peat"
+peatjaw,"Peatjaw (levels 1-5, the Cinderjaw's Hag's Causeway variant, costs Peat)",turret,Hag's Causeway,1,Tallow Fen,row 1,prepStart (the build menu offers it),none,Replaces the Cinderjaw in Hag's Causeway only. turretBuilt (type peatjaw)
+mireGround,Mire ground (each step through it costs more),rule,Hag's Causeway,1,Tallow Fen,row 1,prepStart in a region with mireGround,none,No event fires on stepping into mire. Regions mireGround
+sinkingDrops,Sinking drops (drops left on the ground sink after a while),rule,Hag's Causeway,1,Tallow Fen,row 1,enemyDied in a region with sinkingDrops,none,No event fires when a drop sinks. Regions sinkingDrops
+deathKeepsPart,"A death no longer ends the run: back to the region start, losing part of the pack",rule,Hag's Causeway,1,Tallow Fen,row 1,death,none,game.deathLoss holds what was lost. Regions deathLossPct
+grimThrall,Grim Drowned Thrall,enemy,Hag's Causeway,3,"The Corpse Reedbeds, The Drowned Gallows (fell)",row 3,enemySpawned (type grimThrall),none,Grim version of the Drowned Thrall
+knight,The Drowned Knight (mini-boss),enemy,Hag's Causeway,3,The Drowned Gallows (fell),row 8,enemySpawned (type knight),none,banner: The Drowned Knight wades out of the water!
+grimBrute,Grim Mirebound Brute,enemy,Hag's Causeway,5,The Drowned Tannery,row 6,enemySpawned (type grimBrute),none,Grim version of the Mirebound Brute
+grimKnight,Grim Drowned Knight (mini-boss),enemy,Hag's Causeway,8,Bog King's Rest,row 8,enemySpawned (type grimKnight),none,"Grim version of the The Drowned Knight, banner: A Grim Drowned Knight wades out of the water!"
+bogKing,The Bog King (boss),enemy,Hag's Causeway,8,Bog King's Rest,row 8,enemySpawned (type bogKing),none,banner: The Bog King rises from the peat!
+raisesThralls,Raises Drowned Thralls around him,ability,Hag's Causeway,8,Bog King's Rest,row 8,bogKingSummons,none,
+sinks,Sinks at half HP and resurfaces in another lane,ability,Hag's Causeway,8,Bog King's Rest,row 8,bogKingSinks,none,bogKingSurfaces when he comes back
+spider,Spider,enemy,The Lost Vale,1,Emerald Gully,row 1,enemySpawned (type spider),none,
+lizardman,Lizardman,enemy,The Lost Vale,1,Emerald Gully,row 1,enemySpawned (type lizardman),none,
+hunter,Lizard Hunter,enemy,The Lost Vale,1,Emerald Gully,row 1,enemySpawned (type hunter),none,
+giantLizard,Giant Lizard,enemy,The Lost Vale,1,Emerald Gully,row 1,enemySpawned (type giantLizard),none,
+shaman,Lizard Shaman,enemy,The Lost Vale,1,Emerald Gully,row 1,enemySpawned (type shaman),none,
+venom,Venom (poisons the Druid over time),ability,The Lost Vale,1,Emerald Gully,row 1,druidVenomTick,none,
+spears,Ranged spears,ability,The Lost Vale,1,Emerald Gully,row 1,spearThrown,none,
+turretDamage,Spears that hit turrets,ability,The Lost Vale,1,Emerald Gully,row 1,turretHit,none,
+shields,Shields on nearby lizardfolk,ability,The Lost Vale,1,Emerald Gully,row 1,shamanCast,none,shieldBroken when one breaks
+scales,Lizard Scales,resource,The Lost Vale,1,Emerald Gully,row 1,resourcesGained (resources includes scales),none,
+saurianDen,Saurian Den search spot,spot,The Lost Vale,1,Emerald Gully,row 1,searchStarted (its featureIndex is a saurianDen),none,"Gives Gold, Peach Pits, Lizard Scales"
+hiddenSpots,Hidden spots under ferns (revealed near the Druid),spot,The Lost Vale,1,Emerald Gully,row 1,fernsParted,none,hiddenSlotFound when a hidden turret slot opens. Region twist (regions hiddenSpots)
+bulwark,"Scale Bulwark (a wall, levels 1-5, costs Lizard Scales)",turret,The Lost Vale,1,Emerald Gully,row 1,prepStart (the build menu offers it),none,wallRisen when its wall stands. From region order 3 (turrets minRegionOrder)
+camouflage,Camouflage (Lizard Hunters are hidden until revealed),rule,The Lost Vale,1,Emerald Gully,row 1,enemySpawned (type hunter),none,hunterRevealed when one shows. Region twist (regions camouflage)
+turretHp,Turret HP and wrecks (a turret can be destroyed),rule,The Lost Vale,1,Emerald Gully,row 1,turretHit,none,turretWrecked when one collapses
+repair,Repair (a Bough Double job on a damaged turret),rule,The Lost Vale,1,Emerald Gully,row 1,turretHit,none,turretRepaired when a repair finishes
+grimLizardman,Grim Lizardman,enemy,The Lost Vale,3,The Blackstone Steps,row 8,enemySpawned (type grimLizardman),none,Grim version of the Lizardman
+grimSpider,Grim Spider,enemy,The Lost Vale,3,Broodmother's Hollow (fell),never,enemySpawned (type grimSpider),none,Grim version of the Spider
+broodmother,The Broodmother (mini-boss),enemy,The Lost Vale,3,Broodmother's Hollow (fell),never,enemySpawned (type broodmother),none,banner: The Broodmother crawls out of the dark!
+broodEgg,Egg Sac,enemy,The Lost Vale,3,Broodmother's Hollow (fell),never,eggLaid,none,"Laid by the The Broodmother, stationary"
+eggSacs,Egg sacs (hatch spiders unless destroyed),ability,The Lost Vale,3,Broodmother's Hollow (fell),never,eggLaid,none,eggHatched when one hatches
+grimShaman,Grim Lizard Shaman,enemy,The Lost Vale,4,The Moss-Crowned Gate,row 7,enemySpawned (type grimShaman),none,Grim version of the Lizard Shaman
+grimHunter,Grim Lizard Hunter,enemy,The Lost Vale,4,Glasswater Basin,row 8,enemySpawned (type grimHunter),none,Grim version of the Lizard Hunter
+highShaman,The High-Shaman (mini-boss),enemy,The Lost Vale,5,The Scale-Shrine (fell),never,enemySpawned (type highShaman),none,banner: The High-Shaman raises the relic!
+grimGiantLizard,Grim Giant Lizard,enemy,The Lost Vale,5,The Coilstone Circle,row 8,enemySpawned (type grimGiantLizard),none,Grim version of the Giant Lizard
+speedAura,Relic pulse and speed aura (shields and hastens lizardfolk around him),ability,The Lost Vale,5,The Scale-Shrine (fell),never,relicPulse,none,
+village,A village (Rootkeeper Grove: Trade and Craft tabs),basic,The Lost Vale,5,Rootkeeper Grove,never,"state VILLAGE, traderGreet",none,An optional node beside the row 5 stages
+grimBroodmother,Grim Broodmother (mini-boss),enemy,The Lost Vale,6,Broodmother's Den (fell),never,enemySpawned (type grimBroodmother),none,"Grim version of the The Broodmother, banner: The Grim Broodmother crawls out of the dark!"
+grimBroodEgg,Grim Egg Sac,enemy,The Lost Vale,6,Broodmother's Den (fell),never,eggLaid,none,"Laid by the Grim Broodmother, stationary"
+ironOracle,The Iron Oracle (boss),enemy,The Lost Vale,8,The Shaman's Perch,row 8,enemySpawned (type ironOracle),none,banner: The Iron Oracle looks down from his perch!
+pylons,Relic pylons (he is invulnerable while they stand),ability,The Lost Vale,8,The Shaman's Perch,row 8,enemySpawned (type ironOracle),none,"pylonBroken per pylon, oracleReleased when the last falls"
+ironCall,"Iron Call (shields every lizardfolk, brings lizardmen)",ability,The Lost Vale,8,The Shaman's Perch,row 8,ironCall,none,

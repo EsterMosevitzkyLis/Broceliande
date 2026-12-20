@@ -1,58 +1,82 @@
-# Introductions: what each stage brings in first
+# Introductions: what the player meets first, and where
 
-A planning aid for the tutorial. It's built from the data (`levels`, `spawns`, `enemies`, `drops`, `features`, `regions`, `turrets`, `summons`, the narrative `triggers` tab and `js/mapGen.js` for where Traders and Tinker's Rests can go), not from memory. The per-stage table is also in `data/narrative/introductions.csv`.
+The base for the first-encounter tutorial tips. Built from the code and the data (`levels`, `spawns`, `enemies`, `drops`, `features`, `regions`, `turrets`, `summons`, the Narrative sheet's `triggers` tab, `js/mapGen.js` for where optional nodes go, and the event bus `js/events.js`), not from memory. One row per introduced thing is in `data/narrative/introductions.csv`.
 
 ## How to read it
 
 - **Run order.** A run plays the Cinderwood, then Hag's Causeway, then the Lost Vale. "Earlier rows" includes every row of the earlier regions, so a Stirge isn't new in Hag's Causeway.
-- **Introduces** lists only what no stage in an earlier row has. Two stages in the same row can both introduce the same thing, because you play only one of them.
-- **Certainly met by now** means the thing is on every battle stage of some row up to this one, so every path has fought it. **Might have met** means it's on some stage up to this row, but not on every stage of any row yet.
-- **Enemies** come from the `spawns` tab: what actually spawns on the stage, not the `waves` summary columns. Egg Sacs count as enemies because you can and should shoot them. Thralls the Bog King raises and lizardmen the Iron Oracle calls are already on those stages.
-- **Resources** are what the stage can give: drops of its enemies with a chance above 0, plus what its search spots can yield (the levels tab `mix_` counts, including 0-1 rolls such as Shells from a Shrub).
-- **Turrets and summons** have no row gating in the data. All three turrets, at all five levels, and all four summons are there from the first battle. A region only swaps or adds turrets: the Peatjaw replaces the Cinderjaw in Hag's Causeway (the Cinderjaw is back in the Lost Vale), and the Scale Bulwark joins from region order 3.
-- **Caveat on "certain".** A path can go through a Trader, Tinker's Rest or the village instead of a battle in that row, so "certain" assumes a battle in each row. Strictly, only things on row 1 and on the boss are guaranteed. Someone who visits every Trader and Tinker's Rest in rows 4 to 7 of the Cinderwood never fights a Grim Wolf before the Heartwood.
-- **Fell Wilds** stages are always avoidable: the map check `fellAvoidable` guarantees a path round them.
+- **Introduces** lists only what no stage in an earlier row has. Two stages in the same row can both introduce the same thing, because a path plays only one of them.
+- **Certain by row** is the first row where the thing is on every battle stage of that row, so every path has met it by then. **Never** means some path can always miss it: a Fell Wilds stage, an optional node, a find.
+- **Caveat on "certain".** A path can take a Trader, Tinker's Rest or the village instead of a battle in its row, so "certain" assumes a battle in each row. Strictly, only the region's row 1 and its boss are guaranteed.
+- **Fell Wilds** stages (marked "(fell)") are always avoidable: the map check `fellAvoidable` keeps a path round them.
+- **Enemies** come from the `spawns` tab, what actually spawns on the stage. Egg Sacs count as enemies. The Thralls the Bog King raises and the lizardmen the Iron Oracle calls are already on those stages.
+- **Resources** are what a stage can give: its enemies' drops (chance above 0) and its search spots' yields (the levels tab `mix_` counts, 0-1 rolls included).
+- **Turrets.** Nothing is gated by row. All five levels of each turret are open from the first battle. A region only swaps or adds a type: the Peatjaw replaces the Cinderjaw in Hag's Causeway (the Cinderjaw is back in the Lost Vale), and the Scale Bulwark joins from region order 3.
+- **Hooks** name an event on the event bus (`events.emit` in the code) or a game state. Where nothing is emitted at that moment, the hook says so.
 
-## The Cinderwood
+
+## 1. Basics
+
+Everything here is first met in the Cinderwood, except the village (the Lost Vale). "Hook" is what the code does at that moment: an event on the event bus (`js/events.js`) or a game state a tip could watch. Only five events can start a narrative trigger today (`prepStart`, `battleWon`, `death`, `itemAcquired`, `regionEntered`), so most tips will need to listen to the bus directly.
+
+| Basic | First happens | Certain by | Hook | Existing trigger | Notes |
+|---|---|---|---|---|---|
+| Prep and the step budget | Tornville Haunt (row 1) | row 1 | prepStart | introAwakening (opening dialogue on that Prep, explains no mechanic) | Step mode (PREP_MODE steps): the level stepBudget, STEP_PX 25 px of travel a step. Shoes (Fernstep Boots and others) and a Foresight Draught add steps. The Start Battle button ends it |
+| Travelling | Tornville Haunt (row 1) | row 1 | prepStart (first click on a spot or slot starts it, action TRAVELLING, no event) | none | Clicking a spot or slot walks the Druid there and spends its steps (U undoes in debug only) |
+| Searching spots | Tornville Haunt (row 1) | row 1 | searchStarted | none | resourcesGained when it gives something, magicFound when it holds the hidden find |
+| Building turrets | Tornville Haunt (row 1) | row 1 | turretBuilt | none | In Prep the Druid builds (after travelling there). In Combat only a Bough Double builds |
+| Upgrading turrets | Tornville Haunt (row 1) | row 1 | upgradeCompleted | none | Only through a Bough Double job in Combat (target the turret). Levels 1-5 of every turret are open from the start |
+| Starting Combat | Tornville Haunt (row 1) | row 1 | state PREP to COMBAT (startCombat, no event) | none | The Start Battle button or N. Combat opens with a FIRST_WAVE_DELAY countdown |
+| Waves and Call next wave | Tornville Haunt (row 1) | row 1 | waveStarts, waveCleared | none | The wave preview and Next wave button (Space) show during the countdown and the gaps between waves |
+| Game speed | Tornville Haunt (row 1) | row 1 | state COMBAT (no event when the speed changes) | none | The HUD button, Tab or Shift+1/2/4, Combat only. Each Combat starts at the Settings default speed |
+| Summons (Q W E R) and their costs | Tornville Haunt (row 1) | row 1 | summonPlaced, summonDenied | none | Vulture (Q, 1 Feather), Squirrel (W, 1 Pit), Bough Double (E, 1 Bough), Slow Wisp (R, 2 Snail Shells). Combat only, through the summon panel or the keys |
+| The Bough Double's jobs | Tornville Haunt (row 1) | row 1 | doubleAppears | none | Build on an empty slot, upgrade a turret, Cancel job from the turret menu, place a Scale Bulwark wall (Lost Vale), Repair a damaged turret (Lost Vale). Needs a Bough |
+| The Druid's strike | Tornville Haunt (row 1) | row 1 | druidSwing | none | Automatic in Combat on an enemy in his melee ring while he is idle. druidImpact when it lands |
+| Drops and the Victory sweep | Tornville Haunt (row 1) | row 1 | enemyDied (no event for a drop itself), resourcesGained | none | Killed enemies drop resources by their drops tab chances. A Squirrel fetches them in Combat. On Victory the field sweep flies the rest to the HUD (Gathered from the field) |
+| The hidden find (an item or a pattern in one spot) | Tornville Haunt (row 1) | never | magicFound | none | One per battle (ITEMS_PER_BATTLE). Found only by searching the right spot, so never certain. The item joins on Victory (itemAcquired), a pattern is learned with a map message |
+| The region map and choosing a path | Tornville Haunt (the map at the start of a run), first choice at row 2 (row 1) | row 2 | regionEntered, mapNodeChosen | none | Row 1 has one stage, so the first real choice is after it. Fell Wilds stages (red eyes) can always be avoided |
+| Equipment | The map, from the first Victory with an item (row 1) | never | itemAcquired | none (the itemAcquired event exists, no trigger uses it) | The equipment panel is on the map from the start. Items come from hidden finds, Traders and crafting |
+| Potions | A Wandering Trader (rows 2-4) or a Tinker's Rest (rows 4-7) (row 2) | never | potionUsed (no event when the first potion arrives, run.hasPotions turns true) | none | No battle gives potions. Healing (Faint) is known from the start (POTION_RECIPES_KNOWN), so the first Tinker's Rest can craft it. The belt shows from the first potion |
+| The Wandering Trader | A Trader node in rows 2-4, another in rows 5-7 (random per map) (row 2) | never | state TRADER, traderGreet | none | An optional node, so never certain |
+| The Tinker's Rest and crafting | A Tinker's Rest node in rows 4-5, another in rows 6-7 (random per map) (row 4) | never | state TINKER, craftComplete | none | Crafts items from known patterns and potions from known recipes. An optional node |
+| Defeat and the death penalty | Any stage (row 1) | never | death | none (the death event exists, no trigger uses it) | In the Cinderwood a death ends the run (deathLossPct 1, Back to the menu). From Hag's Causeway it takes part of the pack instead (see deathKeepsPart) |
+| The crossing into a new region | After The Heartwood (the region boss) (row 8) | row 8 | state CROSSING, then regionCrossing and regionEntered | none | The crossing dialog shows the next region's introTitle and introText |
+| Saving and Continue | The first map of a run (the first autosave), Continue on the next visit to the menu (row 1) | row 1 | main.js autosave() on arriving on the map, frontEnd.js menu with a saved run (no event bus event) | none | Leaving a stage before it ends counts as a defeat on Continue (resumeRun, the map line "You fled the battle") |
+| A village (Rootkeeper Grove: Trade and Craft tabs) | Rootkeeper Grove (row 5) | never | state VILLAGE, traderGreet | none | An optional node beside the row 5 stages |
+| A boss battle's hidden find may be a Sovereign potion recipe | The Heartwood (row 8) | row 8 | magicFound (pattern) in a boss battle | none | Each region's boss |
+
+## 2. Stage by stage
+
+For each region, each stage in map order with what it introduces that no stage in an earlier row has (earlier regions included). Stages that add nothing say so.
+
+
+### The Cinderwood
 
 | Row | Stage | Type | Introduces |
 |---|---|---|---|
-| 1 | Tornville Haunt | wilds | **Enemies:** Wolf, Bear, Stirge<br>**Enemy abilities:** flying (Stirge)<br>**Resources:** Gold, Peach Pits, Reeds, Feathers, Mossy Boughs, Snail Shells<br>**Search spots:** Tree search spot, Reed Patch search spot, Shrub search spot, Ruins search spot, Pond search spot<br>**Turrets:** Pebble Sprinkler, Poison Toader, Cinderjaw<br>**Summons:** Vulture, Squirrel, Bough Double, Slow Wisp<br>**Equipment and potions:** hidden find after a battle (item or pattern), potion belt, Healing (Faint) recipe known<br>**Twists and rules:** death ends the run |
+| 1 | Tornville Haunt | wilds | **Enemies:** Wolf, Bear, Stirge<br>**Abilities:** Flying (Poison Toader clouds miss it while CLOUDS_HIT_FLYERS is FALSE)<br>**Spots:** Tree search spot, Reed Patch search spot, Shrub search spot, Ruins search spot, Pond search spot<br>**Resources:** Gold, Peach Pits, Reeds, Feathers, Mossy Boughs, Snail Shells<br>**Turrets:** Pebble Sprinkler (levels 1-5), Poison Toader (levels 1-5), Cinderjaw (levels 1-5) |
 | 2 | Gallows Copse | wilds | nothing new |
 | 2 | Blackthorn Hollow | wilds | nothing new |
 | 3 | The Burnt Hamlet | wilds | nothing new |
 | 3 | Wychwood Circle | wilds | nothing new |
-| 3 | Forgotten Barrow | fell | **Enemies:** Ogre (mini-boss) |
-| 4 | Charcoal Burner's Camp | wilds | **Enemies:** Grim Wolf<br>**Enemy abilities:** slow resistance |
-| 4 | Stag's Crossing | wilds | **Enemies:** Grim Wolf<br>**Enemy abilities:** slow resistance |
-| 5 | Briar Chapel | wilds | **Enemies:** Grim Stirge<br>**Enemy abilities:** lifesteal |
-| 5 | The Ember Road | wilds | **Enemies:** Grim Stirge<br>**Enemy abilities:** lifesteal |
-| 5 | Blackbark Orchard | wilds | **Enemies:** Grim Stirge<br>**Enemy abilities:** lifesteal |
-| 6 | Mossbound Cairn | wilds | **Enemies:** Grim Bear<br>**Enemy abilities:** armor |
-| 6 | The Ashen Glade | fell | **Enemies:** Grim Bear<br>**Enemy abilities:** armor |
+| 3 | Forgotten Barrow | fell | **Enemies:** Ogre (mini-boss)<br>**Abilities:** Wind-up blow (a slow, heavy strike with a screen shake) |
+| 4 | Charcoal Burner's Camp | wilds | **Enemies:** Grim Wolf<br>**Abilities:** Slow resistance |
+| 4 | Stag's Crossing | wilds | **Enemies:** Grim Wolf<br>**Abilities:** Slow resistance |
+| 5 | Briar Chapel | wilds | **Enemies:** Grim Stirge<br>**Abilities:** Lifesteal (heals as it bites) |
+| 5 | The Ember Road | wilds | **Enemies:** Grim Stirge<br>**Abilities:** Lifesteal (heals as it bites) |
+| 5 | Blackbark Orchard | wilds | **Enemies:** Grim Stirge<br>**Abilities:** Lifesteal (heals as it bites) |
+| 6 | Mossbound Cairn | wilds | **Enemies:** Grim Bear<br>**Abilities:** Armor (each hit loses some damage) |
+| 6 | The Ashen Glade | fell | **Enemies:** Grim Bear<br>**Abilities:** Armor (each hit loses some damage) |
 | 7 | Bone Orchard | wilds | nothing new |
 | 7 | The Weeping Stones | wilds | nothing new |
 | 7 | Hollow of Bells | wilds | nothing new |
-| 8 | The Heartwood | boss | **Enemies:** Grim Ogre (mini-boss)<br>**Enemy abilities:** splash damage<br>**Equipment and potions:** boss hidden find may be a Sovereign potion recipe |
+| 8 | The Heartwood | boss | **Enemies:** Grim Ogre (mini-boss)<br>**Abilities:** Splash damage (its blow also hits what stands near)<br>**Other:** A boss battle's hidden find may be a Sovereign potion recipe |
 
-**By row**
-
-| Row | Certainly met by now (new this row) | Might have met (some paths only) |
-|---|---|---|
-| 1 | Enemies: Bear, Stirge, Wolf<br>Enemy abilities: flying (Stirge)<br>Resources: Feathers, Gold, Mossy Boughs, Peach Pits, Reeds, Snail Shells<br>Search spots: Pond search spot, Reed Patch search spot, Ruins search spot, Shrub search spot, Tree search spot<br>Turrets: Cinderjaw, Pebble Sprinkler, Poison Toader<br>Summons: Bough Double, Slow Wisp, Squirrel, Vulture<br>Equipment and potions: hidden find after a battle (item or pattern), potion belt, Healing (Faint) recipe known<br>Twists and rules: death ends the run | - |
-| 2 | - | - |
-| 3 | - | Enemies: Ogre (mini-boss) |
-| 4 | Enemies: Grim Wolf<br>Enemy abilities: slow resistance | Enemies: Ogre (mini-boss) |
-| 5 | Enemies: Grim Stirge<br>Enemy abilities: lifesteal | Enemies: Ogre (mini-boss) |
-| 6 | Enemies: Grim Bear<br>Enemy abilities: armor | Enemies: Ogre (mini-boss) |
-| 7 | - | Enemies: Ogre (mini-boss) |
-| 8 | Enemies: Grim Ogre (mini-boss), Ogre (mini-boss)<br>Enemy abilities: splash damage<br>Equipment and potions: boss hidden find may be a Sovereign potion recipe | - |
-
-## Hag's Causeway
+### Hag's Causeway
 
 | Row | Stage | Type | Introduces |
 |---|---|---|---|
-| 1 | Tallow Fen | wilds | **Enemies:** Drowned Thrall, Mirebound Brute<br>**Enemy abilities:** rising dead<br>**Resources:** Peat<br>**Search spots:** Peat Bog search spot<br>**Turrets:** Peatjaw (replaces the Cinderjaw)<br>**Twists and rules:** mire ground (steps cost double), sinking drops, death sends you back to the region start, keeping part of your pack |
+| 1 | Tallow Fen | wilds | **Enemies:** Drowned Thrall, Mirebound Brute<br>**Abilities:** Rising dead (a killed body stands up again unless finished)<br>**Spots:** Peat Bog search spot<br>**Resources:** Peat<br>**Rules:** Mire ground (each step through it costs more), Sinking drops (drops left on the ground sink after a while), A death no longer ends the run: back to the region start, losing part of the pack<br>**Turrets:** Peatjaw (levels 1-5, the Cinderjaw's Hag's Causeway variant, costs Peat) |
 | 2 | The Lantern Fen | wilds | nothing new |
 | 2 | The Rotting Ford | wilds | nothing new |
 | 2 | Bonewhite Willows | wilds | nothing new |
@@ -69,104 +93,188 @@ A planning aid for the tutorial. It's built from the data (`levels`, `spawns`, `
 | 7 | Carrion Orchard | wilds | nothing new |
 | 7 | The Drowned Bell Tower | fell | nothing new |
 | 7 | The Blackwater Shrine | wilds | nothing new |
-| 8 | Bog King's Rest | boss | **Enemies:** Grim Drowned Knight (mini-boss), The Bog King (boss)<br>**Enemy abilities:** raises Drowned Thralls, sinks and resurfaces in another lane |
+| 8 | Bog King's Rest | boss | **Enemies:** Grim Drowned Knight (mini-boss), The Bog King (boss)<br>**Abilities:** Raises Drowned Thralls around him, Sinks at half HP and resurfaces in another lane |
 
-**By row**
-
-| Row | Certainly met by now (new this row) | Might have met (some paths only) |
-|---|---|---|
-| 1 | Enemies: Drowned Thrall, Mirebound Brute<br>Enemy abilities: rising dead<br>Resources: Peat<br>Search spots: Peat Bog search spot<br>Turrets: Peatjaw (replaces the Cinderjaw)<br>Twists and rules: death sends you back to the region start, keeping part of your pack, mire ground (steps cost double), sinking drops | - |
-| 2 | - | - |
-| 3 | Enemies: Grim Drowned Thrall | Enemies: The Drowned Knight (mini-boss) |
-| 4 | - | Enemies: The Drowned Knight (mini-boss) |
-| 5 | - | Enemies: Grim Mirebound Brute, The Drowned Knight (mini-boss) |
-| 6 | Enemies: Grim Mirebound Brute | Enemies: The Drowned Knight (mini-boss) |
-| 7 | - | Enemies: The Drowned Knight (mini-boss) |
-| 8 | Enemies: Grim Drowned Knight (mini-boss), The Bog King (boss), The Drowned Knight (mini-boss)<br>Enemy abilities: raises Drowned Thralls, sinks and resurfaces in another lane | - |
-
-## The Lost Vale
+### The Lost Vale
 
 | Row | Stage | Type | Introduces |
 |---|---|---|---|
-| 1 | Emerald Gully | wilds | **Enemies:** Spider, Lizardman, Lizard Hunter, Giant Lizard, Lizard Shaman<br>**Enemy abilities:** venom (poisons the Druid), ranged spears, turret damage, camouflage, shields on lizardfolk<br>**Resources:** Lizard Scales<br>**Search spots:** Saurian Den search spot<br>**Turrets:** Scale Bulwark (wall)<br>**Twists and rules:** hidden spots (revealed near the Druid), turret HP, Bough Double Repair job |
+| 1 | Emerald Gully | wilds | **Enemies:** Spider, Lizardman, Lizard Hunter, Giant Lizard, Lizard Shaman<br>**Abilities:** Venom (poisons the Druid over time), Ranged spears, Spears that hit turrets, Shields on nearby lizardfolk<br>**Spots:** Saurian Den search spot, Hidden spots under ferns (revealed near the Druid)<br>**Resources:** Lizard Scales<br>**Rules:** Camouflage (Lizard Hunters are hidden until revealed), Turret HP and wrecks (a turret can be destroyed), Repair (a Bough Double job on a damaged turret)<br>**Turrets:** Scale Bulwark (a wall, levels 1-5, costs Lizard Scales) |
 | 2 | Serpent's Rest | wilds | nothing new |
 | 2 | Fernbound Court | wilds | nothing new |
 | 2 | The Whispering Canopy | wilds | nothing new |
 | 3 | The Blackstone Steps | wilds | **Enemies:** Grim Lizardman |
-| 3 | Broodmother's Hollow | fell | **Enemies:** Grim Spider, The Broodmother (mini-boss), Egg Sac<br>**Enemy abilities:** egg sacs (hatch spiders) |
+| 3 | Broodmother's Hollow | fell | **Enemies:** Grim Spider, The Broodmother (mini-boss), Egg Sac<br>**Abilities:** Egg sacs (hatch spiders unless destroyed) |
 | 4 | Sunken Atrium | wilds | nothing new |
 | 4 | The Moss-Crowned Gate | wilds | **Enemies:** Grim Lizard Shaman |
 | 4 | Glasswater Basin | wilds | **Enemies:** Grim Lizard Hunter |
-| 5 | The Scale-Shrine | fell | **Enemies:** The High-Shaman (mini-boss)<br>**Enemy abilities:** speed aura |
+| 5 | The Scale-Shrine | fell | **Enemies:** The High-Shaman (mini-boss)<br>**Abilities:** Relic pulse and speed aura (shields and hastens lizardfolk around him) |
 | 5 | The Drowned Observatory | wilds | nothing new |
 | 5 | The Coilstone Circle | wilds | **Enemies:** Grim Giant Lizard |
-| 5 | Rootkeeper Grove | village | **Services:** Village (trade and craft in one stop) |
+| 5 | Rootkeeper Grove | village | **Other:** a village (Trade and Craft tabs) |
 | 6 | The Fallen Colossus | wilds | nothing new |
 | 6 | The Fernsea | wilds | nothing new |
 | 6 | Broodmother's Den | fell | **Enemies:** Grim Broodmother (mini-boss), Grim Egg Sac |
 | 7 | The Saurian Crossing | wilds | nothing new |
 | 7 | The Hollow Ziggurat | wilds | nothing new |
 | 7 | The Ironspan | wilds | nothing new |
-| 8 | The Shaman's Perch | boss | **Enemies:** The Iron Oracle (boss)<br>**Enemy abilities:** relic pylons (invulnerable while they stand), Iron Call (shields all lizardfolk, brings lizardmen) |
+| 8 | The Shaman's Perch | boss | **Enemies:** The Iron Oracle (boss)<br>**Abilities:** Relic pylons (he is invulnerable while they stand), Iron Call (shields every lizardfolk, brings lizardmen) |
 
-**By row**
+## 3. Certainly met versus might have met, by row
+
+"Certain" is new this row: on every battle stage of some row up to it. "Might have met" is everything seen on some stage up to this row but not certain yet. Optional nodes (Traders, Tinker's Rests, the village) are never certain and are left out here.
+
+
+### The Cinderwood
 
 | Row | Certainly met by now (new this row) | Might have met (some paths only) |
 |---|---|---|
-| 1 | Enemies: Giant Lizard, Lizard Hunter, Lizard Shaman, Lizardman, Spider<br>Enemy abilities: camouflage, ranged spears, shields on lizardfolk, turret damage, venom (poisons the Druid)<br>Resources: Lizard Scales<br>Search spots: Saurian Den search spot<br>Turrets: Scale Bulwark (wall)<br>Twists and rules: hidden spots (revealed near the Druid), turret HP, Bough Double Repair job | - |
+| 1 | **Enemies:** Stirge, Bear, Wolf<br>**Abilities:** Flying (Poison Toader clouds miss it while CLOUDS_HIT_FLYERS is FALSE)<br>**Resources:** Feathers, Gold, Mossy Boughs, Peach Pits, Reeds, Snail Shells<br>**Spots:** Pond search spot, Ruins search spot, Tree search spot, Reed Patch search spot, Shrub search spot<br>**Turrets:** Poison Toader (levels 1-5), Cinderjaw (levels 1-5), Pebble Sprinkler (levels 1-5) | - |
 | 2 | - | - |
-| 3 | - | Enemies: Egg Sac, Grim Lizardman, Grim Spider, The Broodmother (mini-boss)<br>Enemy abilities: egg sacs (hatch spiders) |
-| 4 | - | Enemies: Egg Sac, Grim Lizard Hunter, Grim Lizard Shaman, Grim Lizardman, Grim Spider, The Broodmother (mini-boss)<br>Enemy abilities: egg sacs (hatch spiders) |
-| 5 | - | Enemies: Egg Sac, Grim Giant Lizard, Grim Lizard Hunter, Grim Lizard Shaman, Grim Lizardman, Grim Spider, The Broodmother (mini-boss), The High-Shaman (mini-boss)<br>Enemy abilities: egg sacs (hatch spiders), speed aura<br>Services: Village (trade and craft in one stop) |
-| 6 | - | Enemies: Egg Sac, Grim Broodmother (mini-boss), Grim Egg Sac, Grim Giant Lizard, Grim Lizard Hunter, Grim Lizard Shaman, Grim Lizardman, Grim Spider, The Broodmother (mini-boss), The High-Shaman (mini-boss)<br>Enemy abilities: egg sacs (hatch spiders), speed aura<br>Services: Village (trade and craft in one stop) |
-| 7 | Enemies: Grim Lizard Shaman | Enemies: Egg Sac, Grim Broodmother (mini-boss), Grim Egg Sac, Grim Giant Lizard, Grim Lizard Hunter, Grim Lizardman, Grim Spider, The Broodmother (mini-boss), The High-Shaman (mini-boss)<br>Enemy abilities: egg sacs (hatch spiders), speed aura<br>Services: Village (trade and craft in one stop) |
-| 8 | Enemies: Grim Giant Lizard, Grim Lizard Hunter, Grim Lizardman, The Iron Oracle (boss)<br>Enemy abilities: Iron Call (shields all lizardfolk, brings lizardmen), relic pylons (invulnerable while they stand) | Enemies: Egg Sac, Grim Broodmother (mini-boss), Grim Egg Sac, Grim Spider, The Broodmother (mini-boss), The High-Shaman (mini-boss)<br>Enemy abilities: egg sacs (hatch spiders), speed aura<br>Services: Village (trade and craft in one stop) |
-## Traders, Tinker's Rests and the village
+| 3 | - | **Enemies:** Ogre (mini-boss)<br>**Abilities:** Wind-up blow (a slow, heavy strike with a screen shake) |
+| 4 | **Enemies:** Grim Wolf<br>**Abilities:** Slow resistance | **Enemies:** Ogre (mini-boss)<br>**Abilities:** Wind-up blow (a slow, heavy strike with a screen shake) |
+| 5 | **Enemies:** Grim Stirge<br>**Abilities:** Lifesteal (heals as it bites) | **Enemies:** Ogre (mini-boss)<br>**Abilities:** Wind-up blow (a slow, heavy strike with a screen shake) |
+| 6 | **Enemies:** Grim Bear<br>**Abilities:** Armor (each hit loses some damage) | **Enemies:** Ogre (mini-boss)<br>**Abilities:** Wind-up blow (a slow, heavy strike with a screen shake) |
+| 7 | - | **Enemies:** Ogre (mini-boss)<br>**Abilities:** Wind-up blow (a slow, heavy strike with a screen shake) |
+| 8 | **Enemies:** Grim Ogre (mini-boss), Ogre (mini-boss)<br>**Abilities:** Splash damage (its blow also hits what stands near), Wind-up blow (a slow, heavy strike with a screen shake)<br>**Other:** A boss battle's hidden find may be a Sovereign potion recipe | - |
 
-These are extra map nodes, so they're always optional: never "certainly met".
+### Hag's Causeway
+
+| Row | Certainly met by now (new this row) | Might have met (some paths only) |
+|---|---|---|
+| 1 | **Enemies:** Drowned Thrall, Mirebound Brute<br>**Abilities:** Rising dead (a killed body stands up again unless finished)<br>**Resources:** Peat<br>**Spots:** Peat Bog search spot<br>**Turrets:** Peatjaw (levels 1-5, the Cinderjaw's Hag's Causeway variant, costs Peat)<br>**Rules:** Mire ground (each step through it costs more), A death no longer ends the run: back to the region start, losing part of the pack, Sinking drops (drops left on the ground sink after a while) | - |
+| 2 | - | - |
+| 3 | **Enemies:** Grim Drowned Thrall | **Enemies:** The Drowned Knight (mini-boss) |
+| 4 | - | **Enemies:** The Drowned Knight (mini-boss) |
+| 5 | - | **Enemies:** The Drowned Knight (mini-boss), Grim Mirebound Brute |
+| 6 | **Enemies:** Grim Mirebound Brute | **Enemies:** The Drowned Knight (mini-boss) |
+| 7 | - | **Enemies:** The Drowned Knight (mini-boss) |
+| 8 | **Enemies:** The Bog King (boss), The Drowned Knight (mini-boss), Grim Drowned Knight (mini-boss)<br>**Abilities:** Sinks at half HP and resurfaces in another lane, Raises Drowned Thralls around him | - |
+
+### The Lost Vale
+
+| Row | Certainly met by now (new this row) | Might have met (some paths only) |
+|---|---|---|
+| 1 | **Enemies:** Lizardman, Lizard Hunter, Lizard Shaman, Spider, Giant Lizard<br>**Abilities:** Spears that hit turrets, Ranged spears, Shields on nearby lizardfolk, Venom (poisons the Druid over time)<br>**Resources:** Lizard Scales<br>**Spots:** Saurian Den search spot, Hidden spots under ferns (revealed near the Druid)<br>**Turrets:** Scale Bulwark (a wall, levels 1-5, costs Lizard Scales)<br>**Rules:** Turret HP and wrecks (a turret can be destroyed), Camouflage (Lizard Hunters are hidden until revealed), Repair (a Bough Double job on a damaged turret) | - |
+| 2 | - | - |
+| 3 | - | **Enemies:** Grim Lizardman, The Broodmother (mini-boss), Egg Sac, Grim Spider<br>**Abilities:** Egg sacs (hatch spiders unless destroyed) |
+| 4 | - | **Enemies:** Grim Lizardman, Grim Lizard Shaman, The Broodmother (mini-boss), Grim Lizard Hunter, Egg Sac, Grim Spider<br>**Abilities:** Egg sacs (hatch spiders unless destroyed) |
+| 5 | - | **Enemies:** Grim Lizardman, Grim Lizard Shaman, The Broodmother (mini-boss), Grim Lizard Hunter, Egg Sac, The High-Shaman (mini-boss), Grim Giant Lizard, Grim Spider<br>**Abilities:** Relic pulse and speed aura (shields and hastens lizardfolk around him), Egg sacs (hatch spiders unless destroyed) |
+| 6 | - | **Enemies:** Grim Lizardman, Grim Broodmother (mini-boss), Grim Lizard Shaman, The Broodmother (mini-boss), Grim Lizard Hunter, Egg Sac, The High-Shaman (mini-boss), Grim Giant Lizard, Grim Spider, Grim Egg Sac<br>**Abilities:** Relic pulse and speed aura (shields and hastens lizardfolk around him), Egg sacs (hatch spiders unless destroyed) |
+| 7 | **Enemies:** Grim Lizard Shaman | **Enemies:** Grim Lizardman, Grim Broodmother (mini-boss), The Broodmother (mini-boss), Grim Lizard Hunter, Egg Sac, The High-Shaman (mini-boss), Grim Giant Lizard, Grim Spider, Grim Egg Sac<br>**Abilities:** Relic pulse and speed aura (shields and hastens lizardfolk around him), Egg sacs (hatch spiders unless destroyed) |
+| 8 | **Enemies:** Grim Lizardman, Grim Lizard Hunter, Grim Giant Lizard, The Iron Oracle (boss)<br>**Abilities:** Relic pylons (he is invulnerable while they stand), Iron Call (shields every lizardfolk, brings lizardmen) | **Enemies:** Grim Broodmother (mini-boss), The Broodmother (mini-boss), Egg Sac, The High-Shaman (mini-boss), Grim Spider, Grim Egg Sac<br>**Abilities:** Relic pulse and speed aura (shields and hastens lizardfolk around him), Egg sacs (hatch spiders unless destroyed) |
+
+## 4. Every first appearance: existing trigger and hook
+
+One line per introduced thing, as in `data/narrative/introductions.csv`. The only trigger in the triggers tab is `introAwakening` (prepStart, region 1, row 1), the opening dialogue on Tornville Haunt. It sets the scene but explains no mechanic, and there are no Reeva first-appearance barks yet.
+
+
+### The Cinderwood
+
+| Thing | Kind | First row | First stage(s) | Certain by | Hook | Existing trigger |
+|---|---|---|---|---|---|---|
+| Wolf | enemy | 1 | Tornville Haunt | row 1 | enemySpawned (type wolf) | introAwakening |
+| Bear | enemy | 1 | Tornville Haunt | row 1 | enemySpawned (type bear) | introAwakening |
+| Stirge | enemy | 1 | Tornville Haunt | row 1 | enemySpawned (type stirge) | introAwakening |
+| Flying (Poison Toader clouds miss it while CLOUDS_HIT_FLYERS is FALSE) | ability | 1 | Tornville Haunt | row 1 | enemySpawned (type stirge) | introAwakening |
+| Gold | resource | 1 | Tornville Haunt | row 1 | resourcesGained (resources includes gold) | introAwakening |
+| Peach Pits | resource | 1 | Tornville Haunt | row 1 | resourcesGained (resources includes pits) | introAwakening |
+| Reeds | resource | 1 | Tornville Haunt | row 1 | resourcesGained (resources includes reeds) | introAwakening |
+| Feathers | resource | 1 | Tornville Haunt | row 1 | resourcesGained (resources includes feathers) | introAwakening |
+| Mossy Boughs | resource | 1 | Tornville Haunt | row 1 | resourcesGained (resources includes boughs) | introAwakening |
+| Snail Shells | resource | 1 | Tornville Haunt | row 1 | resourcesGained (resources includes shells) | introAwakening |
+| Tree search spot | spot | 1 | Tornville Haunt | row 1 | searchStarted (its featureIndex is a tree) | introAwakening |
+| Reed Patch search spot | spot | 1 | Tornville Haunt | row 1 | searchStarted (its featureIndex is a reedPatch) | introAwakening |
+| Shrub search spot | spot | 1 | Tornville Haunt | row 1 | searchStarted (its featureIndex is a shrub) | introAwakening |
+| Ruins search spot | spot | 1 | Tornville Haunt | row 1 | searchStarted (its featureIndex is a ruins) | introAwakening |
+| Pond search spot | spot | 1 | Tornville Haunt | row 1 | searchStarted (its featureIndex is a pond) | introAwakening |
+| Pebble Sprinkler (levels 1-5) | turret | 1 | Tornville Haunt | row 1 | prepStart (the build menu offers it) | introAwakening |
+| Poison Toader (levels 1-5) | turret | 1 | Tornville Haunt | row 1 | prepStart (the build menu offers it) | introAwakening |
+| Cinderjaw (levels 1-5) | turret | 1 | Tornville Haunt | row 1 | prepStart (the build menu offers it) | introAwakening |
+| Ogre (mini-boss) | enemy | 3 | Forgotten Barrow (fell) | row 8 | enemySpawned (type ogre) | none |
+| Wind-up blow (a slow, heavy strike with a screen shake) | ability | 3 | Forgotten Barrow (fell) | row 8 | enemyWindup | none |
+| Grim Wolf | enemy | 4 | Charcoal Burner's Camp, Stag's Crossing | row 4 | enemySpawned (type grimWolf) | none |
+| Slow resistance | ability | 4 | Charcoal Burner's Camp, Stag's Crossing | row 4 | enemySpawned (a Grim with slowResist) | none |
+| Grim Stirge | enemy | 5 | Briar Chapel, The Ember Road, Blackbark Orchard | row 5 | enemySpawned (type grimStirge) | none |
+| Lifesteal (heals as it bites) | ability | 5 | Briar Chapel, The Ember Road, Blackbark Orchard | row 5 | enemySpawned (type grimStirge) | none |
+| Grim Bear | enemy | 6 | Mossbound Cairn, The Ashen Glade (fell) | row 6 | enemySpawned (type grimBear) | none |
+| Armor (each hit loses some damage) | ability | 6 | Mossbound Cairn, The Ashen Glade (fell) | row 6 | enemySpawned (a type with armor) | none |
+| Grim Ogre (mini-boss) | enemy | 8 | The Heartwood | row 8 | enemySpawned (type grimOgre) | none |
+| Splash damage (its blow also hits what stands near) | ability | 8 | The Heartwood | row 8 | enemyWindup (a type with splash) | none |
+| A boss battle's hidden find may be a Sovereign potion recipe | basic | 8 | The Heartwood | row 8 | magicFound (pattern) in a boss battle | none |
+
+### Hag's Causeway
+
+| Thing | Kind | First row | First stage(s) | Certain by | Hook | Existing trigger |
+|---|---|---|---|---|---|---|
+| Drowned Thrall | enemy | 1 | Tallow Fen | row 1 | enemySpawned (type thrall) | none |
+| Mirebound Brute | enemy | 1 | Tallow Fen | row 1 | enemySpawned (type brute) | none |
+| Rising dead (a killed body stands up again unless finished) | ability | 1 | Tallow Fen | row 1 | enemyRose | none |
+| Peat | resource | 1 | Tallow Fen | row 1 | resourcesGained (resources includes peat) | none |
+| Peat Bog search spot | spot | 1 | Tallow Fen | row 1 | searchStarted (its featureIndex is a peatBog) | none |
+| Peatjaw (levels 1-5, the Cinderjaw's Hag's Causeway variant, costs Peat) | turret | 1 | Tallow Fen | row 1 | prepStart (the build menu offers it) | none |
+| Mire ground (each step through it costs more) | rule | 1 | Tallow Fen | row 1 | prepStart in a region with mireGround | none |
+| Sinking drops (drops left on the ground sink after a while) | rule | 1 | Tallow Fen | row 1 | enemyDied in a region with sinkingDrops | none |
+| A death no longer ends the run: back to the region start, losing part of the pack | rule | 1 | Tallow Fen | row 1 | death | none |
+| Grim Drowned Thrall | enemy | 3 | The Corpse Reedbeds, The Drowned Gallows (fell) | row 3 | enemySpawned (type grimThrall) | none |
+| The Drowned Knight (mini-boss) | enemy | 3 | The Drowned Gallows (fell) | row 8 | enemySpawned (type knight) | none |
+| Grim Mirebound Brute | enemy | 5 | The Drowned Tannery | row 6 | enemySpawned (type grimBrute) | none |
+| Grim Drowned Knight (mini-boss) | enemy | 8 | Bog King's Rest | row 8 | enemySpawned (type grimKnight) | none |
+| The Bog King (boss) | enemy | 8 | Bog King's Rest | row 8 | enemySpawned (type bogKing) | none |
+| Raises Drowned Thralls around him | ability | 8 | Bog King's Rest | row 8 | bogKingSummons | none |
+| Sinks at half HP and resurfaces in another lane | ability | 8 | Bog King's Rest | row 8 | bogKingSinks | none |
+
+### The Lost Vale
+
+| Thing | Kind | First row | First stage(s) | Certain by | Hook | Existing trigger |
+|---|---|---|---|---|---|---|
+| Spider | enemy | 1 | Emerald Gully | row 1 | enemySpawned (type spider) | none |
+| Lizardman | enemy | 1 | Emerald Gully | row 1 | enemySpawned (type lizardman) | none |
+| Lizard Hunter | enemy | 1 | Emerald Gully | row 1 | enemySpawned (type hunter) | none |
+| Giant Lizard | enemy | 1 | Emerald Gully | row 1 | enemySpawned (type giantLizard) | none |
+| Lizard Shaman | enemy | 1 | Emerald Gully | row 1 | enemySpawned (type shaman) | none |
+| Venom (poisons the Druid over time) | ability | 1 | Emerald Gully | row 1 | druidVenomTick | none |
+| Ranged spears | ability | 1 | Emerald Gully | row 1 | spearThrown | none |
+| Spears that hit turrets | ability | 1 | Emerald Gully | row 1 | turretHit | none |
+| Shields on nearby lizardfolk | ability | 1 | Emerald Gully | row 1 | shamanCast | none |
+| Lizard Scales | resource | 1 | Emerald Gully | row 1 | resourcesGained (resources includes scales) | none |
+| Saurian Den search spot | spot | 1 | Emerald Gully | row 1 | searchStarted (its featureIndex is a saurianDen) | none |
+| Hidden spots under ferns (revealed near the Druid) | spot | 1 | Emerald Gully | row 1 | fernsParted | none |
+| Scale Bulwark (a wall, levels 1-5, costs Lizard Scales) | turret | 1 | Emerald Gully | row 1 | prepStart (the build menu offers it) | none |
+| Camouflage (Lizard Hunters are hidden until revealed) | rule | 1 | Emerald Gully | row 1 | enemySpawned (type hunter) | none |
+| Turret HP and wrecks (a turret can be destroyed) | rule | 1 | Emerald Gully | row 1 | turretHit | none |
+| Repair (a Bough Double job on a damaged turret) | rule | 1 | Emerald Gully | row 1 | turretHit | none |
+| Grim Lizardman | enemy | 3 | The Blackstone Steps | row 8 | enemySpawned (type grimLizardman) | none |
+| Grim Spider | enemy | 3 | Broodmother's Hollow (fell) | never | enemySpawned (type grimSpider) | none |
+| The Broodmother (mini-boss) | enemy | 3 | Broodmother's Hollow (fell) | never | enemySpawned (type broodmother) | none |
+| Egg Sac | enemy | 3 | Broodmother's Hollow (fell) | never | eggLaid | none |
+| Egg sacs (hatch spiders unless destroyed) | ability | 3 | Broodmother's Hollow (fell) | never | eggLaid | none |
+| Grim Lizard Shaman | enemy | 4 | The Moss-Crowned Gate | row 7 | enemySpawned (type grimShaman) | none |
+| Grim Lizard Hunter | enemy | 4 | Glasswater Basin | row 8 | enemySpawned (type grimHunter) | none |
+| The High-Shaman (mini-boss) | enemy | 5 | The Scale-Shrine (fell) | never | enemySpawned (type highShaman) | none |
+| Grim Giant Lizard | enemy | 5 | The Coilstone Circle | row 8 | enemySpawned (type grimGiantLizard) | none |
+| Relic pulse and speed aura (shields and hastens lizardfolk around him) | ability | 5 | The Scale-Shrine (fell) | never | relicPulse | none |
+| Grim Broodmother (mini-boss) | enemy | 6 | Broodmother's Den (fell) | never | enemySpawned (type grimBroodmother) | none |
+| Grim Egg Sac | enemy | 6 | Broodmother's Den (fell) | never | eggLaid | none |
+| The Iron Oracle (boss) | enemy | 8 | The Shaman's Perch | row 8 | enemySpawned (type ironOracle) | none |
+| Relic pylons (he is invulnerable while they stand) | ability | 8 | The Shaman's Perch | row 8 | enemySpawned (type ironOracle) | none |
+| Iron Call (shields every lizardfolk, brings lizardmen) | ability | 8 | The Shaman's Perch | row 8 | ironCall | none |
+
+## 5. Optional nodes
+
+These are extra map nodes, never "certainly met".
 
 | Region | Wandering Trader | Tinker's Rest (crafting items and potions) | Village |
 |---|---|---|---|
 | The Cinderwood | 2: one in rows 2-4, one in rows 5-7 | 2: one in rows 4-5, one in rows 6-7 (preferring rows without a Trader) | - |
 | Hag's Causeway | 2: rows 2-4 and 5-7 | 2: rows 4-5 and 6-7 | - |
-| The Lost Vale | 1: rows 2-7 | 1: rows 4-7 | Rootkeeper Grove, row 5 (trade and craft tabs) |
+| The Lost Vale | 1: rows 2-7 | 1: rows 4-7 | Rootkeeper Grove, row 5 (Trade and Craft tabs) |
 
-The row in each band is picked at random per map. So the first Trader is possible from Cinderwood row 2 and the first Tinker's Rest (the first crafting, including potions) from row 4. Neither is guaranteed in any region. Equipment itself comes earlier: every battle's hidden find (an item or a pattern) starts on Tornville Haunt.
+The row in each band is picked at random per map (`regions` traders, tinkers and tinkerMinRow).
 
-Region intro cards (`introTitle` and `introText` in the regions tab) already open Hag's Causeway and the Lost Vale. They're not triggers, but they set the scene for each region's twists.
+## 6. Hooks a tip system would need
 
-## Narrative triggers coverage
-
-The triggers tab has **one** trigger, `introAwakening` (prepStart, region 1, row 1, onceEver). It plays the opening dialogue on Tornville Haunt. It sets the scene (Diaena, Reeva, "bad beasts" coming) but doesn't explain any mechanic.
-
-| First appearance | Where | Trigger |
-|---|---|---|
-| Wolf, Bear, Stirge, search spots, the first resources (Gold, Pits, Reeds, Feathers, Boughs, Shells), the three turrets, the four summons, hidden finds, the potion belt | Cinderwood row 1, Tornville Haunt | `introAwakening` plays here, but doesn't explain any of these |
-| Ogre (mini-boss) | Cinderwood row 3, Forgotten Barrow (fell), else the Heartwood | none |
-| Grim Wolf (slow resistance) | Cinderwood row 4 | none |
-| Grim Stirge (lifesteal) | Cinderwood row 5 | none |
-| Grim Bear (armor) | Cinderwood row 6 | none |
-| Grim Ogre (splash), Sovereign recipe find | Cinderwood row 8, the Heartwood | none |
-| Wandering Trader | Cinderwood rows 2-7 | none |
-| Tinker's Rest, crafting | Cinderwood rows 4-7 | none |
-| Drowned Thrall, Mirebound Brute, rising dead, mire ground, sinking drops, Peat and Peat Bogs, Peatjaw, death no longer ends the run | Hag's Causeway row 1, Tallow Fen | none (the region intro card only) |
-| Grim Drowned Thrall | Hag's Causeway row 3 | none |
-| The Drowned Knight (mini-boss) | Hag's Causeway row 3, The Drowned Gallows (fell) | none |
-| Grim Mirebound Brute | Hag's Causeway row 5, The Drowned Tannery | none |
-| Grim Drowned Knight, the Bog King (raises Thralls, sinks and resurfaces) | Hag's Causeway row 8 | none |
-| Spider (venom), Lizardman, Lizard Hunter (ranged spears, turret damage, camouflage), Giant Lizard, Lizard Shaman (shields), Lizard Scales, Saurian Dens, hidden spots, turret HP and Repair, Scale Bulwark | Lost Vale row 1, Emerald Gully | none (the region intro card only) |
-| Grim Lizardman | Lost Vale row 3, The Blackstone Steps | none |
-| The Broodmother (egg sacs), Grim Spider | Lost Vale row 3, Broodmother's Hollow (fell) | none |
-| Grim Lizard Shaman, Grim Lizard Hunter | Lost Vale row 4 | none |
-| The High-Shaman (speed aura), Grim Giant Lizard | Lost Vale row 5 | none |
-| Village (Rootkeeper Grove) | Lost Vale row 5 | none |
-| Grim Broodmother, Grim Egg Sac | Lost Vale row 6, Broodmother's Den (fell) | none |
-| The Iron Oracle (relic pylons, Iron Call) | Lost Vale row 8 | none |
-
-There are no Reeva first-appearance barks in the triggers tab yet.
-
-**What the trigger system can express today.** Its events are `prepStart`, `battleWon`, `death`, `itemAcquired` and `regionEntered`, and it can filter on region order, row, level, item and occurrence. That covers things that are **certain** at a row: for example `prepStart`, region 1, row 4, onceEver for the Grim Wolf, which fires on either row-4 stage. It can't express "the first time this enemy appears" for things that are only possible:
-- The Ogre is first met on Forgotten Barrow or else on the Heartwood. A trigger keyed on the Heartwood would also fire for players who met the Ogre on Forgotten Barrow.
-- No event fires on entering a Trader, Tinker's Rest or village, or on an enemy's first spawn.
-
-Barks for those would need a new event, such as an enemy's first sighting in the run, or a node visit.
+- **Already a narrative event** (a triggers tab row can use it today): `prepStart`, `battleWon`, `death`, `itemAcquired`, `regionEntered`.
+- **On the event bus but not a narrative event:** `enemySpawned` (with its type), `searchStarted`, `resourcesGained`, `magicFound`, `turretBuilt`, `upgradeCompleted`, `waveStarts`, `waveCleared`, `summonPlaced`, `summonDenied`, `doubleAppears`, `druidSwing`, `enemyDied`, `enemyRose`, `enemyWindup`, `druidVenomTick`, `spearThrown`, `turretHit`, `turretWrecked`, `turretRepaired`, `shamanCast`, `shieldBroken`, `eggLaid`, `relicPulse`, `bogKingSummons`, `bogKingSinks`, `ironCall`, `pylonBroken`, `oracleReleased`, `hunterRevealed`, `fernsParted`, `hiddenSlotFound`, `wallRisen`, `traderGreet`, `craftComplete`, `potionUsed`, `mapNodeChosen`, `regionCrossing`, `runComplete`.
+- **No event today** (a tip would watch a state or a field): starting Combat (state PREP to COMBAT), changing the game speed, the first potion arriving (`run.hasPotions`), stepping into mire, a drop sinking, entering a Tinker's Rest (state TINKER), the crossing dialog (state CROSSING), saving and Continue (`main.js` autosave, `frontEnd.js`).
+- **A "first time" rule.** A tip for something only some paths meet must fire on the run's first sighting, not on a fixed stage. For example, the Ogre is met on Forgotten Barrow or else on The Heartwood. `enemySpawned` with a per-type "seen" list (stored like the seen tips) does that. Stage-keyed `prepStart` triggers can only cover things in the "certain" column.
