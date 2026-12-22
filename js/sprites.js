@@ -52,9 +52,14 @@ export async function loadSpriteImages(rows, problems) {
 
 // Which frame to show (0-based). moving: it is walking now. distance: px it has walked (a mover's
 // frame follows it, `stride` px per full cycle, so the feet don't slide at any game speed; frame 1
-// is held while it stands). time: s (a loop at `fps`). Otherwise frame 1.
+// is held while it stands). time: s (a loop at `fps`, forward, or there and back with pingpong:
+// 1-2-3-2, each frame lasting 1 / fps s). Otherwise frame 1.
 export function spriteFrame(sp, { moving = false, distance = 0, time = 0 } = {}) {
   if (sp.stride) return moving ? Math.floor((distance / sp.stride) * sp.frames) % sp.frames : 0;
+  if (sp.fps && sp.pingpong && sp.frames > 2) {
+    const i = Math.floor(time * sp.fps) % (2 * sp.frames - 2);
+    return i < sp.frames ? i : 2 * sp.frames - 2 - i;
+  }
   if (sp.fps) return Math.floor(time * sp.fps) % sp.frames;
   return 0;
 }

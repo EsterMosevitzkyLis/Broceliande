@@ -353,7 +353,7 @@ export function drawSpriteEnemy(ctx, e, hit, lunging, anim = 0) {
   const facing = e.facing ?? 1;
   const size = r / t.radius;
   const y = feet;
-  const frame = spriteFrame(sp, { moving: isWalking(e), distance: e.stride ?? 0 });
+  const frame = spriteFrame(sp, { moving: isWalking(e), distance: e.stride ?? 0, time: anim + (e.id ?? 0) * 0.37 }); // a loop (a wingbeat) out of step with its kind
   const state = enemyMotionState(e, t, sp, anim);
   let m;
   if (e.sunk > 0) { // rising out of the mire: below the ground line, cut off there
@@ -364,7 +364,8 @@ export function drawSpriteEnemy(ctx, e, hit, lunging, anim = 0) {
     m = drawMovingSprite(ctx, sp, frame, e.x, y, t.flying ? 'flyer' : 'walker', state, { facing, size, tints });
   }
   const x = e.x + m.dx;
-  const eye = grim && !dying && C.SPRITE_EYES[t.sprite];
+  const eyes = C.SPRITE_EYES[t.sprite];
+  const eye = grim && !dying && (Array.isArray(eyes) ? eyes[frame] : eyes);
   if (!eye) return;
   // The eye's frame px, through the same anchor, flip and scale as the sprite (upright: a tilt
   // moves it a little, the glow is wide enough to cover that).

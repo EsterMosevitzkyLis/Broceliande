@@ -615,7 +615,7 @@ export const GROUND_TEXTURE = {
 export const SPRITE_HIT_FLASH = 'rgba(255, 236, 236, 0.5)';    // a hit's flash over the sprite
 export const SPRITE_STRIKE_FLASH = 'rgba(244, 240, 255, 0.85)'; // a Druid strike's white flash
 export const SPRITE_GRIM_TINT = 'rgba(28, 8, 12, 0.42)';        // a Grim drawn from its base type's sprite: darker
-export const SPRITE_EYES = { wolfWalk: { x: 48, y: 7 }, bearWalk: { x: 62, y: 13 }, stirge1: { x: 39, y: 12 } }; // by sprite id, px in the frame: where a Grim's red eye glow sits
+export const SPRITE_EYES = { wolfWalk: { x: 48, y: 7 }, bearWalk: { x: 62, y: 13 }, stirge1: { x: 39, y: 12 }, stirgeFlight: [{ x: 45, y: 14 }, { x: 41, y: 12 }, { x: 37, y: 10 }] }; // by sprite id, px in the frame (or one per frame): where a Grim's red eye glow sits
 export const ELDER_SQUIRREL_SCALE = 1.3;  // an Elder Squirrel (Burrowcall) is drawn this much larger (drawing only; never a sprite)
 export const SPRITE_ELDER_TINT = 'rgba(214, 210, 202, 0.62)';  // an Elder Squirrel drawn from the Squirrel's sprite: silver
 export const SPRITE_PYLON_FLASH = 'rgba(232, 238, 246, 0.7)';  // a relic pylon's sprite just hit: pale
@@ -918,7 +918,7 @@ export function applyData(t, maps = {}, backgrounds = {}) {
 
   // Hand-drawn sprites (sprites.js): the anchor defaults to the frame's bottom centre.
   SPRITES = byId(t.sprites, (r) => ({ file: r.file, frames: r.frames, frameW: r.frameW, frameH: r.frameH, scale: r.scale ?? 1,
-    anchorX: r.anchorX ?? r.frameW / 2, anchorY: r.anchorY ?? r.frameH, stride: r.stride ?? null, fps: r.fps ?? null, facing: r.facing === 'left' ? -1 : 1,
+    anchorX: r.anchorX ?? r.frameW / 2, anchorY: r.anchorY ?? r.frameH, stride: r.stride ?? null, fps: r.fps ?? null, pingpong: r.loop === 'pingpong', facing: r.facing === 'left' ? -1 : 1,
     pivotX: r.pivotX ?? null, pivotY: r.pivotY ?? null, motion: r.motion ?? null }));
   ART = byId(t.art ?? [], (r) => {
     const a = { sprite: r.sprite ?? null, tint: r.tint ?? null, sprites: {}, tints: {} };

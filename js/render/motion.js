@@ -38,7 +38,8 @@ const ease = (t) => t * t * (3 - 2 * t);
 
 // The motion of a sprite with profile `profile` in state s, all optional:
 //   time (s, any clock), seed (spreads things of one kind out of step), facing (±1),
-//   moving, distance (px walked), walkFrames (it has its own walk frames),
+//   moving, distance (px walked), walkFrames (it has its own walk frames), loopFrames (its own loop,
+//   a wingbeat: the code flutter stops),
 //   windup (0 … 1 through an attack's wind-up), strikeAge (s since the blow or bite landed), heavy
 //   (a boss or mini-boss), castAge (s since a cast), hitAge (s since hit), death (0 … 1 of dying),
 //   aim (rad, a turret's), fireAge (s since it fired)
@@ -97,7 +98,7 @@ export function spriteMotion(profile, s = {}) {
     }
     case 'flyer':
       amb.dy -= M.HOVER_BOB * Math.sin((t * TAU) / M.HOVER_PERIOD);
-      amb.dy -= M.FLUTTER * (Math.sin(t * TAU * M.FLUTTER_RATE) > 0 ? 1 : 0);
+      if (!s.loopFrames) amb.dy -= M.FLUTTER * (Math.sin(t * TAU * M.FLUTTER_RATE) > 0 ? 1 : 0);
       attack();
       hit();
       death(false);
@@ -174,7 +175,7 @@ export function prepareMotion() {
 // Draws frame `frame` of sp with its anchor at (x, y), moved by its profile (profileOf(sp, usual))
 // in state s; opts as for drawSprite (facing, tints, multiply, keys, size). Returns the motion.
 export function drawMovingSprite(ctx, sp, frame, x, y, usual, s, opts = {}) {
-  const m = spriteMotion(profileOf(sp, usual), { facing: opts.facing, ...s });
+  const m = spriteMotion(profileOf(sp, usual), { facing: opts.facing, loopFrames: sp.frames > 1 && !!sp.fps, ...s });
   drawSprite(ctx, sp, frame, x + m.dx, y + m.dy, { ...opts, tilt: m.tilt, dissolve: m.dissolve, ground: m.sink ? y : null });
   return m;
 }

@@ -75,6 +75,7 @@ export function validateTables(t, problems, maps = {}) {
   for (const r of t.sprites) {
     for (const c of ['frames', 'frameW', 'frameH', 'scale', 'stride', 'fps']) if (r[c] !== undefined && !(r[c] > 0)) err('sprites', r, c, 'must be above 0');
     if (r.stride !== undefined && r.fps !== undefined) err('sprites', r, 'fps', 'give stride (a mover) or fps (a loop), not both');
+    if (r.loop !== undefined && r.loop !== 'pingpong') err('sprites', r, 'loop', 'loop must be blank (forward) or pingpong');
     if (!['left', 'right'].includes(r.facing)) err('sprites', r, 'facing', 'facing must be left or right');
     // Pixel scale policy (docs/ART_GUIDE.md): world art is drawn 1:1, one art pixel per world pixel.
     if (r.scale !== undefined && r.scale !== 1) warn('sprites', r, 'scale', `${r.id}: scale is ${r.scale}, but world art is drawn 1:1 (scale 1); redraw it at the size it should show`);
