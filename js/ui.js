@@ -1697,7 +1697,8 @@ function updateDebugPanel(el, game, clock, view, layoutLines, scene) {
   const speed = clock.paused ? `PAUSED (×${clock.speed})` : `×${clock.speed}`;
   const a = game.action;
   const target = a.state === ActionState.TRAVELLING ? `→ ${a.target.kind} #${a.target.index}`
-    : a.state === ActionState.SUMMON_PLACEMENT ? a.target : `#${a.target}`;
+    : a.state === ActionState.SUMMON_PLACEMENT ? a.target
+      : a.state === ActionState.BECKONING ? `${a.target ? a.target.kind : 'potion'}${a.target?.appeared ? ' (appeared)' : ''}` : `#${a.target}`;
   const action = a.target === null ? a.state : `${a.state} ${target} ${a.elapsed.toFixed(1)}/${a.duration.toFixed(1)} s`;
   const stepLines = [];
   if (isStepMode(game)) {

@@ -24,12 +24,16 @@ export const PrepMode = Object.freeze({
 // Step-mode Prep uses only IDLE and TRAVELLING (M1b §5.7). In Combat the Druid is only IDLE or
 // SUMMON_PLACEMENT and never leaves his main position (M1i §2.2): Bough Doubles do the building
 // and upgrading, and SUMMON_PLACEMENT with target 'double' is their targeting mode.
+// BECKONING (A7): his summoning move, 4 MOTION_BECKON_STEP steps in game time, as he summons or
+// uses a potion. target: the summon paid for and coming (it appears after BECKON_SUMMON_STEP
+// steps), or null (a potion). He is busy throughout: no strike, summon or potion.
 export const ActionState = Object.freeze({
   IDLE: 'IDLE',
   SEARCHING: 'SEARCHING',
   BUILDING: 'BUILDING',
   TRAVELLING: 'TRAVELLING',
   SUMMON_PLACEMENT: 'SUMMON_PLACEMENT',
+  BECKONING: 'BECKONING',
 });
 
 // Which game states each action state is allowed in (§7.2).
@@ -39,6 +43,7 @@ export const ACTION_ALLOWED_IN = Object.freeze({
   [ActionState.BUILDING]: [GameState.PREP],
   [ActionState.TRAVELLING]: [GameState.PREP],
   [ActionState.SUMMON_PLACEMENT]: [GameState.COMBAT],
+  [ActionState.BECKONING]: [GameState.PREP, GameState.COMBAT], // Prep: a potion's
 });
 
 // Wave sub-state within COMBAT (M2i §3.1): COUNTDOWN before wave 1, then WAVE and GAP in turn.

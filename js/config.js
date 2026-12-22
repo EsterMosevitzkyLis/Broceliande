@@ -618,6 +618,7 @@ export const SPRITE_GRIM_TINT = 'rgba(28, 8, 12, 0.42)';        // a Grim drawn 
 // The Druid's staff tip in his still sprite (druidStill), frame px: where the Beckoning's placeholder glow sits.
 export const DRUID_STAFF_TIP = { x: 23, y: 2 };
 export const BECKON_GLOW_COLOR = '190, 255, 170'; // r, g, b of that glow
+export const BECKON_MARKER = { radius: 20, alpha: 0.4, pulse: 0.15 }; // the faint ring where a summon is coming (its colour BECKON_GLOW_COLOR)
 export const SPRITE_EYES = { wolfWalk: { x: 48, y: 7 }, bearWalk: { x: 62, y: 13 }, stirge1: { x: 39, y: 12 }, stirgeFlight: [{ x: 45, y: 14 }, { x: 41, y: 12 }, { x: 37, y: 10 }] }; // by sprite id, px in the frame (or one per frame): where a Grim's red eye glow sits
 export const ELDER_SQUIRREL_SCALE = 1.3;  // an Elder Squirrel (Burrowcall) is drawn this much larger (drawing only; never a sprite)
 export const SPRITE_ELDER_TINT = 'rgba(214, 210, 202, 0.62)';  // an Elder Squirrel drawn from the Squirrel's sprite: silver
@@ -727,7 +728,7 @@ export let DROP_SCATTER_BASE, DROP_SCATTER_PER, DROP_SCATTER_MAX, DROP_MIN_GAP, 
 export let FLOATER_RISE_PX, FLOATER_TIME, FLOATER_STAGGER, FLOATER_STACK_PX;
 export let SWEEP_FLIGHT_TIME, SWEEP_STAGGER, SWEEP_END_MARGIN, SWEEP_END_SCALE, SWEEP_PULSE_TIME;
 export let ITEMS_PER_BATTLE, RARITY_WEIGHT_0, RARITY_WEIGHT_1, RARITY_WEIGHT_2, RARITY_WEIGHT_3, FIND_PATTERN_CHANCE, WORK_SPEED, SEARCH_MAIN_BONUS, BOUGH_REFUND_CHANCE;
-export let MASTER_VOLUME, SOUND_PITCH_JITTER, TIP_GAP; // TIP_GAP: s of play between two tutorial tips (js/tips.js) // MASTER_VOLUME: the Settings' master volume until the player moves it (js/settings.js)
+export let MASTER_VOLUME, SOUND_PITCH_JITTER, TIP_GAP, BECKON_SUMMON_STEP; // TIP_GAP: s of play between two tutorial tips (js/tips.js) // MASTER_VOLUME: the Settings' master volume until the player moves it (js/settings.js)
 export let GAME_TITLE, GAME_VERSION, CREDITS_BYLINE, ITCH_URL, ITCH_FEEDBACK_LINE, INTRO_TRIGGER; // title, menu and credits (js/frontEnd.js); ITCH_URL and INTRO_TRIGGER may be null
 export let TRADE_TAG_CHEAP, TRADE_TAG_PRICEY, GOLD_PER_VALUE, RESOURCE_SELL_FRACTION, ITEM_SELL_FRACTION, SHOP_PRICE_JITTER;
 export let ITEM_PRICE_R0, ITEM_PRICE_R1, ITEM_PRICE_R2, ITEM_PRICE_R3, PATTERN_PRICE_R0, PATTERN_PRICE_R1, PATTERN_PRICE_R2, PATTERN_PRICE_R3;
@@ -857,7 +858,7 @@ export function applyData(t, maps = {}, backgrounds = {}) {
     FLOATER_RISE_PX, FLOATER_TIME, FLOATER_STAGGER, FLOATER_STACK_PX,
     SWEEP_FLIGHT_TIME, SWEEP_STAGGER, SWEEP_END_MARGIN, SWEEP_END_SCALE, SWEEP_PULSE_TIME,
     ITEMS_PER_BATTLE, RARITY_WEIGHT_0, RARITY_WEIGHT_1, RARITY_WEIGHT_2, RARITY_WEIGHT_3, FIND_PATTERN_CHANCE, WORK_SPEED, SEARCH_MAIN_BONUS, BOUGH_REFUND_CHANCE,
-    MASTER_VOLUME, SOUND_PITCH_JITTER, TIP_GAP,
+    MASTER_VOLUME, SOUND_PITCH_JITTER, TIP_GAP, BECKON_SUMMON_STEP,
     TRADE_TAG_CHEAP, TRADE_TAG_PRICEY, GOLD_PER_VALUE, RESOURCE_SELL_FRACTION, ITEM_SELL_FRACTION, SHOP_PRICE_JITTER,
     ITEM_PRICE_R0, ITEM_PRICE_R1, ITEM_PRICE_R2, ITEM_PRICE_R3, PATTERN_PRICE_R0, PATTERN_PRICE_R1, PATTERN_PRICE_R2, PATTERN_PRICE_R3,
     DIALOGUE_TYPE_SPEED, DIALOGUE_HOP_HEIGHT, DIALOGUE_HOP_TIME, DIALOGUE_DIM_BRIGHTNESS,

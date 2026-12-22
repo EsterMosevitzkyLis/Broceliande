@@ -14,7 +14,7 @@ import {
 import { turretRange, levelRange, maxLevel, turretMaxHp, isWallType, wallReach } from './entities/turret.js';
 import { drawBulwark, drawWall, drawWallHpBar, drawWallCrumble, drawThornPrick, drawWallPlacement } from './render/bulwark.js'; // M6d §2
 import { wallMaxHp } from './systems/wallSystem.js';
-import { druidDisplayPos, actionTargetPos, isTimedAction } from './systems/actionSystem.js';
+import { druidDisplayPos, actionTargetPos, isTimedAction, pendingSummon } from './systems/actionSystem.js';
 import { isBeingUpgraded, isDoubleTargeting, isDoubleTarget, doubleTargets, doubleStandPos, doubleJob } from './systems/doubleSystem.js';
 import { DoubleState } from './entities/boughDouble.js';
 import { isStepMode, routePreview } from './systems/stepSystem.js';
@@ -45,7 +45,6 @@ import { isDruidImmune, activeAuras } from './systems/potionSystem.js';
 import { drawPhoenixBurst, drawPhoenixWard, drawAuraRing, drawAuraPulse, drawConfusedStars, drawAimRing, drawFlask, drawPotionField, drawRootMarker } from './render/potions.js';
 import { isConfused, isRooted } from './systems/statusSystem.js';
 import { potionRow } from './potions.js';
-import { events } from './events.js';
 
 const HIT_FLASH_TIME = 0.15; // s of hit flash on the Druid (bite) or an enemy (pebble); visual only
 const PROGRESS_GAP = 12;     // px between the top of a location's footprint and its progress bar
@@ -350,6 +349,24 @@ export function createRenderer(canvas) {
       const drawGhost = { squirrel: drawSquirrelGhost, slowWisp: drawWispGhost }[game.action.target] ?? drawVultureGhost;
       drawGhost(ctx, view.pointer, performance.now() / 1000);
     }
+    // A7: a summon paid for and coming (the Druid's Beckoning): a faint ring where it will appear,
+    // on its slot for a Bough Double.
+    const coming = pendingSummon(game);
+    if (coming) {
+      const at = coming.kind === 'double' ? game.slots[coming.slotIndex] : coming;
+      const r = coming.kind === 'double' ? C.LOCATION_RADIUS : C.BECKON_MARKER.radius;
+      const a = C.BECKON_MARKER.alpha * (1 - C.BECKON_MARKER.pulse + C.BECKON_MARKER.pulse * Math.sin(game.action.elapsed * 20));
+      ctx.save();
+      ctx.strokeStyle = `rgba(${C.BECKON_GLOW_COLOR}, ${a})`;
+      ctx.fillStyle = `rgba(${C.BECKON_GLOW_COLOR}, ${a * 0.25})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.ellipse(at.x, at.y, r, r * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.restore(); // end of the shaken drawing
 
@@ -568,10 +585,7 @@ const ease = (t) => t * t * (3 - 2 * t);
 // facing the way he last walked or struck; at a search or a build he faces it (it is on his right).
 // Visual only: the walk is timed by the travel, idle and cast by the clock.
 // hitAge: s since he was last hit (his knock-back), on the animation clock anim.
-// The Beckoning (A7) starts as he summons (Q W E R: a summon placed, a Bough Double sent) or uses a
-// potion; a visual timing on the page clock, as the old cast lift's.
-const druidLook = { game: null, last: null, facing: 1, distance: 0, castAt: -Infinity };
-for (const name of ['summonPlaced', 'doubleSent', 'potionUsed']) events.on(name, () => { druidLook.castAt = performance.now() / 1000; });
+const druidLook = { game: null, last: null, facing: 1, distance: 0 };
 
 function druidMotion(game, pos, anim) {
   const m = druidLook;
@@ -594,7 +608,7 @@ function druidMotion(game, pos, anim) {
     return { action: 'walk', facing: m.facing, time: a.elapsed, distance: m.distance, hitAge };
   }
   if (a.state === ActionState.SEARCHING || a.state === ActionState.BUILDING) m.facing = 1;
-  if (now - m.castAt < 4 * C.MOTION.BECKON_STEP) return { action: 'beckon', facing: m.facing, time: now - m.castAt, hitAge };
+  if (a.state === ActionState.BECKONING) return { action: 'beckon', facing: m.facing, time: a.elapsed, hitAge }; // A7, in game time
   return { action: 'idle', facing: m.facing, time: now, hitAge };
 }
 

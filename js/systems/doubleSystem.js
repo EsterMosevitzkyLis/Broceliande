@@ -13,6 +13,7 @@ import { buildCost, buildTime, nextLevelStats, isDamaged, turretMaxHp } from '..
 import { createDouble, DoubleState } from '../entities/boughDouble.js';
 import { events } from '../events.js';
 import { addResourceFloaters } from '../effects.js';
+import { startBeckoning, pendingCount } from './actionSystem.js';
 
 const TIMER_EPSILON = 1e-9; // s, so 1/60 s steps reach the wisp and job times on time
 
@@ -74,7 +75,7 @@ export function doubleJob(game, slotIndex, turretType = null) {
 // valid target. (The Druid being busy is checked with the other summons.)
 export function doubleAvailability(game) {
   const max = game.stats['double.max']; // effective (M2e, Twin-root Ferrule)
-  if (game.doubles.length >= max) {
+  if (game.doubles.length + pendingCount(game, 'double') >= max) {
     return { available: false, reason: `${max} Bough Doubles already working` };
   }
   if (!canAfford(game.resources, C.BOUGH_DOUBLE_COST)) return { available: false, reason: 'Not enough Boughs' };
@@ -87,17 +88,23 @@ export function doubleAvailability(game) {
 // wall: a Scale Bulwark's wall placement (M6d §2.4), chosen before the job is confirmed.
 export function startDoubleJob(game, slotIndex, turretType = null, wall = null) {
   if (game.state !== GameState.COMBAT || !isDoubleTargeting(game)) return false;
-  if (!isDoubleTarget(game, slotIndex) || game.doubles.length >= game.stats['double.max']) return false;
+  if (!isDoubleTarget(game, slotIndex) || game.doubles.length + pendingCount(game, 'double') >= game.stats['double.max']) return false;
   const job = doubleJob(game, slotIndex, turretType);
   if (!job || !canAfford(game.resources, job.cost)) return false;
   deduct(game.resources, job.cost);
   game.doubleStats.boughsSpent += job.cost.boughs;
-  game.doubles.push(createDouble(game.nextEntityId++, {
-    slotIndex, job: job.job, turretType: job.turretType, toLevel: job.toLevel, duration: job.time, paid: job.cost, wall: job.job === 'build' ? wall : null,
-  }));
+  // A7: he beckons it; it appears after BECKON_SUMMON_STEP steps (sendDouble) and sets off.
   game.action = { state: ActionState.IDLE, target: null, elapsed: 0, duration: 0 };
-  events.emit('doubleSent', { slotIndex }); // A7: the Druid's Beckoning
-  return true;
+  return startBeckoning(game, { kind: 'double', slotIndex, job, wall: job.job === 'build' ? wall : null });
+}
+
+// The Beckoning's moment (A7): the Double paid for at the click appears and sets off on its job.
+export function sendDouble(game, p) {
+  const { slotIndex, job, wall } = p;
+  game.doubles.push(createDouble(game.nextEntityId++, {
+    slotIndex, job: job.job, turretType: job.turretType, toLevel: job.toLevel, duration: job.time, paid: job.cost, wall,
+  }));
+  events.emit('doubleSent', { slotIndex });
 }
 
 // Where a Double stands: beside its target, like the Druid did (DRUID_ACTION_OFFSET).

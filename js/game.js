@@ -316,6 +316,7 @@ export function beginEnding(game, result) {
   game.endElapsed = 0;
   game.projectiles = [];
   if (game.action.state === ActionState.SUMMON_PLACEMENT) game.action = createIdleAction();
+  if (game.action.state === ActionState.BECKONING) game.action = createIdleAction(); // A7: a summon still coming never appears (not refunded)
   if (result === GameState.VICTORY) startSweep(game); // M2d §2: the field's drops fly to the HUD
 }
 

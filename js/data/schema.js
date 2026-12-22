@@ -20,6 +20,7 @@ export const MOTION_KEYS = ['TILT_MAX', 'TILT_STEPS', 'IDLE_BREATH', 'IDLE_PERIO
 
 // Global settings: key → type. Every key must have a row.
 export const GLOBAL_TYPES = {
+  BECKON_SUMMON_STEP: 'number',
   PREP_DURATION: 'number', END_DELAY: 'number',
   STEP_PX: 'number', TRAVEL_TWEEN_TIME: 'number',
   ENEMY_WANDER_SPEED: 'number', ENEMY_WANDER_INTERVAL: 'list', ENEMY_SIDESTEP_SPEED: 'number',

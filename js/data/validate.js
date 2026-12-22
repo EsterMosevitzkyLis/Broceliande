@@ -427,6 +427,8 @@ export function validateTables(t, problems, maps = {}) {
     if (!t.potions.some((r) => r.id === id && r.tier === tier)) err('globals', knownAtStart, 'value', `POTION_RECIPES_KNOWN: "${k}" is not a potion:tier of the potions tab`);
   }
   // Belt slot odds (§3.1): chances of 2, 3, 4, 5 slots, none negative, not all 0.
+  const summonStep = t.globals.find((x) => x.key === 'BECKON_SUMMON_STEP');
+  if (summonStep && !(Number(summonStep.value) >= 0 && Number(summonStep.value) <= 4)) err('globals', summonStep, 'value', 'BECKON_SUMMON_STEP: 0 to 4 (the Beckoning has 4 steps)');
   for (const g of t.globals.filter((x) => /^BELT_SLOT_ODDS_R\d$/.test(x.key))) {
     if (!Array.isArray(g.value) || g.value.length !== 4 || g.value.some((n) => n < 0) || !g.value.some((n) => n > 0)) {
       err('globals', g, 'value', `${g.key} must be 4 chances (of 2, 3, 4, 5 slots), 0 or more, not all 0`);

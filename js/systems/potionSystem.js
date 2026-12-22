@@ -16,7 +16,8 @@
 //     only for drawing). All effects end with the battle.
 
 import * as C from '../config.js';
-import { GameState } from '../states.js';
+import { GameState, ActionState } from '../states.js';
+import { startBeckoning } from './actionSystem.js';
 import { events } from '../events.js';
 import { addFloatingText } from '../effects.js';
 import { resolveStats } from '../stats.js';
@@ -47,6 +48,7 @@ export function potionUseBlocker(game, slot) {
   if (!key) return 'Empty slot';
   const p = potionRow(key);
   if (game.state !== GameState.PREP && game.state !== GameState.COMBAT) return 'Not now';
+  if (game.action?.state === ActionState.BECKONING) return 'Busy'; // A7: mid-Beckoning
   if (p.use === 'auto') return 'Used by itself when needed';
   if (!isPotionWorking(key)) return 'Not in the game yet';
   if (p.use === 'prepOnly' && game.state === GameState.COMBAT) return 'Only in Prep';
@@ -157,7 +159,15 @@ export function usePotion(game, slot) {
   }
   if (TIMED.includes(p.id) && effectDuration(p) > 0) startEffect(game, key);
   events.emit('potionUsed', { key, slot });
+  beckonForPotion(game);
   return true;
+}
+
+// A7: a potion used or thrown works at once, and he beckons (busy for the move) unless he is
+// searching, building or walking in Prep. Placing a summon ends.
+function beckonForPotion(game) {
+  const a = game.action.state;
+  if (a === ActionState.IDLE || a === ActionState.SUMMON_PLACEMENT) startBeckoning(game);
 }
 
 // Whether the slot holds a flask to throw (§4.4: it needs a spot, so a click or key starts aiming).
@@ -176,6 +186,7 @@ export function throwPotion(game, slot, at) {
   const from = { x: game.druidPos.x, y: game.druidPos.y - C.DRUID_RADIUS };
   game.flasks.push({ key, from, to: { x: at.x, y: at.y }, age: 0, flight: C.FLASK_FLIGHT_TIME });
   events.emit('potionUsed', { key, slot });
+  beckonForPotion(game);
   return true;
 }
 

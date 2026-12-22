@@ -12,7 +12,7 @@ import { createSquirrel } from '../entities/squirrel.js';
 import { createWisp } from '../entities/wisp.js';
 import { canVisit, stepCost, markerPos, legFootprints } from './stepSystem.js';
 import { buildCost, buildTime } from '../entities/turret.js';
-import { doubleAvailability } from './doubleSystem.js';
+import { doubleAvailability, sendDouble } from './doubleSystem.js';
 import { events } from '../events.js';
 import { addFloatingText } from '../effects.js';
 import { resolveHiddenSpot, revealNear } from './hiddenSpotSystem.js';
@@ -173,9 +173,10 @@ function shortfallReason(resources, cost) {
 export function summonAvailability(game, kind) {
   const s = SUMMONS[kind];
   if (game.state !== GameState.COMBAT) return { available: false, reason: '' };
+  if (isBeckoning(game)) return { available: false, reason: 'Busy' }; // A7: one move at a time
   if (s.targeted) return doubleAvailability(game);
   const max = summonMax(game, kind);
-  if (s.active(game).length >= max) return { available: false, reason: `${max} ${max === 1 ? s.name : s.plural} ${s.activeLabel ?? 'already active'}` };
+  if (s.active(game).length + pendingCount(game, kind) >= max) return { available: false, reason: `${max} ${max === 1 ? s.name : s.plural} ${s.activeLabel ?? 'already active'}` };
   if (!canAfford(game.resources, s.cost)) return { available: false, reason: shortfallReason(game.resources, s.cost) };
   return { available: true, reason: '' };
 }
@@ -201,24 +202,69 @@ export function exitSummonPlacement(game) {
   return true;
 }
 
-// Left-click on the battlefield in placement mode: the summon appears instantly and its
-// cost is deducted now (§7.5). Re-checked here in case things changed meanwhile.
+// Left-click on the battlefield in placement mode: its cost is deducted now (§7.5) and the Druid
+// beckons it (A7); it appears at that spot after BECKON_SUMMON_STEP steps (summonAppears).
+// Re-checked here in case things changed meanwhile.
 export function placeSummon(game, p) {
   if (game.action.state !== ActionState.SUMMON_PLACEMENT) return false;
   if (p.y < C.HUD_STRIP_HEIGHT) return false;
   const s = SUMMONS[game.action.target];
   if (s.targeted) return false; // a Bough Double starts a job on a target instead (startDoubleJob)
   game.action = createIdleAction();
-  if (s.active(game).length >= summonMax(game, s.kind) || !canAfford(game.resources, s.cost)) return false;
+  if (s.active(game).length + pendingCount(game, s.kind) >= summonMax(game, s.kind) || !canAfford(game.resources, s.cost)) return false;
   deduct(game.resources, s.cost);
+  return startBeckoning(game, { kind: s.kind, x: p.x, y: p.y });
+}
+
+// ---------------------------------------------------------------------------
+// The Beckoning (A7)
+// ---------------------------------------------------------------------------
+
+// He starts beckoning: a summon paid for (pending: { kind, x, y }, or a Bough Double's job, see
+// startDoubleJob) or a potion (null). 4 MOTION_BECKON_STEP steps; the summon appears after
+// BECKON_SUMMON_STEP of them. In Prep only a potion's (he isn't searching, building or walking then).
+export function startBeckoning(game, pending = null) {
+  return setAction(game, ActionState.BECKONING, pending, 4 * C.MOTION.BECKON_STEP);
+}
+
+export function isBeckoning(game) {
+  return game.action.state === ActionState.BECKONING;
+}
+
+// The summon coming now (paid, not yet appeared), or null.
+export function pendingSummon(game) {
+  const p = isBeckoning(game) ? game.action.target : null;
+  return p && !p.appeared ? p : null;
+}
+
+// A summon coming counts toward its cap from the click.
+export function pendingCount(game, kind) {
+  return pendingSummon(game)?.kind === kind ? 1 : 0;
+}
+
+// The summon appears, at the spot chosen at the click (a Bough Double: sendDouble).
+function summonAppears(game, p) {
+  p.appeared = true;
+  const s = SUMMONS[p.kind];
+  if (s.targeted) {
+    sendDouble(game, p);
+    return;
+  }
   const made = s.create(game.nextEntityId++, p.x, p.y, game.stats[`${s.kind}.duration`], game); // effective duration (M2e)
   // Potions §5: a Squirrel summoned while Burrowcall lasts is an Elder Squirrel, `amount` % faster for its life.
   const burrow = s.kind === 'squirrel' ? activeEffectRow(game, 'burrowcall') : null;
   if (burrow) made.elder = 1 + burrow.amount / 100;
   s.active(game).push(made);
   events.emit('summonPlaced', { kind: s.kind, x: p.x, y: p.y });
-  return true;
 }
+
+function updateBeckoning(game, a, dt) {
+  a.elapsed += dt;
+  const p = a.target;
+  if (p && !p.appeared && a.elapsed >= C.BECKON_SUMMON_STEP * C.MOTION.BECKON_STEP - TIMER_EPS) summonAppears(game, p);
+  if (a.elapsed >= a.duration - TIMER_EPS) game.action = createIdleAction();
+}
+const TIMER_EPS = 1e-9; // s
 
 // Esc / right-click step 3, Prep ending, Restart. Returns true if a timed action was cancelled.
 export function cancelAction(game) {
@@ -235,6 +281,10 @@ export function enforceActionAllowed(game) {
 
 export function updateAction(game, dt) {
   const a = game.action;
+  if (a.state === ActionState.BECKONING) {
+    updateBeckoning(game, a, dt);
+    return;
+  }
   if (a.state === ActionState.TRAVELLING) {
     a.elapsed += dt;
     if (a.elapsed >= a.duration) {
