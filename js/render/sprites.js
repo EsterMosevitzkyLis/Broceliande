@@ -9,7 +9,7 @@
 // only the ground shadow, 'body' everything but it.
 
 import * as C from '../config.js';
-import { spriteFor, spriteFrame } from '../sprites.js';
+import { spriteFor, spriteFrame, anchorXOf } from '../sprites.js';
 import { drawShadow } from './environment.js';
 import { EnemyState, AttackState } from '../entities/enemy.js';
 import { drawMovingSprite, reducedMotion } from './motion.js';
@@ -24,7 +24,7 @@ const scratches = new Map(); // "w x h" → a canvas the size of one frame, reus
 // world y it is cut off below (sinking into the ground), or null.
 export function drawSprite(ctx, sp, frame, x, y, { facing = 1, size = 1, tints = [], multiply = null, keys = null, tilt = 0, dissolve = 0, ground = null } = {}) {
   // The picture: its source, the frame's box in it and where the anchor lies in that box.
-  let pic = { src: sp.img, sx: frame * sp.frameW, w: sp.frameW, h: sp.frameH, ax: sp.anchorX, ay: sp.anchorY };
+  let pic = { src: sp.img, sx: frame * sp.frameW, w: sp.frameW, h: sp.frameH, ax: anchorXOf(sp, frame), ay: sp.anchorY };
   const step = tiltStep(tilt);
   if (step) {
     const t = tiltedFrame(sp, frame, step, { multiply, keys });
@@ -201,7 +201,7 @@ export function tiltedFrame(sp, frame, step, { multiply = null, keys = null } = 
     const srcKey = `${sp.file}|${sp.frameW}x${sp.frameH}|${frame}|big|${multiply}|${keys}`;
     if (!rotations.has(srcKey)) rotations.set(srcKey, upscaled(frameVariant(sp, frame, { multiply, keys }), sp.frameW, sp.frameH));
     const degrees = step * (C.MOTION.TILT_MAX / C.MOTION.TILT_STEPS) * sp.facing;
-    rotations.set(key, turned(rotations.get(srcKey), sp.frameW, sp.frameH, sp.anchorX, sp.anchorY, (degrees * Math.PI) / 180));
+    rotations.set(key, turned(rotations.get(srcKey), sp.frameW, sp.frameH, anchorXOf(sp, frame), sp.anchorY, (degrees * Math.PI) / 180));
   }
   return rotations.get(key);
 }
@@ -371,7 +371,7 @@ export function drawSpriteEnemy(ctx, e, hit, lunging, anim = 0) {
   // moves it a little, the glow is wide enough to cover that).
   const k = sp.scale * size;
   const dir = facing * sp.facing;
-  const ex = Math.round(x) + (eye.x + 0.5 - sp.anchorX) * k * dir;
+  const ex = Math.round(x) + (eye.x + 0.5 - anchorXOf(sp, frame)) * k * dir;
   const ey = Math.round(y + m.dy) + (eye.y + 0.5 - sp.anchorY) * k;
   const rad = 3.2 * k;
   ctx.save();

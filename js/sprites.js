@@ -50,6 +50,11 @@ export async function loadSpriteImages(rows, problems) {
   }));
 }
 
+// The anchor's x in frame `frame` (frameAnchorX, else anchorX for every frame).
+export function anchorXOf(sp, frame) {
+  return sp.frameAnchorX?.[frame] ?? sp.anchorX;
+}
+
 // Which frame to show (0-based). moving: it is walking now. distance: px it has walked (a mover's
 // frame follows it, `stride` px per full cycle, so the feet don't slide at any game speed; frame 1
 // is held while it stands). time: s (a loop at `fps`, forward, or there and back with pingpong:

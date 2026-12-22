@@ -232,7 +232,9 @@ export const TABS = {
     columns: {
       id: { type: 'id', required: true }, file: { type: 'text', required: true }, frames: { type: 'int', required: true },
       frameW: { type: 'number', required: true }, frameH: { type: 'number', required: true }, scale: { type: 'number' },
-      anchorX: { type: 'number' }, anchorY: { type: 'number' }, stride: { type: 'number' }, fps: { type: 'number' },
+      anchorX: { type: 'number' }, anchorY: { type: 'number' },
+      frameAnchorX: { type: 'text' }, // one anchorX per frame, separated by commas (a thing that shifts in its frames); blank: anchorX for all
+      stride: { type: 'number' }, fps: { type: 'number' },
       loop: { type: 'id' }, // a loop's frame order: blank forward (1-2-3-1), pingpong (1-2-3-2-1)
       facing: { type: 'id', required: true },
       pivotX: { type: 'number' }, pivotY: { type: 'number' }, // a turning part's turning point (a turret head), or where a head sits on a base
