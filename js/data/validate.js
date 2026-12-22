@@ -77,8 +77,8 @@ export function validateTables(t, problems, maps = {}) {
     if (r.stride !== undefined && r.fps !== undefined) err('sprites', r, 'fps', 'give stride (a mover) or fps (a loop), not both');
     if (r.loop !== undefined && r.loop !== 'pingpong') err('sprites', r, 'loop', 'loop must be blank (forward) or pingpong');
     if (r.frameAnchorX !== undefined) {
-      const xs = String(r.frameAnchorX).split(',').map((v) => Number(v.trim()));
-      if (xs.length !== r.frames || xs.some((v) => !Number.isFinite(v))) err('sprites', r, 'frameAnchorX', `give ${r.frames} numbers separated by commas, one per frame`);
+      const xs = String(r.frameAnchorX).split(/[\s,]+/).filter(Boolean).map(Number); // spaces (commas still read for now)
+      if (xs.length !== r.frames || xs.some((v) => !Number.isFinite(v))) err('sprites', r, 'frameAnchorX', `give ${r.frames} numbers separated by spaces, one per frame (e.g. 35 31 27)`);
     }
     if (!['left', 'right'].includes(r.facing)) err('sprites', r, 'facing', 'facing must be left or right');
     // Pixel scale policy (docs/ART_GUIDE.md): world art is drawn 1:1, one art pixel per world pixel.

@@ -919,7 +919,7 @@ export function applyData(t, maps = {}, backgrounds = {}) {
   // Hand-drawn sprites (sprites.js): the anchor defaults to the frame's bottom centre.
   SPRITES = byId(t.sprites, (r) => ({ file: r.file, frames: r.frames, frameW: r.frameW, frameH: r.frameH, scale: r.scale ?? 1,
     anchorX: r.anchorX ?? r.frameW / 2, anchorY: r.anchorY ?? r.frameH,
-    frameAnchorX: r.frameAnchorX !== undefined ? String(r.frameAnchorX).split(',').map((v) => Number(v.trim())) : null, stride: r.stride ?? null, fps: r.fps ?? null, pingpong: r.loop === 'pingpong', facing: r.facing === 'left' ? -1 : 1,
+    frameAnchorX: r.frameAnchorX !== undefined ? String(r.frameAnchorX).split(/[\s,]+/).filter(Boolean).map(Number) : null, stride: r.stride ?? null, fps: r.fps ?? null, pingpong: r.loop === 'pingpong', facing: r.facing === 'left' ? -1 : 1,
     pivotX: r.pivotX ?? null, pivotY: r.pivotY ?? null, motion: r.motion ?? null }));
   ART = byId(t.art ?? [], (r) => {
     const a = { sprite: r.sprite ?? null, tint: r.tint ?? null, sprites: {}, tints: {} };
