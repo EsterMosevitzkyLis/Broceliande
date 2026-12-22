@@ -86,7 +86,7 @@ The sprites tab's `motion` column picks a profile (blank: the usual one where th
 
 | Profile | Usual for | What it does |
 |---|---|---|
-| `walker` | creatures, the Druid | breathing at rest, a bob and a lean into the way it walks, an attack (a short lean back, then a lunge at the target; bosses and mini-bosses rise and lean further back and slam down harder), the Druid's cast lift, a 1 to 2 px knock-back with the hit flash, and on death it sinks a few pixels and dissolves in a pixel dither |
+| `walker` | creatures, the Druid | breathing at rest, a bob and a lean into the way it walks, an attack (a short lean back, then a lunge at the target; bosses and mini-bosses rise and lean further back and slam down harder), the Druid's Beckoning (see the Druid's rows below), a 1 to 2 px knock-back with the hit flash, and on death it sinks a few pixels and dissolves in a pixel dither |
 | `flyer` | the Stirge, the flying Vulture | a hovering bob with a quick wing-beat flutter, the attack lunge, the knock-back and the dissolve (the Vulture's swoop to its target stays as it is) |
 | `hopper` | the Squirrel, the map's Druid token | a hop on each stride as it runs, breathing at rest |
 | `pecker` | the landed Vulture | breathing, tipping forward on each peck |
@@ -203,7 +203,8 @@ the Squirrel's, in silver with a faint glow, at the same size.
 
 | Name (id) | Category | Region(s) | Art now | Sprite goes in | Frame | Visible | Facing | Anchor (frame px) | Main colours | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Druid (`druidStill`) | the Druid | all | `druidStill` | druid tab: `sprite`, `spriteIdle` ... `spriteDeath` | 73 x 104 | 51 x 104 | right | 39, 104 | #454a51, #454d56, #1c1c1c, #646973 | In battle only (Prep and Combat). The druid tab can name a sprite per action (`spriteIdle`, `spriteWalk`, `spriteStrike`, `spriteCast`, `spriteHit`, `spriteDeath`); until then the game moves the still frame. The procedural Druid is 45 x 80. |
+| Druid (`druidStill`) | the Druid | all | `druidStill` | druid tab: `sprite`, `spriteIdle` ... `spriteDeath` | 73 x 104 | 51 x 104 | right | 39, 104 | #454a51, #454d56, #1c1c1c, #646973 | In battle only (Prep and Combat). The druid tab can name a sprite per action (`spriteIdle`, `spriteWalk`, `spriteStrike`, `spriteBeckon`, `spriteHit`, `spriteDeath`); until then the game moves the still frame. The procedural Druid is 45 x 80. |
+| Druid, Beckoning | the Druid | all | procedural motion on `druidStill` (rise, lean back, staff-tip glow) | druid tab: `spriteBeckon` | 73 x 104 per frame, 2 frames (146 x 104 strip) | - | right | 39, 104 (as `druidStill`; `frameAnchorX` if his body shifts between the poses) | as `druidStill` | His summoning move, as he summons (Q W E R) or uses a potion: 0.8 s in 4 steps of 0.2 s (`MOTION_BECKON_STEP`). Frame 1: **arms half up**. Frame 2: **arms fully up**, staff raised (draw any glow at the tip into it). Played frame 1, frame 2, frame 1, then his still. With the strip the code rise, lean and glow stop; the summon's own effects stay. |
 | Bough Double (`double`) | summon | all | `druidStill` (tinted by the game) | - (the Druid's) | 73 x 104 | 51 x 104 | right | 39, 104 | #454a51, #454d56, #1c1c1c, #646973 | The Druid's sprite, brown and see-through. No art of its own needed. |
 | Vulture, landed (`vulture`) | summon | all | procedural | summons `sprite` (row `vulture`) | 66 x 45 | 62 x 41 | right | 34, 37 | #2f2019, #4a3326, #e9e2d2, #d98b80 | Pecks while landed. |
 | Vulture, flying | summon | all | procedural | summons `spriteFlying` (row `vulture`) | 66 x 38 | 62 x 34 | right | 34, 63 | #4a3326, #e9e2d2, #d98b80, #e3c15a | Flies 26 px up and dives; wings beat (code). |

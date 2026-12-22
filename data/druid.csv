@@ -13,6 +13,6 @@ sprite,druidStill,"His hand-drawn look in battle (Prep and Combat), for every ac
 spriteIdle,,"Standing still. Blank: sprite, breathing (MOTION_IDLE globals)"
 spriteWalk,,"Travelling between spots. Blank: sprite, with a bob and a lean into the travel direction (MOTION_WALK globals)"
 spriteStrike,,"His staff strike. Blank: sprite, leaning back then lunging at the target (MOTION_ATTACK globals)"
-spriteCast,,"Placing a summon or using or throwing a potion. Blank: sprite, with a short lift (MOTION_CAST globals)"
+spriteBeckon,,"The Beckoning, as he summons (Q W E R) or uses or throws a potion: a strip of 2 frames, 1 arms half up, 2 arms fully up, played 1, 2, 1, then his still, MOTION_BECKON_STEP s each. Same frame size and anchor as sprite. Blank: sprite, rising and leaning back with a staff-tip glow (MOTION_BECKON globals)"
 spriteHit,,"Just hit. Blank: sprite, with the hit flash and a small knock-back (MOTION_HIT globals)"
 spriteDeath,,"Falling at a Defeat (frames play over the fall). Blank: sprite, sinking and dissolving away (MOTION_DEATH_SINK)"

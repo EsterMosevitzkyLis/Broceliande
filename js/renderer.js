@@ -568,8 +568,10 @@ const ease = (t) => t * t * (3 - 2 * t);
 // facing the way he last walked or struck; at a search or a build he faces it (it is on his right).
 // Visual only: the walk is timed by the travel, idle and cast by the clock.
 // hitAge: s since he was last hit (his knock-back), on the animation clock anim.
+// The Beckoning (A7) starts as he summons (Q W E R: a summon placed, a Bough Double sent) or uses a
+// potion; a visual timing on the page clock, as the old cast lift's.
 const druidLook = { game: null, last: null, facing: 1, distance: 0, castAt: -Infinity };
-for (const name of ['summonPlaced', 'potionUsed']) events.on(name, () => { druidLook.castAt = performance.now() / 1000; });
+for (const name of ['summonPlaced', 'doubleSent', 'potionUsed']) events.on(name, () => { druidLook.castAt = performance.now() / 1000; });
 
 function druidMotion(game, pos, anim) {
   const m = druidLook;
@@ -592,7 +594,7 @@ function druidMotion(game, pos, anim) {
     return { action: 'walk', facing: m.facing, time: a.elapsed, distance: m.distance, hitAge };
   }
   if (a.state === ActionState.SEARCHING || a.state === ActionState.BUILDING) m.facing = 1;
-  if (now - m.castAt < C.MOTION.CAST_TIME) return { action: 'cast', facing: m.facing, time: now - m.castAt, hitAge };
+  if (now - m.castAt < 4 * C.MOTION.BECKON_STEP) return { action: 'beckon', facing: m.facing, time: now - m.castAt, hitAge };
   return { action: 'idle', facing: m.facing, time: now, hitAge };
 }
 

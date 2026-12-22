@@ -4,10 +4,10 @@
 import * as C from '../config.js';
 import { drawShadow } from './environment.js';
 import { hiResCanvas, pixelRatio } from './resolution.js';
-import { drawSprite } from './sprites.js';
+import { drawSprite, tiltStep } from './sprites.js';
 import { drawMovingSprite } from './motion.js';
 import { withTurretSprite } from './turretSprites.js';
-import { featureLook, spotOval, spriteFor, spriteFrame, artSprite } from '../sprites.js';
+import { featureLook, spotOval, spriteFor, spriteFrame, artSprite, anchorXOf } from '../sprites.js';
 import { resourceBitmap, resourceBitmaps } from './resourceIcons.js';
 import { AttackState } from '../entities/enemy.js';
 
@@ -296,7 +296,7 @@ export function drawDruid(ctx, x, y, hurt, defeat = 0, pose = DRUID_REST_POSE, l
 
 // The Druid in battle (Prep and Combat): his hand-drawn sprite when the druid tab names one
 // (C.DRUID_SPRITES), else the procedural drawDruid. motion (renderer.js druidMotion): { action:
-// 'idle' | 'walk' | 'strike' | 'cast', facing +/-1, time: s into it (the walk, the strike, the cast;
+// 'idle' | 'walk' | 'strike' | 'beckon', facing +/-1, time: s into it (the walk, the strike, the Beckoning;
 // any clock for idle), distance: px walked, windup (0 … 1) / strikeAge (s since the swing began) in a
 // strike, hitAge: s since he was last hit }. An action's own sprite plays its frames; one without
 // uses the base sprite moved by its motion profile (render/motion.js, usually walker). hurt: the hit
@@ -304,7 +304,8 @@ export function drawDruid(ctx, x, y, hurt, defeat = 0, pose = DRUID_REST_POSE, l
 // dissolves away. look: a tinted Double (drawDruid).
 export function drawBattleDruid(ctx, x, y, { hurt = false, defeat = 0, pose = DRUID_REST_POSE, motion = {}, look = null } = {}) {
   const S = C.DRUID_SPRITES ?? {};
-  const action = defeat > 0 ? 'death' : hurt && spriteFor(S.hit) ? 'hit' : motion.action ?? 'idle';
+  let action = defeat > 0 ? 'death' : hurt && spriteFor(S.hit) ? 'hit' : motion.action ?? 'idle';
+  if (action === 'beckon' && beckonStep(motion.time) > 2) action = 'idle'; // step 4: back to his still
   const own = spriteFor(S[action]);
   const sp = own ?? spriteFor(S.base);
   if (!sp) {
@@ -332,16 +333,54 @@ function drawSpriteDruid(ctx, x, y, sp, own, action, flash, defeat, motion) {
   if (own) {
     const frame = action === 'death'
       ? Math.min(sp.frames - 1, Math.floor(defeat * sp.frames))
-      : spriteFrame(sp, { moving: action === 'walk', distance: motion.distance ?? 0, time: t });
+      : action === 'beckon' ? Math.min(sp.frames - 1, BECKON_FRAMES[beckonStep(t)]) // his drawn poses: no code rise, lean or glow
+        : spriteFrame(sp, { moving: action === 'walk', distance: motion.distance ?? 0, time: t });
     drawSprite(ctx, sp, frame, x, feet, { facing, tints });
     return;
   }
   const strike = action === 'strike';
-  drawMovingSprite(ctx, sp, 0, x, feet, 'walker', {
+  const beckon = action === 'beckon' ? BECKON_POSES[beckonStep(t)] : 0;
+  const m = drawMovingSprite(ctx, sp, 0, x, feet, 'walker', {
     time: t, moving: action === 'walk', distance: motion.distance ?? 0,
     windup: strike ? motion.windup : null, strikeAge: strike ? motion.strikeAge : null,
-    castAge: action === 'cast' ? t : null, hitAge: motion.hitAge, death: defeat,
+    beckon, hitAge: motion.hitAge, death: defeat,
   }, { facing, tints });
+  if (action === 'beckon') drawBeckonGlow(ctx, sp, x + m.dx, feet + m.dy, m.tilt, facing, t);
+}
+
+// The Beckoning (A7): 4 steps of MOTION_BECKON_STEP s, arms half up, fully up, half up, then his still.
+// With the druid tab's spriteBeckon (frame 0 arms half up, 1 fully up) the steps show its frames;
+// without, his still rises and leans back by the pose (0 … 1) and a glow grows at the staff tip in
+// step 2 and fades in step 3.
+const BECKON_FRAMES = [0, 1, 0];
+const BECKON_POSES = [0.5, 1, 0.5, 0];
+const beckonStep = (t) => Math.max(0, Math.min(3, Math.floor((t ?? 0) / C.MOTION.BECKON_STEP)));
+
+function drawBeckonGlow(ctx, sp, x, y, tilt, facing, t) {
+  const step = beckonStep(t);
+  const into = (t - step * C.MOTION.BECKON_STEP) / C.MOTION.BECKON_STEP;
+  const k = step === 1 ? into : step === 2 ? 1 - into : 0;
+  if (!(k > 0)) return;
+  // The tip through his anchor, flip and (snapped) tilt, as drawSprite turns him.
+  const dir = facing * sp.facing;
+  const a = ((tiltStep(tilt) * C.MOTION.TILT_MAX) / C.MOTION.TILT_STEPS) * (Math.PI / 180) * facing;
+  const ox = (C.DRUID_STAFF_TIP.x + 0.5 - anchorXOf(sp, 0)) * sp.scale * dir;
+  const oy = (C.DRUID_STAFF_TIP.y + 0.5 - sp.anchorY) * sp.scale;
+  const gx = Math.round(x) + ox * Math.cos(a) - oy * Math.sin(a);
+  const gy = Math.round(y) + ox * Math.sin(a) + oy * Math.cos(a);
+  const r = C.MOTION.BECKON_GLOW * k;
+  if (r < 1) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter'; // a light, brightening what is under it
+  const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, r);
+  g.addColorStop(0, `rgba(255, 255, 240, ${Math.min(1, 0.6 + 0.4 * k)})`);
+  g.addColorStop(0.35, `rgba(${C.BECKON_GLOW_COLOR}, ${0.4 + 0.5 * k})`);
+  g.addColorStop(1, `rgba(${C.BECKON_GLOW_COLOR}, 0)`);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(gx, gy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 
 // The tinted Druid is drawn on scratch canvases: his normal drawing (also kept as the outline

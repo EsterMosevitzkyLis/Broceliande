@@ -192,8 +192,10 @@ MOTION_HIT_KNOCK,2,"TUNING - px a creature, a summon or the Druid is knocked bac
 MOTION_HIT_TIME,0.15,TUNING - s of that knock-back
 MOTION_DEATH_SINK,4,TUNING - px a dying creature sinks into the ground while it dissolves
 MOTION_DEATH_TIME,0.6,TUNING - s of a creature dissolving away (the Druid falls over his Defeat time)
-MOTION_CAST_LIFT,4,TUNING - px the Druid lifts as he places a summon or uses a potion
-MOTION_CAST_TIME,0.35,TUNING - s of that lift
+MOTION_BECKON_STEP,0.2,"TUNING - s per step of the Druid's Beckoning as he summons or uses a potion, 4 steps: arms half up, arms fully up, arms half up, back to his still"
+MOTION_BECKON_RISE,3,"TUNING - px he rises with arms fully up (half that, rounded, with arms half up). Only while the druid tab has no spriteBeckon"
+MOTION_BECKON_TILT,4,"TUNING - degrees he leans back with arms fully up (half that with arms half up, snapped to a prepared tilt). Only while the druid tab has no spriteBeckon"
+MOTION_BECKON_GLOW,16,"TUNING - px radius of the staff-tip glow at its brightest, growing with arms fully up and fading with arms half up again. Only while the druid tab has no spriteBeckon"
 MOTION_HOVER_BOB,2,TUNING - px a flyer drifts up and down as it hovers (flyer)
 MOTION_HOVER_PERIOD,1.2,TUNING - s per hover bob
 MOTION_FLUTTER,1,TUNING - px of the quick wing-beat flutter on top of it

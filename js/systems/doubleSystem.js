@@ -96,6 +96,7 @@ export function startDoubleJob(game, slotIndex, turretType = null, wall = null) 
     slotIndex, job: job.job, turretType: job.turretType, toLevel: job.toLevel, duration: job.time, paid: job.cost, wall: job.job === 'build' ? wall : null,
   }));
   game.action = { state: ActionState.IDLE, target: null, elapsed: 0, duration: 0 };
+  events.emit('doubleSent', { slotIndex }); // A7: the Druid's Beckoning
   return true;
 }
 

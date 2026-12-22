@@ -12,7 +12,7 @@
 export const MOTION_KEYS = ['TILT_MAX', 'TILT_STEPS', 'IDLE_BREATH', 'IDLE_PERIOD', 'WALK_BOB', 'WALK_STEP', 'WALK_LEAN',
   'ATTACK_WINDUP', 'ATTACK_BACK', 'ATTACK_LUNGE', 'ATTACK_TIME', 'ATTACK_TILT',
   'BOSS_RISE', 'BOSS_BACK', 'BOSS_TILT', 'BOSS_SLAM', 'BOSS_SLAM_DROP', 'BOSS_SLAM_TIME',
-  'HIT_KNOCK', 'HIT_TIME', 'DEATH_SINK', 'DEATH_TIME', 'CAST_LIFT', 'CAST_TIME',
+  'HIT_KNOCK', 'HIT_TIME', 'DEATH_SINK', 'DEATH_TIME', 'BECKON_STEP', 'BECKON_RISE', 'BECKON_TILT', 'BECKON_GLOW',
   'HOVER_BOB', 'HOVER_PERIOD', 'FLUTTER', 'FLUTTER_RATE', 'HOP', 'HOP_STEP', 'PECK_TILT', 'PECK_TIME',
   'FLOAT_BOB', 'FLOAT_PERIOD', 'FLOAT_DRIFT', 'FLOAT_DRIFT_PERIOD', 'RECOIL', 'HEAD_KICK', 'RECOIL_TIME',
   'SPIN_SPEED', 'JAW_DROP', 'JAW_TIME', 'SCENE_BREATH', 'SCENE_PERIOD', 'SCENE_SHIFT', 'SCENE_SHIFT_PERIOD',
@@ -78,7 +78,7 @@ export const DRUID_KEYS = {
   regenAmount: 'number', regenInterval: 'number',
   // His hand-drawn look in battle: sprite (sprites tab id) for every action, and one per action
   // (blank: sprite, with a small code motion). Blank sprite: drawn procedurally.
-  sprite: 'sprite', spriteIdle: 'sprite', spriteWalk: 'sprite', spriteStrike: 'sprite', spriteCast: 'sprite', spriteHit: 'sprite', spriteDeath: 'sprite',
+  sprite: 'sprite', spriteIdle: 'sprite', spriteWalk: 'sprite', spriteStrike: 'sprite', spriteBeckon: 'sprite', spriteHit: 'sprite', spriteDeath: 'sprite',
 };
 
 const COST = { type: 'int' }; // cost_<resource> columns

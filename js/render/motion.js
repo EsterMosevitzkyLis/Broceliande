@@ -11,7 +11,7 @@
 // Profiles:
 //   still   nothing (scenery, search spots)
 //   walker  creatures and the Druid: breathing at rest, a walk bob and a lean, an attack (lean back,
-//           then a lunge; a boss or mini-boss rises and slams), a cast lift, a hit knock-back, death
+//           then a lunge; a boss or mini-boss rises and slams), the Druid's Beckoning (rising and leaning back), a hit knock-back, death
 //   flyer   the Stirge, the flying Vulture: a hovering bob with a wing-beat flutter; attack, hit, death
 //   hopper  the Squirrel, the map token: a hop as it runs, breathing at rest; hit, death
 //   pecker  the landed Vulture: breathing, tipping forward on each peck; hit
@@ -41,7 +41,7 @@ const ease = (t) => t * t * (3 - 2 * t);
 //   moving, distance (px walked), walkFrames (it has its own walk frames), loopFrames (its own loop,
 //   a wingbeat: the code flutter stops),
 //   windup (0 … 1 through an attack's wind-up), strikeAge (s since the blow or bite landed), heavy
-//   (a boss or mini-boss), castAge (s since a cast), hitAge (s since hit), death (0 … 1 of dying),
+//   (a boss or mini-boss), beckon (0 … 1: the Druid's arms half or fully up), hitAge (s since hit), death (0 … 1 of dying),
 //   aim (rad, a turret's), fireAge (s since it fired)
 // → { dx, dy (whole px), tilt (degrees, + leans toward where it faces), dissolve (0 … 1), sink
 //   (it is going into the ground: clip at its feet), angle (rad, a spin), kick (px back along aim) }.
@@ -88,10 +88,13 @@ export function spriteMotion(profile, s = {}) {
           amb.dy -= M.WALK_BOB * Math.abs(Math.sin((Math.PI * (s.distance ?? 0)) / M.WALK_STEP));
           amb.tilt += M.WALK_LEAN;
         }
-      } else if (!attacking) {
+      } else if (!attacking && !(s.beckon > 0)) {
         rest(M.IDLE_BREATH, M.IDLE_PERIOD);
       }
-      if (s.castAge >= 0 && s.castAge < M.CAST_TIME) act.dy -= M.CAST_LIFT * Math.sin((Math.PI * s.castAge) / M.CAST_TIME);
+      if (s.beckon > 0) { // the Beckoning: whole px up and a lean back, held through each step
+        act.dy -= Math.round(M.BECKON_RISE * s.beckon);
+        act.tilt -= M.BECKON_TILT * s.beckon;
+      }
       hit();
       death(true);
       break;

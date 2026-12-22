@@ -88,6 +88,13 @@ export function validateTables(t, problems, maps = {}) {
   // druid: his sprite keys name known sprites.
   for (const r of t.druid) {
     if (DRUID_KEYS[r.key] === 'sprite' && r.value !== undefined && !sprites.has(r.value)) err('druid', r, 'value', `${r.key}: unknown sprite "${r.value}"`);
+    // The Beckoning's strip (A7): 2 frames, arms half up and fully up, the size of his still.
+    if (r.key === 'spriteBeckon' && r.value !== undefined && sprites.has(r.value)) {
+      const b = t.sprites.find((s) => s.id === r.value);
+      const still = t.sprites.find((s) => s.id === t.druid.find((d) => d.key === 'sprite')?.value);
+      if (b.frames !== 2) warn('druid', r, 'value', `spriteBeckon ${r.value} has ${b.frames} frames, expected 2 (arms half up, arms fully up)`);
+      if (still && (b.frameW !== still.frameW || b.frameH !== still.frameH)) warn('druid', r, 'value', `spriteBeckon ${r.value} is ${b.frameW} x ${b.frameH}, his still is ${still.frameW} x ${still.frameH}`);
+    }
   }
   // decor: sprite_<region> columns name known regions and sprites (the kinds are checked at start-up).
   ids('decor');
