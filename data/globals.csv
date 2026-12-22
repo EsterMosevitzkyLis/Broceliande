@@ -222,11 +222,11 @@ MOTION_SCENE_SHIFT_PERIOD,7,"TUNING - s per weight shift, there and back"
 MOTION_TOKEN_TRAVEL_TIME,0.8,TUNING - s the map Druid token takes to hop from the node he left to the one he won
 # Title and credits,,
 GAME_TITLE,Broceliande,The name lettered on the title screen (until the title art exists) and at the top of the credits
-GAME_VERSION,0.1.0,"The version number shown in the credits. Raise it with each itch upload"
+GAME_VERSION,0.1.0,The version number shown in the credits. Raise it with each itch upload
 CREDITS_BYLINE,A game by Fir Koats,The credits line under the title
-ITCH_URL,,"The itch page address (https://...). Blank: the credits show no link"
+ITCH_URL,,The itch page address (https://...). Blank: the credits show no link
 ITCH_FEEDBACK_LINE,"Thank you for playing!
-Tell us what you think on the Itch page, every comment helps.","The text under the itch link in the credits. A line break in the cell starts a new line"
+Tell us what you think on the Itch page, every comment helps.",The text under the itch link in the credits. A line break in the cell starts a new line
 INTRO_TRIGGER,introAwakening,"The triggers tab id (Narrative sheet) of the opening dialogue. Settings: Play the intro on new runs replays it on every new run, otherwise it plays once ever"
 # Tutorial tips (the Narrative sheet's tips tab),,
 TIP_GAP,20,"TUNING - seconds of play between two tutorial tips (time paused, in a dialogue, in a menu or with a tip open does not count). Tips that come up together wait in order"
