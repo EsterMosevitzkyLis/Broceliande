@@ -10,6 +10,7 @@
 // keys, so a new run or a cleared save never touches it. If storage is unavailable nothing is saved.
 
 import * as C from './config.js';
+import { hasCrashed, onCrash } from './crash.js';
 
 const RESUME_KINDS = ['map', 'stage', 'crossing', 'return'];
 
@@ -17,8 +18,10 @@ const RESUME_KINDS = ['map', 'stage', 'crossing', 'return'];
 const replacer = (k, v) => (v === Infinity ? '__Infinity' : v);
 const reviver = (k, v) => (v === '__Infinity' ? Infinity : v);
 
+// H4: after an error (js/crash.js) nothing is written or cleared, so a broken state never replaces
+// the last good save.
 export function writeSave(run, resume) {
-  if (!run || !RESUME_KINDS.includes(resume)) return;
+  if (hasCrashed() || !run || !RESUME_KINDS.includes(resume)) return;
   try {
     localStorage.setItem(C.SAVE_KEY, JSON.stringify({ version: C.SAVE_VERSION, savedAt: Date.now(), resume, run }, replacer));
   } catch {
@@ -26,7 +29,21 @@ export function writeSave(run, resume) {
   }
 }
 
+// A crash during a stage isn't the player fleeing: the save marked "in a stage" holds the run as
+// it left the map, so it goes back to being a map save (Continue picks up there, no defeat). Only
+// that marker changes; nothing of the crashed game is written.
+onCrash(() => {
+  try {
+    const text = localStorage.getItem(C.SAVE_KEY);
+    const save = text ? JSON.parse(text) : null;
+    if (save?.resume === 'stage') localStorage.setItem(C.SAVE_KEY, JSON.stringify({ ...save, resume: 'map' }));
+  } catch {
+    // no storage, or a save that can't be read: left as it is
+  }
+});
+
 export function clearSave() {
+  if (hasCrashed()) return;
   try {
     localStorage.removeItem(C.SAVE_KEY);
   } catch {

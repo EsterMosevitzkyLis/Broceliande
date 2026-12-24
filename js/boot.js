@@ -1,10 +1,13 @@
 // Start-up (M2j §4): load the data tabs from data/*.csv behind a "Loading…" screen, check them,
 // apply them to config.js, and only then start the game (main.js and everything it imports, so
 // every module sees the loaded values). Problems are shown in the page, not just the console:
-// errors in a panel that stops the game from starting; warnings in a small list that can be
-// dismissed. The existing start-up checks that run as main.js starts (levels, candidates,
-// corridors, items…) report through the console as before; what they report is shown too.
+// errors stop the game from starting and show the error screen (H4, js/crash.js), with what failed
+// in its Details; warnings go to a small list that can be dismissed. The existing start-up checks
+// that run as main.js starts (levels, candidates, corridors, items…) report through the console as
+// before; what they report is shown too. Missing art (sprites, ground textures, portraits, map
+// backgrounds) is only a warning: it is drawn procedurally.
 
+import { showCrash, setCrashPhase, setCrashContext } from './crash.js'; // first: catches anything failing below
 import * as C from './config.js';
 import { loadTables } from './data/loader.js';
 import { validateTables } from './data/validate.js';
@@ -23,8 +26,9 @@ function problemLine(p) {
   return where ? `${where}: ${p.message}` : p.message;
 }
 
-function showProblems(kind, problems) {
-  const panel = document.getElementById(kind === 'error' ? 'data-errors' : 'data-warnings');
+// The warnings list (errors go to the error screen).
+function showWarnings(problems) {
+  const panel = document.getElementById('data-warnings');
   const list = panel.querySelector('ul');
   list.replaceChildren(...problems.map((p) => {
     const li = document.createElement('li');
@@ -104,7 +108,13 @@ async function load() {
   return { ...main, narrative };
 }
 
+// The error screen's version and itch link before applyData: straight from the globals rows, if loaded.
+let rawGlobals = [];
+const rawGlobal = (key) => rawGlobals.find((r) => r.key === key)?.value || null;
+setCrashContext(() => ({ version: C.GAME_VERSION ?? rawGlobal('GAME_VERSION'), itchUrl: C.ITCH_URL ?? rawGlobal('ITCH_URL'), fullStack: C.CRASH_FULL_STACK }));
+
 const { tables, problems, narrative } = await load();
+rawGlobals = tables.globals ?? [];
 // M5a §1.5: the Narrative sheet's problems join the main sheet's, its tabs named narrative/<tab>.
 for (const kind of ['errors', 'warnings']) {
   for (const p of narrative.problems[kind]) problems[kind].push(p.tab in NARRATIVE_TABS ? { ...p, tab: `narrative/${p.tab}` } : p);
@@ -136,21 +146,24 @@ if (problems.errors.length === 0) {
 }
 
 logWarnings(problems.warnings);
+// H4: a fatal problem shows the error screen, listing every one in its Details.
+const crashOn = (list, error = null) => showCrash({ failed: list.map(problemLine), error });
 if (problems.errors.length > 0) {
-  loadingScreen.hidden = true;
-  showProblems('error', problems.errors);
-  if (problems.warnings.length) showProblems('warning', problems.warnings);
+  crashOn(problems.errors);
 } else {
   const restore = captureConsole(problems);
+  let startError = null;
   try {
     await import('./main.js');
   } catch (err) {
+    startError = err;
     problems.errors.push({ tab: '', message: `the game failed to start: ${err.message}` });
     console.error(err);
   } finally {
     restore();
   }
   loadingScreen.hidden = true;
-  if (problems.errors.length) showProblems('error', problems.errors);
-  if (problems.warnings.length) showProblems('warning', problems.warnings);
+  if (problems.errors.length) crashOn(problems.errors, startError);
+  else setCrashPhase('play'); // from now on an error is a play error
+  if (problems.warnings.length) showWarnings(problems.warnings);
 }

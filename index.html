@@ -334,9 +334,20 @@
        starting; warnings can be dismissed). Outside the stage, so they read at any window size. -->
   <div id="loading-screen">Loading…</div>
   <div id="live-badge" hidden>LIVE DATA</div>
-  <div id="data-errors" class="data-problems" hidden>
-    <div class="data-problems-title">The game data has errors. Fix them in the sheet (or data/*.csv) and reload.</div>
-    <ul></ul>
+  <!-- H4: the error screen (js/crash.js): a start-up failure (data that won't load, a fatal check) or
+       an error during play. Outside the stage, over everything. -->
+  <div id="crash-screen" hidden>
+    <div class="crash-panel">
+      <div class="crash-title">Broceliande</div>
+      <div id="crash-message"></div>
+      <button id="btn-crash-reload" type="button">Reload</button>
+      <details>
+        <summary>Details</summary>
+        <pre id="crash-details-text"></pre>
+      </details>
+      <div class="crash-copy"><button id="btn-crash-copy" type="button">Copy details</button><span id="crash-copy-status"></span></div>
+      <div id="crash-itch">If it keeps happening, copy the details and paste them in a comment on <a id="crash-itch-link" target="_blank" rel="noopener">the itch page</a>.</div>
+    </div>
   </div>
   <div id="data-warnings" class="data-problems" hidden>
     <div class="data-problems-title">Data warnings (the game runs anyway)</div>

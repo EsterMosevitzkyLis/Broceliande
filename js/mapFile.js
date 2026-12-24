@@ -42,7 +42,8 @@ export async function loadMaps(levelIds, problems) {
       try {
         backgrounds[id] = await loadImage(`${BACKGROUND_DIR}/${map.backgroundImage}`);
       } catch (e) {
-        err(id, `could not load its background image ${BACKGROUND_DIR}/${map.backgroundImage}`);
+        // H4: missing art is not an error: the ground is drawn procedurally instead.
+        problems.warnings.push({ tab: 'maps', row: '', column: `${id}.json`, message: `could not load its background image ${BACKGROUND_DIR}/${map.backgroundImage}, so its ground is drawn procedurally` });
       }
     }
   }));

@@ -366,6 +366,7 @@ export const SOUND_MUTE_KEY = 'broceliande.muted'; // localStorage key for the m
 // ---------------------------------------------------------------------------
 export const SAVE_KEY = 'broceliande.save';
 export const SAVE_VERSION = 1;
+export const CRASH_FULL_STACK = true;       // H4: the error screen's Details show the whole stack (dev); release mode (H1) shows its first line only
 export const SETTINGS_KEY = 'broceliande.settings.v1';
 export const TIPS_SEEN_KEY = 'broceliande.tipsSeen.v1';  // tutorial tips already shown (permanent; Settings: Reset tips)
 export const TITLE_DIM = 0.5;               // darkness laid over the title's backdrop (0 = none, 1 = black) until the title art exists

@@ -32,6 +32,7 @@ import { learnPattern, randomUnknownPattern, knownPatterns, learnAllPatterns, fo
 import { openDebugTrader, selectGoods, stepQty, maxQty, makeDeal, undoVisitTrade, leaveVisit } from './visit.js';
 import { initDialogues, takeNextDialogue, isDialogueOpen, forgetSeenDialogues, playDialogueNow, forgetSeenTrigger, hasTrigger } from './dialogue.js';
 import { writeSave, clearSave } from './save.js';
+import { hasCrashed, setCrashContext } from './crash.js';
 import { getSettings, resetTips } from './settings.js';
 import { createFrontEnd } from './frontEnd.js';
 import { createDialogueBox } from './dialogueBox.js';
@@ -122,6 +123,8 @@ function startNewRun() {
 // (the map editor's Play this level), which mustn't overwrite the player's run.
 // ---------------------------------------------------------------------------
 const savingOn = !new URLSearchParams(location.search).has('level');
+// H4: what the error screen's Details say about the game now.
+setCrashContext(() => ({ version: C.GAME_VERSION, itchUrl: C.ITCH_URL, fullStack: C.CRASH_FULL_STACK, state: game.state }));
 const inStage = () => [GameState.PREP, GameState.COMBAT, GameState.ENDING].includes(game.state);
 let savedState = game.state;
 function autosave() {
@@ -560,6 +563,7 @@ let lastTime = performance.now();
 let accumulator = 0;
 
 function frame(now) {
+  if (hasCrashed()) return; // H4: the error screen is up; the game stops here (nothing more is saved)
   const realDt = Math.min((now - lastTime) / 1000, C.MAX_FRAME_DT);
   lastTime = now;
   if (realDt > 0) view.fps = view.fps * 0.9 + (1 / realDt) * 0.1;
