@@ -31,7 +31,7 @@ import { openDebugTinker, selectTab, selectRecipe, craft, undoCraft, leaveTinker
 import { learnPattern, randomUnknownPattern, knownPatterns, learnAllPatterns, forgetAllPatterns, patternName } from './patterns.js';
 import { openDebugTrader, selectGoods, stepQty, maxQty, makeDeal, undoVisitTrade, leaveVisit } from './visit.js';
 import { initDialogues, takeNextDialogue, isDialogueOpen, forgetSeenDialogues, playDialogueNow, forgetSeenTrigger, hasTrigger } from './dialogue.js';
-import { writeSave, clearSave } from './save.js';
+import { writeSave, clearSave, readSave } from './save.js';
 import { hasCrashed, setCrashContext } from './crash.js';
 import { getSettings, resetTips } from './settings.js';
 import { createFrontEnd } from './frontEnd.js';
@@ -124,7 +124,7 @@ function startNewRun() {
 // ---------------------------------------------------------------------------
 const savingOn = !new URLSearchParams(location.search).has('level');
 // H4: what the error screen's Details say about the game now.
-setCrashContext(() => ({ version: C.GAME_VERSION, itchUrl: C.ITCH_URL, fullStack: C.CRASH_FULL_STACK, state: game.state }));
+setCrashContext(() => ({ version: C.GAME_VERSION, itchUrl: C.ITCH_URL, fullStack: C.CRASH_FULL_STACK, state: game.state, hasSave: readSave().status === 'ok' }));
 const inStage = () => [GameState.PREP, GameState.COMBAT, GameState.ENDING].includes(game.state);
 let savedState = game.state;
 function autosave() {

@@ -7,14 +7,19 @@
 // can never overwrite the last good autosave, and the game loop stops (main.js).
 // This module imports nothing from the game, so it works whatever failed.
 
-const MESSAGES = {
-  start: "Broceliande couldn't start. Reloading usually fixes it.",
-  play: 'Something went wrong. Your run was saved when you last reached the map. Reload, then Continue to pick up from there.',
-};
+// The message: at start-up; on the title or menu (no run in play); during a run. The saved run is
+// mentioned only when one exists (ctx.hasSave).
+function messageFor(ctx) {
+  if (phase === 'start') return "Broceliande couldn't start. Reloading usually fixes it.";
+  if (ctx.state === 'START') return `Something went wrong. Reload to try again.${ctx.hasSave ? ' Your saved run is safe: Continue picks it up.' : ''}`;
+  return ctx.hasSave
+    ? 'Something went wrong. Your run was saved when you last reached the map. Reload, then Continue to pick up from there.'
+    : 'Something went wrong. Reload to try again.';
+}
 
 let crashed = false;
 let phase = 'start';            // 'start' until the game is running (boot.js), then 'play'
-let context = () => ({});       // { version, itchUrl, fullStack, state }: what the game knows now (main.js)
+let context = () => ({});       // { version, itchUrl, fullStack, state, hasSave }: what the game knows now (main.js)
 
 export const hasCrashed = () => crashed;
 
@@ -70,7 +75,7 @@ export function showCrash({ failed = [], error = null, where = '' } = {}) {
   }
   const screen = document.getElementById('crash-screen');
   if (!screen) return;
-  screen.querySelector('#crash-message').textContent = MESSAGES[phase];
+  screen.querySelector('#crash-message').textContent = messageFor(ctx);
   const details = detailsText({ ctx, failed, error, where });
   screen.querySelector('#crash-details-text').textContent = details;
   const itch = screen.querySelector('#crash-itch');
@@ -90,7 +95,7 @@ export function showCrash({ failed = [], error = null, where = '' } = {}) {
 function detailsText({ ctx, failed, error, where }) {
   const lines = [
     `Broceliande ${ctx.version ?? '(version unknown)'}`,
-    `When: ${phase === 'start' ? 'starting up' : `during play${ctx.state ? ` (${ctx.state})` : ''}`}`,
+    `When: ${phase === 'start' ? 'starting up' : ctx.state === 'START' ? 'on the title or menu' : `during play${ctx.state ? ` (${ctx.state})` : ''}`}`,
   ];
   if (failed.length) lines.push('What failed:', ...failed.map((f) => `  ${f}`));
   if (error) {
