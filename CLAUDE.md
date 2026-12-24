@@ -30,6 +30,11 @@ Browser prototype of a survival tower-defence roguelite. Current goal: **Milesto
 - **Raise `SAVE_FORMAT` whenever a change alters what a save holds or how it's read** (a field of the run added, renamed, removed or read differently), and say so in the report. Changing only data values or `GAME_VERSION` needs no raise.
 - Permanent progress (learned patterns, seen dialogues and tips) and settings survive updates; only entries the data no longer has are dropped.
 
+## Release mode
+- `RELEASE` in `js/release.js` decides it: false in the repo and local play, true in the itch build (H5 sets it in its copy).
+- In release mode there's no debug panel, overlay, debug key or console hook (`window.broceliande`), URL test options are ignored (read them only through `devParam` / `hasDevParam`), the dev-only start-up checks are skipped, the error screen shows a short stack, and the console keeps only warnings and errors.
+- **Every new debug feature must be dev-only**: check `RELEASE` (or go through the existing gates: `debugAllowed`, `isPlayerKey`, `hasDevParam` in `js/main.js`). A new player key goes in `isPlayerKey`.
+
 ## Running
 ES modules need a server. From the project root:
 ```

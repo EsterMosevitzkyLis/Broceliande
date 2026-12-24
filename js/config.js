@@ -5,6 +5,7 @@
 // applyData() at start-up (see js/boot.js).
 
 import { levelFromMap } from './mapFile.js';
+import { RELEASE } from './release.js';
 
 // ---------------------------------------------------------------------------
 // Stage & loop (§3.4, §3.5)
@@ -366,7 +367,7 @@ export const SOUND_MUTE_KEY = 'broceliande.muted'; // localStorage key for the m
 // Permanent progress (patterns, seen dialogues, seen tips) has keys of its own and survives a new run.
 // ---------------------------------------------------------------------------
 export const SAVE_KEY = 'broceliande.save';
-export const CRASH_FULL_STACK = true;       // H4: the error screen's Details show the whole stack (dev); release mode (H1) shows its first line only
+export const CRASH_FULL_STACK = !RELEASE;  // H4: the error screen's Details show the whole stack in dev, its first line only in release mode (H1)
 export const SETTINGS_KEY = 'broceliande.settings.v1';
 export const TIPS_SEEN_KEY = 'broceliande.tipsSeen.v1';  // tutorial tips already shown (permanent; Settings: Reset tips)
 export const TITLE_DIM = 0.5;               // darkness laid over the title's backdrop (0 = none, 1 = black) until the title art exists

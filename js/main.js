@@ -7,7 +7,7 @@ import { setPixelRatio } from './render/resolution.js';
 import { createRenderer } from './renderer.js';
 import { createUI, checkLevelNameLabel, checkBossBar, checkWavePreview, levelNameLabelArea } from './ui.js';
 import { callNextWave, skipWave } from './systems/waveSystem.js';
-import { LEVEL_IDS, sceneFor, validateLevels, logWaveTotals } from './scene.js';
+import { LEVEL_IDS, sceneFor, validateLevels, logWaveTotals, onSceneCreated } from './scene.js';
 import { createInteraction, isInteractive } from './interaction.js';
 import { pick } from './picking.js';
 import { ActionState } from './states.js';
@@ -33,6 +33,7 @@ import { openDebugTrader, selectGoods, stepQty, maxQty, makeDeal, undoVisitTrade
 import { initDialogues, takeNextDialogue, isDialogueOpen, forgetSeenDialogues, playDialogueNow, forgetSeenTrigger, hasTrigger, pruneSeenDialogues } from './dialogue.js';
 import { writeSave, clearSave, readSave } from './save.js';
 import { hasCrashed, setCrashContext } from './crash.js';
+import { RELEASE, devParam, hasDevParam } from './release.js';
 import { showPreparing, hideLoadScreen } from './loadScreen.js';
 import { getSettings, resetTips, pruneSeenTips } from './settings.js';
 import { TIPS } from './narrative.js';
@@ -81,7 +82,9 @@ fitStage();
 // ---------------------------------------------------------------------------
 validateConfig();
 
-validateLevels(); // every level's scene checks (M2a §5.1)
+// H1: the per-level layout, quota and overlap checks are for development: skipped in release mode
+// (the data checks that protect the game ran in boot.js either way).
+if (!RELEASE) validateLevels(); // every level's scene checks (M2a §5.1)
 validateMap();    // MAP_NODES levels, types and rows, per region (M2a §4.1, M2g §1, M3a §1.2)
 validateItems();  // ITEMS slots, stats and ops (M2e §2)
 // H2: permanent progress is kept across updates; only entries the data no longer has are dropped.
@@ -94,8 +97,9 @@ const game = createGame(regionStartNode(C.REGION_ORDER[0]));
 // Combat and ×1 everywhere else (M2k §1.2); paused: debug P.
 const clock = { speed: 1, paused: false };
 // UI-only state: never read by the simulation.
+const debugAllowed = !RELEASE; // H1: no debug panel, overlay or debug key in release mode
 let wavesLogged = C.DEBUG_START_ENABLED; // per-wave totals logged (M2i §2)
-const view = { debug: C.DEBUG_START_ENABLED, showcase: null, revealItem: false, clickMarker: null, fps: 0, hover: null, menu: null, pointer: null, menuHoverType: null, mapHover: null, wallPlacement: null, aiming: null }; // wallPlacement (M6d §2.4): { slotIndex, type, via: 'build' | 'double' } while choosing a wall's position // menuHoverType: build-menu card under the pointer (range preview); mapHover: available map node under the pointer; showcase: debug Shift+C comparison row
+const view = { debug: debugAllowed && C.DEBUG_START_ENABLED, showcase: null, revealItem: false, clickMarker: null, fps: 0, hover: null, menu: null, pointer: null, menuHoverType: null, mapHover: null, wallPlacement: null, aiming: null }; // wallPlacement (M6d §2.4): { slotIndex, type, via: 'build' | 'double' } while choosing a wall's position // menuHoverType: build-menu card under the pointer (range preview); mapHover: available map node under the pointer; showcase: debug Shift+C comparison row
 document.body.classList.toggle('debug-on', view.debug); // the data warnings panel shows only with the debug overlay on (boot.js, styles.css)
 const interaction = createInteraction(game, view);
 
@@ -128,7 +132,7 @@ function startNewRun() {
 // leaving a stage counts as a defeat on Continue. A run that ends clears it. Not in ?level= plays
 // (the map editor's Play this level), which mustn't overwrite the player's run.
 // ---------------------------------------------------------------------------
-const savingOn = !new URLSearchParams(location.search).has('level');
+const savingOn = !hasDevParam('level');
 // H4: what the error screen's Details say about the game now.
 setCrashContext(() => ({ version: C.GAME_VERSION, itchUrl: C.ITCH_URL, fullStack: C.CRASH_FULL_STACK, state: game.state, hasSave: readSave().status === 'ok' }));
 const inStage = () => [GameState.PREP, GameState.COMBAT, GameState.ENDING].includes(game.state);
@@ -236,7 +240,7 @@ const dialogueBox = createDialogueBox(); // M5a §3: after initAudio, so the fir
 // G4: the tutorial tips, one at a time, never over a dialogue (and no dialogue opens over a tip).
 // None in the map editor's test plays (?level=).
 const tipBox = createTipBox({ canTakeKeys: () => !front.isOpen() && !isDialogueOpen() });
-const tips = createTips(game, tipBox, { enabled: !new URLSearchParams(location.search).has('level') });
+const tips = createTips(game, tipBox, { enabled: !hasDevParam('level') });
 
 // M5a §2: opens the next queued dialogue if one can show now (none while one, or a tip, is open).
 function openNextDialogue() {
@@ -265,10 +269,13 @@ const ui = createUI({
   onJumpToRegion: (id, useLoadout) => { if (debugJumpToRegion(game, id, useLoadout)) afterRestart(); }, // M6a §5
   onSpawnEnemy: (type, count, laneId) => spawnDebugEnemy(game, type, count, laneId),
 });
-checkLevelNameLabel(LEVEL_IDS.map(sceneFor)); // M2a §6: the label must not cover a candidate in any level
-for (const id of LEVEL_IDS) sceneFor(id).labelArea = levelNameLabelArea(sceneFor(id)); // drops land clear of it (dropSystem.js)
-checkBossBar(LEVEL_IDS.map(sceneFor));        // M2c §2.7: nor may the boss HP bar
-checkWavePreview(LEVEL_IDS.map(sceneFor));    // M2i §4.2: nor the wave preview
+// Each scene's level-name label area, where drops don't land (dropSystem.js), as each scene is made.
+onSceneCreated((scene) => { scene.labelArea = levelNameLabelArea(scene); });
+if (!RELEASE) { // H1: dev-only overlap checks, over every level
+  checkLevelNameLabel(LEVEL_IDS.map(sceneFor)); // M2a §6: the label must not cover a candidate in any level
+  checkBossBar(LEVEL_IDS.map(sceneFor));        // M2c §2.7: nor may the boss HP bar
+  checkWavePreview(LEVEL_IDS.map(sceneFor));    // M2i §4.2: nor the wave preview
+}
 if (view.debug) logWaveTotals();              // M2i §2: per-wave totals, to compare with the comments
 // Equipment panel on the map (M2e §4): equipping is free and only possible there, between battles.
 // The HUD's HP bar follows (Potions §6: his max HP may change, and drinking heals him).
@@ -397,6 +404,7 @@ const input = createInput(stage, canvas, () => scale, {
       if (C.SIM_SPEEDS.includes(n)) setSpeed(n);
       return;
     }
+    if (RELEASE && !isPlayerKey(key, e)) return; // H1: debug keys do nothing in release mode
     if (key === 'Tab') {
       if (isTextField(e.target)) return;
       e.preventDefault();
@@ -477,7 +485,8 @@ const input = createInput(stage, canvas, () => scale, {
 
 // Temporary console hook so VICTORY/DEFEAT and Restart can be tested before wolves exist:
 //   broceliande.forceEnd('VICTORY')  /  broceliande.forceEnd('DEFEAT')
-window.broceliande = {
+// H1: dev only (none in release mode).
+if (!RELEASE) window.broceliande = {
   game,
   view, // the UI's view state (menus, wall placement), for checking from the console
   forceEnd: (result) => beginEnding(game, result),
@@ -498,6 +507,14 @@ function inEncounter() {
 // M2k §1.1: the HUD speed button, Tab and Shift+1 / 2 / 4 choose the game speed, in Combat only.
 function setSpeed(speed) {
   if (game.state === GameState.COMBAT) setChosenSpeed(speed);
+}
+
+// H1: the keys a player has (everything else is a debug key): Esc, Space (Call next wave), Tab and
+// Shift+1 / 2 / 4 (game speed), 1-6 (build tiles, potion belt), Q W E R (summons), V (mute).
+function isPlayerKey(key, e) {
+  if (key === 'Escape' || key === 'Tab' || key === ' ') return true;
+  if (e.shiftKey) return /^Digit[124]$/.test(e.code);
+  return ['1', '2', '3', '4', '5', '6', 'q', 'w', 'e', 'r', 'v'].includes(key);
 }
 
 // A text field (the debug panel's inputs), where Tab keeps moving focus as usual.
@@ -535,7 +552,7 @@ function debugAddItem() {
 
 // On page load: the title screen, then the menu (START); ?level= (the map editor's Play this level)
 // goes straight to that level instead.
-if (new URLSearchParams(location.search).has('level')) {
+if (hasDevParam('level')) {
   newRun(game);
   playLevelFromUrl();
 } else {
@@ -546,8 +563,7 @@ if (new URLSearchParams(location.search).has('level')) {
 // Prep, in a new run of its region, with the run's starting resources; &debugResources adds the
 // debug grant (debug G). The run treats it as entering that level's map node, if any.
 function playLevelFromUrl() {
-  const params = new URLSearchParams(location.search);
-  const levelId = params.get('level');
+  const levelId = devParam('level');
   if (!levelId) return;
   const level = C.LEVELS[levelId];
   if (!level) {
@@ -559,7 +575,7 @@ function playLevelFromUrl() {
   if (node) game.run.currentNodeId = node.id;
   game.encounterStart = { levelId, resources: { ...game.run.inventory } };
   restart(game.encounterStart);
-  if (params.has('debugResources')) grantResources(game);
+  if (hasDevParam('debugResources')) grantResources(game);
 }
 
 // ---------------------------------------------------------------------------

@@ -8,6 +8,7 @@
 // backgrounds) is only a warning: it is drawn procedurally.
 
 import { showCrash, setCrashPhase, setCrashContext } from './crash.js'; // first: catches anything failing below
+import { RELEASE, hasDevParam } from './release.js';
 import * as C from './config.js';
 import { loadTables } from './data/loader.js';
 import { validateTables } from './data/validate.js';
@@ -20,6 +21,8 @@ import { loadGroundTextures, groundTextureFiles } from './groundTextures.js';
 import { loadPhase, loadTick, runJobs, hideLoadScreen } from './loadScreen.js';
 
 const bootStart = performance.now();
+// H1: in release mode the console keeps only warnings and errors (no timings or debug chatter).
+if (RELEASE) console.log = console.info = console.debug = () => {};
 
 // "spawns · row 42 · type: unknown enemy "stirg"" (parts that don't apply are left out).
 function problemLine(p) {
@@ -45,7 +48,7 @@ document.querySelector('#data-warnings button').addEventListener('click', () => 
 
 // The warnings panel shows only with the debug overlay on (D, main.js sets body.debug-on) or with
 // ?debug in the URL (styles.css); warnings always go to the console. Errors always show.
-if (new URLSearchParams(location.search).has('debug')) document.body.classList.add('debug-param');
+if (hasDevParam('debug')) document.body.classList.add('debug-param');
 
 // Data warnings found before the game starts (the start-up checks' own warnings are console
 // output already, captured below).
@@ -66,7 +69,7 @@ function captureConsole(problems) {
 // LIVE DATA badge shows. Otherwise from data/*.csv and data/narrative/*.csv.
 const LIVE_URL = 'https://docs.google.com/spreadsheets/d/e/{id}/pub?gid={gid}&single=true&output=csv';
 const LIVE_HINT = ' — check that the Google Sheet is published (File › Share › Publish to web) and that the tab\'s gid in data/sheet_sources.json is right';
-const live = new URLSearchParams(location.search).has('live');
+const live = hasDevParam('live'); // H1: never in release mode
 
 async function liveSources() {
   const res = await fetch('data/sheet_sources.json', { cache: 'no-store' });

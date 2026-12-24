@@ -47,11 +47,22 @@ export function sceneFromLevel(levelId, level) {
 }
 
 const scenes = {};
+const createdListeners = []; // onSceneCreated
 
 // The level's scene, built on first use.
 export function sceneFor(levelId) {
-  scenes[levelId] ??= createScene(levelId);
+  if (!scenes[levelId]) {
+    scenes[levelId] = createScene(levelId);
+    for (const f of createdListeners) f(scenes[levelId]);
+  }
   return scenes[levelId];
+}
+
+// Called with each scene as it is made (and now with those already made): main.js adds its UI's
+// label area (H1: scenes are made on first use, not all at start-up, in release mode).
+export function onSceneCreated(f) {
+  createdListeners.push(f);
+  for (const scene of Object.values(scenes)) f(scene);
 }
 
 // Nearest distance from p to any corridor centreline.
