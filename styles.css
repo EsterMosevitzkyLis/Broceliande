@@ -10,8 +10,10 @@ html, body {
 }
 
 /* Fixed 1920×1080 stage; size and scale transform are set from js/main.js. */
+/* H6: fixed, so its full 1920 x 1080 layout size (the transform scales it down) never makes the page
+   scrollable, in a window or an itch iframe. */
 #stage {
-  position: absolute;
+  position: fixed;
   left: 0;
   top: 0;
   transform-origin: 0 0;
@@ -2548,3 +2550,33 @@ body:not(.debug-on):not(.debug-param) #data-warnings {
 #crash-copy-status { font-size: 16px; font-style: italic; color: #b8cbbd; }
 #crash-itch { font-size: 17px; font-style: italic; line-height: 1.5; color: #b8cbbd; }
 #crash-itch a { color: #9fd0b8; }
+
+/* ---------- Playing inside a page (H6, js/embed.js) ---------- */
+/* The game lost focus: a small "Click to continue" over a dimmed game; a click anywhere brings it back. */
+#focus-lost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.focus-lost-box {
+  padding: 16px 40px;
+  font-size: 30px;
+  color: #e6f2ea;
+  background: #142624;
+  border: 3px solid #3f6a5e;
+  border-radius: 10px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+}
+/* A touch device or a small screen: one line on the title (the game still runs). */
+#front-desktop {
+  margin-top: 24px;
+  font-size: 24px;
+  font-style: italic;
+  color: #e0b090;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}

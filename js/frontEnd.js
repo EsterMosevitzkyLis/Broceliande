@@ -11,6 +11,7 @@ import * as C from './config.js';
 import { readSave } from './save.js';
 import { getSettings, setSetting, onSettingsChange, resetTips } from './settings.js';
 import { hasTitleArt } from './render/title.js';
+import { isSmallOrTouch } from './embed.js';
 
 const INCOMPATIBLE_NOTICE = "This update changed how runs are saved, so your run couldn't be kept. Sorry! Your learned patterns and settings are still here.";
 
@@ -39,6 +40,7 @@ export function createFrontEnd(callbacks) {
   const root = document.getElementById('front');
   const title = document.getElementById('front-title');
   const press = document.getElementById('front-press');
+  document.getElementById('front-desktop').hidden = !isSmallOrTouch(); // H6: made for desktop (it still runs)
   const version = document.getElementById('front-version'); // H2: small, in a corner of the title and menu
   const panel = document.getElementById('front-panel');
   const pauseRoot = document.getElementById('pause');
@@ -52,7 +54,14 @@ export function createFrontEnd(callbacks) {
   let notice = null;        // a line in Settings (the browser refused fullscreen)
   let confirmTips = false;  // Settings: Reset tips is asking first
 
-  root.addEventListener('mousedown', () => { if (screen === FrontScreen.TITLE) go(FrontScreen.MENU); });
+  root.addEventListener('mousedown', () => { if (screen === FrontScreen.TITLE) leaveTitle(); });
+
+  // The title's first click or key: on to the menu, and to fullscreen if the Settings ask for it and
+  // the page allows it (it needs this user gesture).
+  function leaveTitle() {
+    if (getSettings().fullscreen && document.fullscreenEnabled) setFullscreen(true);
+    go(FrontScreen.MENU);
+  }
   document.addEventListener('fullscreenchange', () => {
     const on = !!document.fullscreenElement;
     if (getSettings().fullscreen !== on) setSetting('fullscreen', on); // left fullscreen another way (holding Esc, F11)
@@ -221,6 +230,16 @@ export function createFrontEnd(callbacks) {
   // ---------------------------------------------------------------------------
   async function setFullscreen(on) {
     notice = null;
+    // H6: inside a page that doesn't allow it (an itch embed without its fullscreen option), say so.
+    const refused = window.self !== window.top
+      ? "This page doesn't let the game go fullscreen. Use the page's own fullscreen button instead."
+      : "Your browser didn't allow fullscreen.";
+    if (on && !document.fullscreenEnabled) {
+      notice = refused;
+      setSetting('fullscreen', false);
+      render();
+      return;
+    }
     try {
       if (on && !document.fullscreenElement) {
         await document.documentElement.requestFullscreen();
@@ -230,7 +249,7 @@ export function createFrontEnd(callbacks) {
       }
       setSetting('fullscreen', on);
     } catch {
-      notice = on ? 'Your browser didn\'t allow fullscreen.' : null;
+      notice = on ? refused : null;
       setSetting('fullscreen', !!document.fullscreenElement);
     }
     render();
@@ -247,10 +266,8 @@ export function createFrontEnd(callbacks) {
     isOpen() { return screen !== FrontScreen.NONE; },
     // A key while the front end is open: Esc goes back; any key leaves the title.
     onKey(key) {
-      if (screen === FrontScreen.TITLE) {
-        if (getSettings().fullscreen) setFullscreen(true);
-        go(FrontScreen.MENU);
-      } else if (key === 'Escape') back();
+      if (screen === FrontScreen.TITLE) leaveTitle();
+      else if (key === 'Escape') back();
     },
     // Each frame: the HUD hides on the title and menu (the run isn't in play).
     update(game) {

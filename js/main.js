@@ -34,6 +34,7 @@ import { initDialogues, takeNextDialogue, isDialogueOpen, forgetSeenDialogues, p
 import { writeSave, clearSave, readSave } from './save.js';
 import { hasCrashed, setCrashContext } from './crash.js';
 import { RELEASE, devParam, hasDevParam } from './release.js';
+import { gameHasFocus } from './embed.js';
 import { showPreparing, hideLoadScreen } from './loadScreen.js';
 import { getSettings, resetTips, pruneSeenTips } from './settings.js';
 import { TIPS } from './narrative.js';
@@ -45,6 +46,7 @@ import { createVillageScreen } from './villageScreen.js';
 import { selectVillageTab, villageDeal, villageCraft, undoVillage, leaveVillage } from './village.js';
 
 const stage = document.getElementById('stage');
+const focusLost = document.getElementById('focus-lost'); // H6: "Click to continue"
 const canvas = document.getElementById('game-canvas');
 
 // ---------------------------------------------------------------------------
@@ -624,7 +626,11 @@ function frame(now) {
   // map node's prepStart, an item bought) opens before any simulation runs.
   // The title, menu and pause menu stop the game underneath (and no dialogue opens over them).
   // G4: so does a tutorial tip in Combat.
-  const frozen = clock.paused || front.isOpen() || (tips.isOpen() && game.state === GameState.COMBAT);
+  // H6: the player clicked elsewhere on the page (the itch page around the game): "Click to continue",
+  // and the game waits, in a run (not on the title or menu).
+  const away = !gameHasFocus() && !!game.run && game.state !== GameState.START;
+  focusLost.hidden = !away;
+  const frozen = clock.paused || away || front.isOpen() || (tips.isOpen() && game.state === GameState.COMBAT);
   if (!front.isOpen()) openNextDialogue();
   if (!frozen && !isDialogueOpen()) accumulator += realDt * clock.speed;
 
@@ -638,7 +644,7 @@ function frame(now) {
   if (steps === C.MAX_STEPS_PER_FRAME) accumulator = 0; // drop backlog rather than spiral
   dialogueBox.update(now);
   view.dialogueOpen = isDialogueOpen(); // the UI holds back the Victory / Defeat overlay meanwhile
-  tips.update(realDt, { blocked: isDialogueOpen() || front.isOpen(), paused: clock.paused }); // G4
+  tips.update(realDt, { blocked: isDialogueOpen() || front.isOpen(), paused: clock.paused || away }); // G4
   view.tipLine = view.debug ? tips.debugLine() : '';
 
   // Hover is re-picked every frame so it stays correct when objects change under a still cursor.

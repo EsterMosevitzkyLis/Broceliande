@@ -9,6 +9,7 @@
 
 import { showCrash, setCrashPhase, setCrashContext } from './crash.js'; // first: catches anything failing below
 import { RELEASE, hasDevParam } from './release.js';
+import { initEmbed } from './embed.js';
 import * as C from './config.js';
 import { loadTables } from './data/loader.js';
 import { validateTables } from './data/validate.js';
@@ -21,6 +22,7 @@ import { loadGroundTextures, groundTextureFiles } from './groundTextures.js';
 import { loadPhase, loadTick, runJobs, hideLoadScreen } from './loadScreen.js';
 
 const bootStart = performance.now();
+initEmbed(); // H6: keys that would scroll the page around the game, and the game's focus
 // H1: in release mode the console keeps only warnings and errors (no timings or debug chatter).
 if (RELEASE) console.log = console.info = console.debug = () => {};
 
