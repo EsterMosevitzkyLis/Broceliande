@@ -32,7 +32,7 @@ import { learnPattern, randomUnknownPattern, knownPatterns, learnAllPatterns, fo
 import { openDebugTrader, selectGoods, stepQty, maxQty, makeDeal, undoVisitTrade, leaveVisit } from './visit.js';
 import { initDialogues, takeNextDialogue, isDialogueOpen, forgetSeenDialogues, playDialogueNow, forgetSeenTrigger, hasTrigger } from './dialogue.js';
 import { writeSave, clearSave } from './save.js';
-import { getSettings } from './settings.js';
+import { getSettings, resetTips } from './settings.js';
 import { createFrontEnd } from './frontEnd.js';
 import { createDialogueBox } from './dialogueBox.js';
 import { createTips } from './tips.js';
@@ -250,6 +250,7 @@ const ui = createUI({
   onLearnAllPatterns: learnAllPatterns,     // M2p §6
   onForgetAllPatterns: forgetAllPatterns,
   onForgetDialogues: () => forgetSeenDialogues(game.run), // M5a §5
+  onForgetTips: resetTips,                  // G4: as Settings' Reset tips
   onPlayDialogue: playDialogueNow,
   onShowTip: (id) => tips.preview(id),       // G4
   onJumpToRegion: (id, useLoadout) => { if (debugJumpToRegion(game, id, useLoadout)) afterRestart(); }, // M6a §5

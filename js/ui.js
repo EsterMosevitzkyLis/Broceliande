@@ -505,6 +505,8 @@ export function createUI(callbacks) {
 
   // M5a §5: dialogue debug: forget the seen lists; play any dialogue (with its trigger's characters).
   document.getElementById('btn-forget-dialogues').addEventListener('click', (e) => { e.currentTarget.blur(); callbacks.onForgetDialogues(); });
+  // G4: forget the seen tips (as Settings' Reset tips, without asking): each shows again at its next moment.
+  document.getElementById('btn-forget-tips').addEventListener('click', (e) => { e.currentTarget.blur(); callbacks.onForgetTips(); });
   const playSelect = document.getElementById('debug-play-dialogue');
   for (const { id, label } of dialogueChoices()) {
     const option = document.createElement('option');
