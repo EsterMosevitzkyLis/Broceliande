@@ -30,9 +30,11 @@ export let DIALOGUES = {};
 // left, right, repeat, priority }]; a blank condition is undefined (= any)
 export let TRIGGERS = [];
 // tips (G4): in order, [{ id, order, speaker (a character id), style, line, hint, hook, hookArg }]
-// G7: style is spoken (a blank cell) or thought (the Druid speaking to himself: js/tipBox.js).
+// G7: style is spoken (a blank cell) or thought (the Druid speaking to himself: js/tipBox.js). Every
+// tip the Druid speaks is a thought, whatever its style cell says.
 export const TIP_STYLES = ['spoken', 'thought'];
 export let TIPS = [];
+const THOUGHT_SPEAKER = 'druid'; // the characters tab's id of the Druid
 
 // Placeholders in a tip's or a dialogue's text: {item}, the item it is about (the one that made it
 // fire), as the items tab's phrase or, blank, its name ("pair of " in front for shoes). With no item
@@ -68,10 +70,13 @@ export function applyNarrative(t, images = {}) {
     dialogue: r.dialogue, left: r.left, right: r.right,
     repeat: r.repeat ?? DEFAULT_REPEAT, priority: r.priority ?? 0,
   }));
-  TIPS = [...(t.tips ?? [])].sort((a, b) => a.order - b.order).map((r) => ({
-    id: r.id, order: r.order, speaker: tipSpeakerId(r.speaker, t.characters), style: r.style ?? 'spoken', line: r.line, hint: r.hint ?? '',
-    hook: r.hook, hookArg: r.hookArg,
-  }));
+  TIPS = [...(t.tips ?? [])].sort((a, b) => a.order - b.order).map((r) => {
+    const speaker = tipSpeakerId(r.speaker, t.characters);
+    return {
+      id: r.id, order: r.order, speaker, style: speaker === THOUGHT_SPEAKER ? 'thought' : r.style ?? 'spoken', line: r.line, hint: r.hint ?? '',
+      hook: r.hook, hookArg: r.hookArg,
+    };
+  });
 }
 
 // Loads every portrait the characters tab names (§1.2). A named file that can't be loaded is a
