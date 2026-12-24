@@ -25,6 +25,11 @@ Browser prototype of a survival tower-defence roguelite. Current goal: **Milesto
 - Do not implement anything listed as out of scope in the spec, and do not add systems the spec doesn't require.
 - Prefer readable, simple code over clever or production-scale architecture. Don't optimise prematurely.
 
+## Saves and versions
+- `GAME_VERSION` (globals) is what players see. `SAVE_FORMAT` (globals, a whole number) is written into every save; a saved run with another format is cleared with a notice instead of loaded (`js/save.js`).
+- **Raise `SAVE_FORMAT` whenever a change alters what a save holds or how it's read** (a field of the run added, renamed, removed or read differently), and say so in the report. Changing only data values or `GAME_VERSION` needs no raise.
+- Permanent progress (learned patterns, seen dialogues and tips) and settings survive updates; only entries the data no longer has are dropped.
+
 ## Running
 ES modules need a server. From the project root:
 ```

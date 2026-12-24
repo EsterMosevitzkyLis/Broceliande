@@ -150,6 +150,14 @@ export function dialogueClosed() {
 // Debug (§5)
 // ---------------------------------------------------------------------------
 
+// H2: at start-up, seen once-ever triggers the triggers tab no longer has are dropped, silently.
+export function pruneSeenDialogues() {
+  const kept = seenEver.filter((id) => TRIGGERS.some((t) => t.id === id));
+  if (kept.length === seenEver.length) return;
+  seenEver = kept;
+  save(C.DIALOGUE_SEEN_KEY, seenEver);
+}
+
 // Settings' Play the intro on new runs: one onceEver trigger may play again (called as a new run starts).
 export function forgetSeenTrigger(triggerId) {
   if (!seenEver.includes(triggerId)) return;

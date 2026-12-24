@@ -61,7 +61,7 @@ export const GLOBAL_TYPES = {
   SLOT_FILL_ALPHA: 'number', SLOT_OUTLINE_ALPHA: 'number', SPOT_BASE_ALPHA: 'number', // spot markings, x the full look
   ENEMY_DAMAGE_NUMBERS: 'bool', // a number over an enemy on each direct hit
   // Title, menu and credits texts (js/frontEnd.js). An optionalString may be left blank.
-  GAME_TITLE: 'string', GAME_VERSION: 'string', CREDITS_BYLINE: 'string', ITCH_URL: 'optionalString', ITCH_FEEDBACK_LINE: 'string',
+  GAME_TITLE: 'string', GAME_VERSION: 'string', SAVE_FORMAT: 'int', CREDITS_BYLINE: 'string', ITCH_URL: 'optionalString', ITCH_FEEDBACK_LINE: 'string',
   INTRO_TRIGGER: 'optionalString', // the triggers tab's id of the opening dialogue (Settings: Play the intro on new runs)
   TIP_GAP: 'number', // s of play between two tutorial tips (js/tips.js)
   // G7: a thought tip's look (js/tipBox.js): colours #rrggbb, opacities 0 to 1.

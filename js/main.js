@@ -28,13 +28,14 @@ import { buildShowcase } from './debug/showcase.js';
 import { createTraderScreen } from './traderScreen.js';
 import { createTinkerScreen } from './tinkerScreen.js';
 import { openDebugTinker, selectTab, selectRecipe, craft, undoCraft, leaveTinker } from './tinker.js';
-import { learnPattern, randomUnknownPattern, knownPatterns, learnAllPatterns, forgetAllPatterns, patternName } from './patterns.js';
+import { learnPattern, randomUnknownPattern, knownPatterns, learnAllPatterns, forgetAllPatterns, patternName, prunePatterns } from './patterns.js';
 import { openDebugTrader, selectGoods, stepQty, maxQty, makeDeal, undoVisitTrade, leaveVisit } from './visit.js';
-import { initDialogues, takeNextDialogue, isDialogueOpen, forgetSeenDialogues, playDialogueNow, forgetSeenTrigger, hasTrigger } from './dialogue.js';
+import { initDialogues, takeNextDialogue, isDialogueOpen, forgetSeenDialogues, playDialogueNow, forgetSeenTrigger, hasTrigger, pruneSeenDialogues } from './dialogue.js';
 import { writeSave, clearSave, readSave } from './save.js';
 import { hasCrashed, setCrashContext } from './crash.js';
 import { showPreparing, hideLoadScreen } from './loadScreen.js';
-import { getSettings, resetTips } from './settings.js';
+import { getSettings, resetTips, pruneSeenTips } from './settings.js';
+import { TIPS } from './narrative.js';
 import { createFrontEnd } from './frontEnd.js';
 import { createDialogueBox } from './dialogueBox.js';
 import { createTips } from './tips.js';
@@ -83,6 +84,10 @@ validateConfig();
 validateLevels(); // every level's scene checks (M2a §5.1)
 validateMap();    // MAP_NODES levels, types and rows, per region (M2a §4.1, M2g §1, M3a §1.2)
 validateItems();  // ITEMS slots, stats and ops (M2e §2)
+// H2: permanent progress is kept across updates; only entries the data no longer has are dropped.
+prunePatterns();
+pruneSeenDialogues();
+pruneSeenTips(TIPS.map((t) => t.id));
 
 const game = createGame(regionStartNode(C.REGION_ORDER[0]));
 // Acts on simulation time only. speed: the speed in effect this frame, the player's chosen speed in

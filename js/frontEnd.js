@@ -12,6 +12,8 @@ import { readSave } from './save.js';
 import { getSettings, setSetting, onSettingsChange, resetTips } from './settings.js';
 import { hasTitleArt } from './render/title.js';
 
+const INCOMPATIBLE_NOTICE = "This update changed how runs are saved, so your run couldn't be kept. Sorry! Your learned patterns and settings are still here.";
+
 export const FrontScreen = Object.freeze({
   NONE: 'NONE',
   TITLE: 'TITLE',
@@ -37,6 +39,7 @@ export function createFrontEnd(callbacks) {
   const root = document.getElementById('front');
   const title = document.getElementById('front-title');
   const press = document.getElementById('front-press');
+  const version = document.getElementById('front-version'); // H2: small, in a corner of the title and menu
   const panel = document.getElementById('front-panel');
   const pauseRoot = document.getElementById('pause');
   const pausePanel = document.getElementById('pause-panel');
@@ -45,7 +48,7 @@ export function createFrontEnd(callbacks) {
   let screen = FrontScreen.NONE;
   let settingsFrom = FrontScreen.MENU;
   let pauseWhere = 'stage'; // 'stage' (Prep, Combat) or 'map': the pause menu's choices
-  let note = null;          // a line on the menu (a fled battle that ended the run, an old save)
+  let note = null;          // a line on the menu (a fled battle that ended the run, a save that couldn't be kept)
   let notice = null;        // a line in Settings (the browser refused fullscreen)
   let confirmTips = false;  // Settings: Reset tips is asking first
 
@@ -95,8 +98,9 @@ export function createFrontEnd(callbacks) {
     out.push(button('New run', () => (save.status === 'ok' ? go(FrontScreen.CONFIRM_NEW_RUN) : startNewRun()), save.status === 'ok' ? '' : 'front-primary'));
     out.push(button('Settings', () => { settingsFrom = FrontScreen.MENU; go(FrontScreen.SETTINGS); }));
     out.push(button('Credits', () => go(FrontScreen.CREDITS)));
-    const line = note ?? (save.status === 'old' ? 'Your saved run is from an older version of the game and can\'t be continued.' : null);
-    if (line) out.push(el('div', 'front-note', line));
+    // H2: a saved run this version can't load was cleared by readSave; its notice stays until a run starts.
+    if (save.status === 'incompatible') note = INCOMPATIBLE_NOTICE;
+    if (note) out.push(el('div', 'front-note', note));
     return out;
   }
 
@@ -189,6 +193,7 @@ export function createFrontEnd(callbacks) {
     root.hidden = !inMenu;
     pauseRoot.hidden = !inPause;
     title.textContent = C.GAME_TITLE;
+    version.textContent = `v${C.GAME_VERSION}`;
     title.hidden = hasTitleArt(); // the painting carries the name
     press.hidden = screen !== FrontScreen.TITLE;
     let content = [];

@@ -1,5 +1,7 @@
-// The saved run: one slot in the browser (localStorage, SAVE_KEY), versioned (SAVE_VERSION).
-// { version, savedAt, resume, run }: run is the whole run (run.js: region, its generated map and
+// The saved run: one slot in the browser (localStorage, SAVE_KEY).
+// { format, gameVersion, savedAt, resume, run }: format is the globals' SAVE_FORMAT (H2: a save of
+// another format is cleared, not loaded; one from before H2 has `version` 1 instead, format 1),
+// gameVersion the GAME_VERSION it was written by (a different one still loads); run is the whole run (run.js: region, its generated map and
 // progress, resources, items and equipment, potions, traders, dialogues seen this run, ...), as
 // JSON. resume says where Continue picks it up:
 //   map      on the region map (written whenever the player arrives there)
@@ -23,7 +25,7 @@ const reviver = (k, v) => (v === '__Infinity' ? Infinity : v);
 export function writeSave(run, resume) {
   if (hasCrashed() || !run || !RESUME_KINDS.includes(resume)) return;
   try {
-    localStorage.setItem(C.SAVE_KEY, JSON.stringify({ version: C.SAVE_VERSION, savedAt: Date.now(), resume, run }, replacer));
+    localStorage.setItem(C.SAVE_KEY, JSON.stringify({ format: C.SAVE_FORMAT, gameVersion: C.GAME_VERSION, savedAt: Date.now(), resume, run }, replacer));
   } catch {
     // No storage (private window, blocked site data, full): the run just isn't saved.
   }
@@ -51,8 +53,10 @@ export function clearSave() {
   }
 }
 
-// The saved run: { status: 'none' } (no save), { status: 'old' } (another version, or it doesn't
-// fit the current data: it can't be continued), or { status: 'ok', resume, run }.
+// The saved run: { status: 'none' } (no save), { status: 'ok', resume, run }, or
+// { status: 'incompatible' }: another SAVE_FORMAT, a save that can't be read, or one naming things the
+// data no longer has (a removed level, item, potion, trader...). An incompatible save is cleared
+// here, so the menu shows its notice once (js/frontEnd.js) and the game never tries to load it.
 export function readSave() {
   let save;
   try {
@@ -60,19 +64,42 @@ export function readSave() {
     if (!text) return { status: 'none' };
     save = JSON.parse(text, reviver);
   } catch {
-    return { status: 'old' };
+    return incompatible();
   }
-  if (save?.version !== C.SAVE_VERSION || !RESUME_KINDS.includes(save.resume) || !fitsData(save.run)) return { status: 'old' };
-  return { status: 'ok', resume: save.resume, run: save.run };
+  const format = save?.format ?? save?.version; // before H2 the format was written as `version`
+  if (format !== C.SAVE_FORMAT || !RESUME_KINDS.includes(save.resume) || !fitsData(save.run)) return incompatible();
+  return { status: 'ok', resume: save.resume, run: save.run, gameVersion: save.gameVersion ?? null };
 }
 
-// Whether a saved run still fits the loaded data (a region, level or item renamed or removed since).
+function incompatible() {
+  clearSave();
+  return { status: 'incompatible' };
+}
+
+// Whether a saved run only names things the loaded data still has. Any surprise in its shape counts
+// as not fitting (never a crash).
 function fitsData(run) {
-  if (!run || !C.REGIONS[run.regionId] || !run.map?.nodes || run.map.regionId !== run.regionId) return false;
-  if (!run.map.nodes.every((n) => (n.levelId === null || C.LEVELS[n.levelId]) && C.NODE_TYPES[n.type])) return false;
-  if (!Array.isArray(run.items) || !run.items.every((id) => C.ITEMS[id])) return false;
-  if (!Object.values(run.equipped ?? {}).every((id) => id === null || C.ITEMS[id])) return false;
-  if (!Object.keys(run.potions ?? {}).every((key) => C.POTIONS[key])) return false;
-  if (!(run.belt ?? []).every((key) => key === null || C.POTIONS[key])) return false;
-  return Object.keys(run.inventory ?? {}).every((k) => C.RESOURCES[k]);
+  try {
+    const item = (id) => !!C.ITEMS[id];
+    const potion = (key) => !!C.POTIONS[key];
+    const pattern = (id) => !!(C.ITEMS[id] && C.RECIPES[id]);
+    if (!run || !C.REGIONS[run.regionId] || !run.map?.nodes || run.map.regionId !== run.regionId) return false;
+    if (!run.map.nodes.every((n) => (n.levelId === null || C.LEVELS[n.levelId]) && C.NODE_TYPES[n.type])) return false;
+    const ids = new Set(run.map.nodes.map((n) => n.id));
+    if (!run.map.nodes.every((n) => n.next.every((id) => ids.has(id)))) return false;
+    if (![...run.completedNodeIds, run.currentNodeId].every((id) => id === null || ids.has(id))) return false;
+    if (!run.items.every(item) || !run.seenItems.every(item) || !Object.keys(run.beltSlots ?? {}).every(item)) return false;
+    if (!Object.entries(run.equipped).every(([slot, id]) => C.SLOT_TYPES[slot] && (id === null || item(id)))) return false;
+    if (!Object.keys(run.potions).every(potion) || !run.belt.every((key) => key === null || potion(key))) return false;
+    if (!Object.keys(run.inventory).every((k) => C.RESOURCES[k])) return false;
+    for (const [nodeId, t] of Object.entries(run.traders)) {
+      if (!ids.has(nodeId) || !C.TRADER_PROFILES[t.profileId]) return false;
+      if (!t.items.every((g) => item(g.id)) || !t.patterns.every((g) => pattern(g.id))) return false;
+      if (!t.potions.every((g) => potion(g.id)) || !t.recipes.every((g) => potion(g.id))) return false;
+      if (!Object.keys(t.stock).every((k) => C.RESOURCES[k])) return false;
+    }
+    return run.traderProfilesUsed.every((id) => C.TRADER_PROFILES[id]);
+  } catch {
+    return false;
+  }
 }

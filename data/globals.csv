@@ -222,7 +222,8 @@ MOTION_SCENE_SHIFT_PERIOD,7,"TUNING - s per weight shift, there and back"
 MOTION_TOKEN_TRAVEL_TIME,0.8,TUNING - s the map Druid token takes to hop from the node he left to the one he won
 # Title and credits,,
 GAME_TITLE,Broceliande,The name lettered on the title screen (until the title art exists) and at the top of the credits
-GAME_VERSION,0.1.0,The version number shown in the credits. Raise it with each itch upload
+GAME_VERSION,0.1.0,"The version number players see (the title screen corner, the credits and the error details). Raise it with each itch upload. A saved run still loads when only this changes"
+SAVE_FORMAT,1,"A whole number, raised only when an update changes how runs are saved. A saved run with another SAVE_FORMAT is cleared (with a notice on the menu) instead of loaded"
 CREDITS_BYLINE,A game by Fir Koats,The credits line under the title
 ITCH_URL,,The itch page address (https://...). Blank: the credits show no link
 ITCH_FEEDBACK_LINE,"Thank you for playing!

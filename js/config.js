@@ -360,12 +360,12 @@ export const SOUND_MUTE_KEY = 'broceliande.muted'; // localStorage key for the m
 
 // ---------------------------------------------------------------------------
 // Saving, settings and the front end (title, menu, pause). localStorage keys; the saved run is one
-// slot, versioned: a save with another SAVE_VERSION is from an older game and can't be continued.
-// Raise SAVE_VERSION whenever the run's shape changes so an old save can't load into new code.
+// slot. H2: every save holds the globals' SAVE_FORMAT and GAME_VERSION; one with another
+// SAVE_FORMAT is cleared instead of loaded (js/save.js), and SAVE_FORMAT is raised whenever a change
+// alters what a save holds or how it's read (CLAUDE.md).
 // Permanent progress (patterns, seen dialogues, seen tips) has keys of its own and survives a new run.
 // ---------------------------------------------------------------------------
 export const SAVE_KEY = 'broceliande.save';
-export const SAVE_VERSION = 1;
 export const CRASH_FULL_STACK = true;       // H4: the error screen's Details show the whole stack (dev); release mode (H1) shows its first line only
 export const SETTINGS_KEY = 'broceliande.settings.v1';
 export const TIPS_SEEN_KEY = 'broceliande.tipsSeen.v1';  // tutorial tips already shown (permanent; Settings: Reset tips)
@@ -731,6 +731,7 @@ export let SWEEP_FLIGHT_TIME, SWEEP_STAGGER, SWEEP_END_MARGIN, SWEEP_END_SCALE, 
 export let ITEMS_PER_BATTLE, RARITY_WEIGHT_0, RARITY_WEIGHT_1, RARITY_WEIGHT_2, RARITY_WEIGHT_3, FIND_PATTERN_CHANCE, WORK_SPEED, SEARCH_MAIN_BONUS, BOUGH_REFUND_CHANCE;
 export let TIP_THOUGHT_FILL, TIP_THOUGHT_EDGE, TIP_THOUGHT_TEXT, TIP_THOUGHT_OPACITY, TIP_THOUGHT_TRAIL_OPACITY; // G7: a thought tip's look (js/tipBox.js)
 export let MASTER_VOLUME, SOUND_PITCH_JITTER, TIP_GAP, BECKON_SUMMON_STEP; // TIP_GAP: s of play between two tutorial tips (js/tips.js) // MASTER_VOLUME: the Settings' master volume until the player moves it (js/settings.js)
+export let SAVE_FORMAT; // H2: the saved runs' format (js/save.js), from the globals
 export let GAME_TITLE, GAME_VERSION, CREDITS_BYLINE, ITCH_URL, ITCH_FEEDBACK_LINE, INTRO_TRIGGER; // title, menu and credits (js/frontEnd.js); ITCH_URL and INTRO_TRIGGER may be null
 export let TRADE_TAG_CHEAP, TRADE_TAG_PRICEY, GOLD_PER_VALUE, RESOURCE_SELL_FRACTION, ITEM_SELL_FRACTION, SHOP_PRICE_JITTER;
 export let ITEM_PRICE_R0, ITEM_PRICE_R1, ITEM_PRICE_R2, ITEM_PRICE_R3, PATTERN_PRICE_R0, PATTERN_PRICE_R1, PATTERN_PRICE_R2, PATTERN_PRICE_R3;
@@ -876,6 +877,7 @@ export function applyData(t, maps = {}, backgrounds = {}) {
   } = keyed(t.globals));
   const g = keyed(t.globals);
   ({ TIP_THOUGHT_FILL, TIP_THOUGHT_EDGE, TIP_THOUGHT_TEXT, TIP_THOUGHT_OPACITY, TIP_THOUGHT_TRAIL_OPACITY } = g);
+  ({ SAVE_FORMAT } = g);
   ({ GAME_TITLE, GAME_VERSION, CREDITS_BYLINE, ITCH_FEEDBACK_LINE } = g);
   ITCH_URL = g.ITCH_URL || null;
   INTRO_TRIGGER = g.INTRO_TRIGGER || null;

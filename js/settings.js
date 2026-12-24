@@ -97,6 +97,15 @@ export function tipsSeenCount() {
   return tipsSeen.length;
 }
 
+// H2: at start-up, seen tips the tips tab no longer has are dropped, silently. ids: the tips there now.
+export function pruneSeenTips(ids) {
+  tipsSeen ??= loadTips();
+  const kept = tipsSeen.filter((id) => ids.includes(id));
+  if (kept.length === tipsSeen.length) return;
+  tipsSeen = kept;
+  saveTips(tipsSeen);
+}
+
 export function resetTips() {
   tipsSeen = [];
   saveTips(tipsSeen);

@@ -84,6 +84,17 @@ export function learnPattern(id) {
   return true;
 }
 
+// H2: at start-up, patterns the data no longer has (a removed item or recipe, a removed potion) are
+// dropped from the stored lists, silently; everything else is kept across updates.
+export function prunePatterns() {
+  const keep = (list) => list.filter(isPatternId);
+  if (keep(known).length === known.length && keep(fresh).length === fresh.length) return;
+  known = keep(known);
+  fresh = keep(fresh);
+  save(KNOWN_KEY, known);
+  save(NEW_KEY, fresh);
+}
+
 // Undoing a pattern bought at a Trader (M3e §5.2), only within the visit: forgotten again.
 export function unlearnPattern(id) {
   if (!known.includes(id)) return false;
