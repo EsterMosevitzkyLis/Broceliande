@@ -2,7 +2,7 @@
 // { tab, row, column, message } problems to problems.errors / problems.warnings, like validate.js.
 // mainTables: the main sheet's tabs (items and levels are referenced from triggers).
 
-import { DIALOGUE_EVENTS, REPEAT_MODES, DEFAULT_REPEAT, TIP_HOOKS, TIP_HOOKS_NEEDING_ARG, tipSpeakerId } from '../narrative.js';
+import { DIALOGUE_EVENTS, REPEAT_MODES, DEFAULT_REPEAT, TIP_HOOKS, TIP_HOOKS_NEEDING_ARG, tipSpeakerId, TIP_STYLES } from '../narrative.js';
 
 export function validateNarrative(t, problems, mainTables) {
   const tabName = (tab) => `narrative/${tab}`;
@@ -56,6 +56,7 @@ export function validateNarrative(t, problems, mainTables) {
   const enemies = new Set(mainTables.enemies.map((r) => r.id));
   const regions = new Set(mainTables.regions.map((r) => r.id));
   for (const r of t.tips ?? []) {
+    if (r.style !== undefined && !TIP_STYLES.includes(r.style)) err('tips', r, 'style', `"${r.style}" is not a tip style (${TIP_STYLES.join(' or ')}, blank: spoken)`);
     if (r.speaker !== undefined && !tipSpeakerId(r.speaker, t.characters)) err('tips', r, 'speaker', `"${r.speaker}" is not a character (an id or name from the characters tab, e.g. Reeva or the Druid)`);
     if (r.hook === undefined) continue;
     if (!(r.hook in TIP_HOOKS)) {

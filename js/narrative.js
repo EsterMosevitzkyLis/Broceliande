@@ -27,7 +27,9 @@ export let DIALOGUES = {};
 // triggers: in row order, [{ id, enabled, event, regionOrder, row, level, item, occurrence, dialogue,
 // left, right, repeat, priority }]; a blank condition is undefined (= any)
 export let TRIGGERS = [];
-// tips (G4): in order, [{ id, order, speaker (a character id), line, hint, hook, hookArg }]
+// tips (G4): in order, [{ id, order, speaker (a character id), style, line, hint, hook, hookArg }]
+// G7: style is spoken (a blank cell) or thought (the Druid speaking to himself: js/tipBox.js).
+export const TIP_STYLES = ['spoken', 'thought'];
 export let TIPS = [];
 
 // A tips tab speaker ("Diaena", "Reeva", "the Druid") as a character id: a character's id or name,
@@ -53,7 +55,7 @@ export function applyNarrative(t, images = {}) {
     repeat: r.repeat ?? DEFAULT_REPEAT, priority: r.priority ?? 0,
   }));
   TIPS = [...(t.tips ?? [])].sort((a, b) => a.order - b.order).map((r) => ({
-    id: r.id, order: r.order, speaker: tipSpeakerId(r.speaker, t.characters), line: r.line, hint: r.hint ?? '',
+    id: r.id, order: r.order, speaker: tipSpeakerId(r.speaker, t.characters), style: r.style ?? 'spoken', line: r.line, hint: r.hint ?? '',
     hook: r.hook, hookArg: r.hookArg,
   }));
 }

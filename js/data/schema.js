@@ -64,6 +64,8 @@ export const GLOBAL_TYPES = {
   GAME_TITLE: 'string', GAME_VERSION: 'string', CREDITS_BYLINE: 'string', ITCH_URL: 'optionalString', ITCH_FEEDBACK_LINE: 'string',
   INTRO_TRIGGER: 'optionalString', // the triggers tab's id of the opening dialogue (Settings: Play the intro on new runs)
   TIP_GAP: 'number', // s of play between two tutorial tips (js/tips.js)
+  // G7: a thought tip's look (js/tipBox.js): colours #rrggbb, opacities 0 to 1.
+  TIP_THOUGHT_FILL: 'colour', TIP_THOUGHT_EDGE: 'colour', TIP_THOUGHT_TEXT: 'colour', TIP_THOUGHT_OPACITY: 'number', TIP_THOUGHT_TRAIL_OPACITY: 'number',
   BELT_SLOT_ODDS_R0: 'list', BELT_SLOT_ODDS_R1: 'list', BELT_SLOT_ODDS_R2: 'list', BELT_SLOT_ODDS_R3: 'list', // chances of 2, 3, 4, 5 potion slots
   MOTION_REDUCED: 'bool', // sprite motion (render/motion.js): every MOTION_KEYS setting below is a number
   ...Object.fromEntries(MOTION_KEYS.map((k) => [k, 'number'])),
@@ -296,6 +298,7 @@ export const NARRATIVE_TABS = {
   tips: {
     columns: {
       id: { type: 'id', required: true }, order: { type: 'number', required: true }, speaker: { type: 'text', required: true },
+      style: { type: 'id' }, // G7: spoken (blank) or thought (the Druid speaking to himself)
       line: { type: 'text', required: true }, hint: { type: 'text' }, appearsWhen: { type: 'text' },
       hook: { type: 'id', required: true }, hookArg: { type: 'id' },
     },

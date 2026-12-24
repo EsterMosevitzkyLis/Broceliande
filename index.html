@@ -287,6 +287,10 @@
       </div>
       <!-- G4: a tutorial tip, in a corner below the HUD strip (js/tipBox.js). -->
       <div id="tip" hidden>
+        <!-- G7: a thought (the Druid to himself): the cloud drawn behind the text, and the small
+             circles trailing toward him on the battlefield (js/tipBox.js). -->
+        <svg id="tip-cloud" aria-hidden="true"></svg>
+        <div id="tip-trail" aria-hidden="true"><span></span><span></span><span></span></div>
         <div class="tip-side"><canvas id="tip-portrait"></canvas><div id="tip-name"></div></div>
         <div class="tip-body">
           <div id="tip-line"></div>

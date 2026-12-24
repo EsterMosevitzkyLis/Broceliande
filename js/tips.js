@@ -124,8 +124,11 @@ export function createTips(game, box, { enabled }) {
   function open(entry) {
     current = entry;
     if (!entry.preview) markTipSeen(entry.tip.id); // seen as soon as it opens (as dialogues)
-    box.open(entry.tip, cornerFor(entry));
+    box.open(entry.tip, cornerFor(entry), druidOnScreen());
   }
+
+  // G7: where a thought's trail points: the Druid, on the battlefield only (not on the map or in a scene).
+  const druidOnScreen = () => (BATTLE.includes(game.state) && game.druidPos ? game.druidPos : null);
 
   function close() {
     if (!current) return;
@@ -165,6 +168,7 @@ export function createTips(game, box, { enabled }) {
     }
     // An open tip closes once its moment is over (Prep's tip as Combat starts).
     if (current && !fits(current, state)) close();
+    if (current) box.follow(druidOnScreen()); // a thought's trail keeps pointing at him as he walks
     for (let i = queue.length - 1; i >= 0; i--) {
       const q = queue[i];
       if (stale(q, state)) queue.splice(i, 1);
@@ -197,5 +201,5 @@ export function createTips(game, box, { enabled }) {
 
 // Every tip, for the debug panel's Show tip… list: [{ id, label }].
 export function tipChoices() {
-  return TIPS.map((t) => ({ id: t.id, label: `${t.order}. ${t.id} (${t.hook}${t.hookArg ? ` ${t.hookArg}` : ''})` }));
+  return TIPS.map((t) => ({ id: t.id, label: `${t.order}. ${t.id} (${t.hook}${t.hookArg ? ` ${t.hookArg}` : ''})${t.style === 'thought' ? ', thought' : ''}` }));
 }

@@ -14,6 +14,7 @@ function convert(type, raw) {
   const s = raw.trim();
   switch (type) {
     case 'text': return { value: s };
+    case 'colour': return /^#[0-9a-fA-F]{6}$/.test(s) ? { value: s } : { error: `"${s}" is not a colour (#rrggbb, e.g. #8fbcaa)` };
     case 'id': return ID_RE.test(s) ? { value: s } : { error: `"${s}" is not an ID (letters and digits only, e.g. hawkfeatherCrown)` };
     case 'number': case 'int': {
       const n = Number(s);

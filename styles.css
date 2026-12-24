@@ -1146,6 +1146,56 @@ html, body {
 #btn-tip-ok:hover { background: #2a4b44; }
 #btn-tip-ok .key-hint { opacity: 0.7; }
 
+/* G7: a thought, the Druid speaking to himself: no portrait or name, a soft see-through cloud drawn
+   behind the text (#tip-cloud, its colours and opacity in the globals' TIP_THOUGHT_* rows), the line
+   in italics, the hint as in a spoken tip. On the battlefield small circles trail toward him. */
+#tip-cloud { display: none; }
+#tip-trail { display: none; }
+#tip.thought {
+  width: 600px;
+  padding: 30px 40px 26px;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+#tip.thought #tip-cloud {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  filter: drop-shadow(0 0 22px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+#tip.thought .tip-side { display: none; }
+#tip.thought .tip-body { position: relative; } /* over the cloud */
+#tip.thought #tip-line { font-style: italic; color: var(--thought-text, #d2e2da); }
+#tip.thought #btn-tip-ok { background: rgba(15, 29, 27, 0.55); border-color: var(--thought-edge, #8fbcaa); }
+#tip.thought #tip-trail { display: block; }
+#tip.thought #tip-trail[hidden] { display: none; }
+#tip-trail span {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--thought-edge, #8fbcaa);
+  opacity: var(--thought-trail-opacity, 0.65);
+  pointer-events: none;
+}
+/* The cloud fades in and floats a little; its trail's circles appear one after another. */
+#tip.thought { animation: tip-thought-in 0.35s ease-out, tip-thought-float 4s ease-in-out 0.35s infinite; }
+#tip.thought #tip-trail span { animation: tip-thought-dot 0.3s ease-out backwards; }
+#tip.thought #tip-trail span:nth-child(2) { animation-delay: 0.12s; }
+#tip.thought #tip-trail span:nth-child(3) { animation-delay: 0.24s; }
+@keyframes tip-thought-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes tip-thought-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes tip-thought-dot { from { opacity: 0; transform: scale(0.4); } }
+/* Reduced motion (the system setting or MOTION_REDUCED): no animation on the bubble. */
+#tip.thought.still,
+#tip.thought.still #tip-trail span { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  #tip.thought,
+  #tip.thought #tip-trail span { animation: none; }
+}
+
 /* M2p §3.3: the map's short message ("Pattern learned: …"), centred over the map. */
 #map-message {
   position: absolute;

@@ -230,3 +230,8 @@ Tell us what you think on the Itch page, every comment helps.",The text under th
 INTRO_TRIGGER,introAwakening,"The triggers tab id (Narrative sheet) of the opening dialogue. Settings: Play the intro on new runs replays it on every new run, otherwise it plays once ever"
 # Tutorial tips (the Narrative sheet's tips tab),,
 TIP_GAP,20,"TUNING - seconds of play between two tutorial tips (time paused, in a dialogue, in a menu or with a tip open does not count). Tips that come up together wait in order"
+TIP_THOUGHT_FILL,#1d3531,"The colour inside a thought bubble (a tips row with style thought: the Druid speaking to himself), #rrggbb"
+TIP_THOUGHT_EDGE,#8fbcaa,"The colour of a thought bubble's soft, cloud-like edge and of its trailing circles, #rrggbb"
+TIP_THOUGHT_OPACITY,0.8,"TUNING - how solid a thought bubble is, 0 to 1 (1 = opaque like a spoken tip). Its text and hint stay fully opaque"
+TIP_THOUGHT_TRAIL_OPACITY,0.65,"TUNING - how solid the small circles trailing from a thought bubble toward the Druid are (battlefield only), 0 to 1"
+TIP_THOUGHT_TEXT,#d2e2da,"The colour of a thought's line (in italics), #rrggbb. The hint under it keeps the spoken tips' colour"
