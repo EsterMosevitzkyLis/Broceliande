@@ -160,7 +160,9 @@ export const TABS = {
   },
   items: {
     columns: {
-      id: { type: 'id', required: true }, slot: { type: 'id', required: true }, rarity: { type: 'int', required: true }, crafted: { type: 'bool' }, price: { type: 'number' }, name: { type: 'text', required: true }, description: { type: 'text', required: true },
+      id: { type: 'id', required: true }, slot: { type: 'id', required: true }, rarity: { type: 'int', required: true }, crafted: { type: 'bool' }, price: { type: 'number' }, name: { type: 'text', required: true },
+      phrase: { type: 'text' }, // how a tip or dialogue line's {item} names it ("this {item}"); blank: its name, "pair of" in front for shoes
+      description: { type: 'text', required: true },
       iconColor: { type: 'text', required: true }, iconAccent: { type: 'text', required: true }, iconMark: { type: 'id', required: true },
     },
     pattern: [/^effect\d+_(stat|op|value)$/, { type: 'effect' }],
@@ -296,6 +298,7 @@ export const NARRATIVE_TABS = {
   },
   // G4: tutorial tips. appearsWhen is the designer's note; hook (and hookArg) say when it shows (js/tips.js).
   tips: {
+    scratchWithoutId: true, // a row with no id is the designer's draft line, skipped
     columns: {
       id: { type: 'id', required: true }, order: { type: 'number', required: true }, speaker: { type: 'text', required: true },
       style: { type: 'id' }, // G7: spoken (blank) or thought (the Druid speaking to himself)

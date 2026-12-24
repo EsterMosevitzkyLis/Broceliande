@@ -75,6 +75,7 @@ export function readTab(tab, text, problems, tabs = TABS) {
     const rowNumber = i + 2;
     if (record.every((c) => c.trim() === '')) return;    // blank row
     if (record[0].trim().startsWith('#')) return;         // commented out
+    if (tabs[tab].scratchWithoutId && (record[header.indexOf('id')] ?? '').trim() === '') return; // a draft row (the tips tab)
     const row = { _row: rowNumber };
     columns.forEach((col, c) => {
       if (!col) return;

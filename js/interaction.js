@@ -33,12 +33,9 @@ export function createInteraction(game, view) {
   function closeMenu() {
     view.menu = null;
   }
-  // A build menu opens on a slot (the Druid's 'build', or a Double's 'doubleBuild'); G4: its event
-  // (the tutorial tips listen for it).
+  // A build menu opens on a slot (the Druid's 'build', or a Double's 'doubleBuild').
   function openBuildMenu(kind, index) {
     view.menu = { kind, index };
-    const slot = game.slots[index];
-    events.emit('buildMenuOpened', { slotIndex: index, x: slot?.x, y: slot?.y });
   }
   // M6d §2.4: the wall placement is confirmed: the build (or travel, or the Double's job) starts with it.
   function confirmWall(world) {

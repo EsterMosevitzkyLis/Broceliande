@@ -102,7 +102,7 @@ function onEvent(name, e) {
   const ctx = context(name, e);
   const matched = TRIGGERS.filter((t) => matches(t, name, ctx)).sort((a, b) => b.priority - a.priority);
   lastEvent = { name, ctx, matched: matched.map((t) => t.id) };
-  for (const t of matched) queue.push({ triggerId: t.id, dialogue: t.dialogue, left: t.left, right: t.right, event: name, run: ctx.run });
+  for (const t of matched) queue.push({ triggerId: t.id, dialogue: t.dialogue, left: t.left, right: t.right, event: name, run: ctx.run, itemId: ctx.item });
 }
 
 // ---------------------------------------------------------------------------

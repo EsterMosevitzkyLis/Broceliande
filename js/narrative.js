@@ -2,6 +2,8 @@
 // (applyNarrative) from data/narrative/*.csv, before any game module runs. Kept apart from
 // config.js because it comes from the second sheet.
 
+import * as C from './config.js';
+
 // Code-side lists the data must match (checked by js/data/validateNarrative.js).
 export const DIALOGUE_EVENTS = ['prepStart', 'battleWon', 'death', 'itemAcquired', 'regionEntered']; // §2.1
 export const REPEAT_MODES = ['onceEver', 'oncePerRun', 'always']; // §2.2
@@ -10,10 +12,10 @@ export const PORTRAIT_FOLDER = 'data/narrative/portraits/';
 // G4: the tips tab's hooks, each with the kind of hookArg it takes (null: none; 'enemy': an enemy
 // type, matching its Grim too; 'region': a region id). js/tips.js says when each one fires.
 export const TIP_HOOKS = {
-  prepStart: 'region', searchStarted: null, buildMenuOpened: 'region', combatStarted: null, waveStarts: null,
-  doubleAppears: null, dropSpawned: null, enemySpawned: 'enemy', grimSpawned: null, magicFound: null,
+  prepStart: 'region', searchStarted: null, combatStarted: null, waveStarts: null,
+  doubleAppears: null, dropSpawned: null, enemySpawned: 'enemy', grimSpawned: null,
   mapChoice: null, unequippedItem: null, itemAcquired: null, traderVisit: null, tinkerVisit: null, potionGained: null, regionEntered: 'region',
-  enemyRose: null, bogKingSinks: null, fernsParted: null, hunterRevealed: null, turretHit: null, shamanCast: null,
+  defeatSurvived: null, enemyRose: null, bogKingSinks: null, hunterRevealed: null, turretHit: null, shamanCast: null,
   druidVenomTick: null, eggLaid: null, relicPulse: null, ironCall: null,
 };
 // Hooks whose hookArg can't be left blank.
@@ -31,6 +33,18 @@ export let TRIGGERS = [];
 // G7: style is spoken (a blank cell) or thought (the Druid speaking to himself: js/tipBox.js).
 export const TIP_STYLES = ['spoken', 'thought'];
 export let TIPS = [];
+
+// Placeholders in a tip's or a dialogue's text: {item}, the item it is about (the one that made it
+// fire), as the items tab's phrase or, blank, its name ("pair of " in front for shoes). With no item
+// known (a debug preview) it reads "item".
+export function itemPhrase(itemId) {
+  const it = C.ITEMS?.[itemId];
+  if (!it) return 'item';
+  return it.phrase ?? (it.slot === 'shoes' ? `pair of ${it.name}` : it.name);
+}
+export function fillText(text, { itemId } = {}) {
+  return String(text ?? '').replaceAll('{item}', () => itemPhrase(itemId));
+}
 
 // A tips tab speaker ("Diaena", "Reeva", "the Druid") as a character id: a character's id or name,
 // any case, with a leading "the" dropped. null if none fits.

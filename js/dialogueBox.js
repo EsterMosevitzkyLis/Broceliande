@@ -10,7 +10,7 @@
 
 import * as C from './config.js';
 import { events } from './events.js';
-import { CHARACTERS, DIALOGUES } from './narrative.js';
+import { CHARACTERS, DIALOGUES, fillText } from './narrative.js';
 import { setDialogueLine, dialogueClosed } from './dialogue.js';
 import { drawDialoguePortrait } from './render/dialoguePortraits.js';
 
@@ -46,7 +46,7 @@ export function createDialogueBox() {
 
   function open(next) {
     entry = next;
-    lines = DIALOGUES[entry.dialogue];
+    lines = DIALOGUES[entry.dialogue].map((l) => ({ ...l, text: fillText(l.text, entry) })); // {item}
     for (const side of ['left', 'right']) {
       showCharacter(side, entry[side]);
       sides[side].el.classList.remove('speaking', 'listening');

@@ -404,6 +404,7 @@ export function resumeRun(game, run, resume) {
   showRunOnHud(game);
   if (!setState(game, resume === 'crossing' ? GameState.CROSSING : GameState.MAP)) return { ok: false };
   if (resume === 'stage' || resume === 'return') emitRegionEntered(game);
+  if (resume === 'stage') events.emit('defeatSurvived', { run, regionId: run.regionId }); // fled: a defeat too
   if (resume === 'stage') game.mapMessage = { text: 'You fled the battle: it counts as a defeat', age: 0 };
   return { ok: true, fled: resume === 'stage' };
 }
@@ -484,6 +485,7 @@ export function returnToRegion(game) {
   showRunOnHud(game);
   if (!setState(game, GameState.MAP)) return false;
   emitRegionEntered(game);
+  events.emit('defeatSurvived', { run: game.run, regionId: game.run.regionId }); // its tip (the tips tab)
   return true;
 }
 

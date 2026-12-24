@@ -1,10 +1,10 @@
 // Tutorial tips (G4): the Narrative sheet's tips tab, each shown once ever (the seen-tips list in
 // js/settings.js) the first time its moment happens on any path. A tip's hook (and hookArg) names
-// the moment: an event on the bus, or (mapChoice, traderVisit, tinkerVisit) the game arriving in a
-// state. Tips that come up wait in a queue, in their order, and show one at a time, at least
+// the moment: an event on the bus, or (mapChoice, unequippedItem, traderVisit, tinkerVisit) the game
+// arriving in a state. A line's {item} names the item that made it fire (js/narrative.js fillText). Tips that come up wait in a queue, in their order, and show one at a time, at least
 // TIP_GAP s of play apart (a new run's first, and those shown on arriving on the region map, needn't
-// wait), never over a dialogue (they wait for it to end). A tip tied to a place (PLACED: a build
-// menu's tip in that Prep, not in the Combat after it), or a Combat tip whose moment happened in
+// wait), never over a dialogue (they wait for it to end). A tip tied to a place (PLACED: Prep's tip
+// in that Prep, not in the Combat after it), or a Combat tip whose moment happened in
 // Combat, shows only in the state its moment happened in; once that has passed it is dropped, unseen,
 // and comes again next time. Every other tip is held until it can show: in its hook's states or at
 // the next calm moment (CALM: the map or the next Prep), e.g. an item gained on Victory, a moment
@@ -16,7 +16,7 @@
 import * as C from './config.js';
 import { events } from './events.js';
 import { GameState } from './states.js';
-import { TIPS, TIP_HOOKS } from './narrative.js';
+import { TIPS, TIP_HOOKS, fillText } from './narrative.js';
 import { shouldShowTip, markTipSeen, tipsSeenCount, getSettings, onSettingsChange } from './settings.js';
 import { availableNodeIds } from './run.js';
 
@@ -29,9 +29,6 @@ const CALM = [S.MAP, S.PREP]; // where a held tip shows if its own states have p
 const SHOW = {
   prepStart: [S.PREP],
   searchStarted: BATTLE,
-  buildMenuOpened: BATTLE,
-  magicFound: BATTLE,
-  fernsParted: BATTLE,
   mapChoice: [S.MAP],
   unequippedItem: [S.MAP],
   traderVisit: [S.TRADER],
@@ -39,13 +36,14 @@ const SHOW = {
   potionGained: PLACES,
   itemAcquired: PLACES,
   regionEntered: [S.MAP],
+  defeatSurvived: [S.MAP], // back at the region's start after a defeat that didn't end the run
 };
 const showOf = (hook) => SHOW[hook] ?? [S.COMBAT];
 
 // Hooks that are a state the game arrives in, not a bus event.
 const STATE_HOOKS = ['mapChoice', 'unequippedItem', 'traderVisit', 'tinkerVisit'];
 // Tips tied to a place or a moment that comes again: shown only where their moment happened.
-const PLACED = ['prepStart', 'searchStarted', 'buildMenuOpened', 'magicFound', 'fernsParted', ...STATE_HOOKS];
+const PLACED = ['prepStart', 'searchStarted', 'defeatSurvived', ...STATE_HOOKS];
 
 // Where the box may sit (tipBox.js corners), below the HUD strip: in battle any corner, elsewhere
 // the right-hand ones (the equipment and potion panels are on the left of the map).
@@ -54,7 +52,7 @@ const CORNERS = {
 };
 
 export function createTips(game, box, { enabled }) {
-  const queue = [];   // { tip, about, firedIn (the state then), held, arrival, run, preview }
+  const queue = [];   // { tip, about, itemId ({item}), firedIn (the state then), held, arrival, run, preview }
   let current = null; // the open tip's queue entry
   let sinceLast = Infinity; // s of play since the last tip closed (the first one needn't wait)
   let lastState = null;
@@ -67,7 +65,7 @@ export function createTips(game, box, { enabled }) {
       if (tip.hook !== hook || !argFits(tip, e) || !shouldShowTip(tip.id)) continue;
       if (current?.tip === tip || queue.some((q) => q.tip === tip)) continue;
       const held = !PLACED.includes(hook) && !(!SHOW[hook] && game.state === S.COMBAT);
-      queue.push({ tip, about: aboutOf(e), firedIn: game.state, held, arrival: false, run: game.run, preview: false });
+      queue.push({ tip, about: aboutOf(e), itemId: e.itemId, firedIn: game.state, held, arrival: false, run: game.run, preview: false });
     }
     queue.sort((a, b) => (b.preview - a.preview) || (a.tip.order - b.tip.order));
   }
@@ -79,11 +77,9 @@ export function createTips(game, box, { enabled }) {
       case 'enemySpawned': return e.type === arg || C.ENEMY_TYPES[e.type]?.baseType === arg;
       case 'prepStart': return C.LEVELS[e.levelId]?.region === arg;
       case 'regionEntered': return e.regionId === arg;
-      default: return regionNow() === arg; // buildMenuOpened
+      default: return true;
     }
   }
-
-  const regionNow = () => game.scene?.level?.region ?? game.run?.regionId;
 
   // What the tip is about, as far as the event says: a point, or an enemy type to find when it shows.
   function aboutOf(e) {
@@ -124,7 +120,8 @@ export function createTips(game, box, { enabled }) {
   function open(entry) {
     current = entry;
     if (!entry.preview) markTipSeen(entry.tip.id); // seen as soon as it opens (as dialogues)
-    box.open(entry.tip, cornerFor(entry), druidOnScreen());
+    const tip = { ...entry.tip, line: fillText(entry.tip.line, entry), hint: fillText(entry.tip.hint, entry) };
+    box.open(tip, cornerFor(entry), druidOnScreen());
   }
 
   // G7: where a thought's trail points: the Druid, on the battlefield only (not on the map or in a scene).
@@ -146,7 +143,8 @@ export function createTips(game, box, { enabled }) {
   };
   // A queued tip is dropped once its moment has passed: a placed one out of its state, any of another run.
   const stale = (entry, state) => !entry.preview && (entry.run !== game.run || (!entry.held && !fits(entry, state)));
-  const hasUnequipped = (run) => run.items.some((id) => !Object.values(run.equipped).includes(id));
+  // The pack's newest item that isn't equipped (unequippedItem's {item}), or undefined.
+  const unequipped = (run) => run.items.findLast((id) => !Object.values(run.equipped).includes(id));
 
   // Each frame. dt: real s since the last frame; blocked: a dialogue is open, or the title, a menu
   // or the pause menu (no tip opens then, and the time doesn't count); paused: the game is paused.
@@ -160,7 +158,8 @@ export function createTips(game, box, { enabled }) {
       lastState = state;
       if (state === S.MAP && game.run) {
         if (availableNodeIds(game.run).length > 1) fire('mapChoice');
-        if (hasUnequipped(game.run)) fire('unequippedItem');
+        const itemId = unequipped(game.run);
+        if (itemId) fire('unequippedItem', { itemId });
       } else if (state === S.TRADER) fire('traderVisit');
       else if (state === S.TINKER) fire('tinkerVisit');
       // Tips waiting as the map opens, or come up on arriving there, show without the gap.

@@ -796,7 +796,7 @@ export let SQUIRREL_COST, SQUIRREL_HP, SQUIRREL_DURATION, SQUIRREL_SPEED, MAX_SQ
   SQUIRREL_PICKUP_RANGE, SQUIRREL_BLOCKS_WOLVES, SQUIRREL_DAMAGE, SQUIRREL_ATTACK_INTERVAL, SQUIRREL_BLOCK_RADIUS;
 export let WISP_COST, WISP_SPEED, MAX_WISPS, WISP_RADIUS, WISP_BURST_RADIUS, WISP_SLOW_MULT, WISP_SLOW_DURATION; // Slow Wisp (M2k §3)
 export let BOUGH_DOUBLE_COST, MAX_BOUGH_DOUBLES, DOUBLE_WISP_TIME;
-// items: id → { slot, rarity, crafted (craft-only: never sold or found as an item), price (M3e §4, or undefined: its rarity's default), name, description, effects: [{ stat, op, value }], colors: [main, accent], mark }
+// items: id → { slot, rarity, crafted (craft-only: never sold or found as an item), price (M3e §4, or undefined: its rarity's default), name, phrase (how a tip or dialogue's {item} names it, or undefined: the rule in js/narrative.js), description, effects: [{ stat, op, value }], colors: [main, accent], mark }
 export let ITEMS;
 // M2p §5: item ID → { cost, patternWeight, patternPrice } (its pattern's crafting cost, find weight and,
 // M3e §4, Trader price or undefined: its rarity's default).
@@ -1007,7 +1007,7 @@ export function applyData(t, maps = {}, backgrounds = {}) {
     for (let n = 1; r[`effect${n}_stat`] !== undefined || r[`effect${n + 1}_stat`] !== undefined; n++) {
       if (r[`effect${n}_stat`] !== undefined) effects.push({ stat: r[`effect${n}_stat`], op: r[`effect${n}_op`], value: r[`effect${n}_value`] });
     }
-    return { slot: r.slot, rarity: r.rarity, crafted: r.crafted ?? false, price: r.price, name: r.name, description: r.description, effects, colors: [r.iconColor, r.iconAccent], mark: r.iconMark };
+    return { slot: r.slot, rarity: r.rarity, crafted: r.crafted ?? false, price: r.price, name: r.name, phrase: r.phrase, description: r.description, effects, colors: [r.iconColor, r.iconAccent], mark: r.iconMark };
   });
   STATS = byId(t.stats, (r) => r.description, 'stat');
   RECIPES = byId(t.recipes, (r) => ({ cost: cost(r), patternWeight: r.patternWeight, patternPrice: r.patternPrice }), 'item');
