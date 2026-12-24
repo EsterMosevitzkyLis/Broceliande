@@ -17,14 +17,11 @@ tipDeathCauseway,17,the Druid,thought,I fell... and yet I'm standing here. But m
 tipMire,18,Reeva,,Wet and sticky. Land do stickiness. Land swallow shinies. .,"Walking through mire costs more steps. Drops left on the ground sink after a while, so collect them quickly.",first Prep in Hag's Causeway,prepStart,hags
 tipRising,20,Reeva,,This one dead. Is standing up! Why is standing up??,Fallen dead rise again here. Finish their bodies before they stand.,enemyRose (first),enemyRose,
 tipBogKing,21,Reeva,,Big one go under! But not go away. Big one come under from new way!,The Bog King sinks at half health and resurfaces in another lane. He also raises Drowned Thralls.,bogKingSinks (first),bogKingSinks,
-tipCamouflage,24,Reeva,,I hear her coming. But I don't see. She here but I don't see...  ,"Lizard Hunters are camouflaged. They show up inside your turrets' range, in poison clouds or fire, or when a Slow Wisp bursts near them.",hunterRevealed (first),hunterRevealed,
+tipCamouflage,24,Reeva,,I hear her coming. But I don't see. She here but I don't see...,"Lizard Hunters are camouflaged. They show up inside your turrets' range, in poison clouds or fire, or when a Slow Wisp bursts near them.",hunterRevealed (first),hunterRevealed,
 tipTurretHit,25,Reeva,,They throw sticks at our little follies! They break our little follies!,"Spears damage turrets, and a destroyed turret leaves a wreck. A Bough Double can repair a damaged turret, and rebuild on a wreck.",turretHit (first),turretHit,
 tipShields,26,Reeva,,Look!! Look the one with shiny stick! She make other strong!,"Shamans shield nearby lizardfolk. Break the shields, or bring the shaman down first.",shamanCast (first),shamanCast,
 tipVenom,27,the Druid,thought,Shit! That one hurt.  And it keeps on draining all my... Definitly Rotblood venom...,Spider bites poison the Druid over time.,druidVenomTick (first),druidVenomTick,
 tipEggs,28,Reeva,,Eggs! Many eggs! Break eggs dear! before eggs open.,The Broodmother lays egg sacs that hatch into spiders. Destroy them before they hatch.,eggLaid (first),eggLaid,
 tipPulse,29,the Druid,thought,It looks like the high saman's relic has some perks for all the lizardfolk around him.,The High-Shaman's relic pulse shields and speeds up the lizardfolk around him.,relicPulse (first),relicPulse,
 tipPylons,30,the Druid,thought,The Iron Oracle... I can see the power threads connecting him to the power of the pylons.,The Iron Oracle can't be hurt while his relic pylons stand. Your turrets hit the pylons when no enemy is in range.,enemySpawned ironOracle,enemySpawned,ironOracle
-tipIronCall,31,Reeva,,She call. More come. Their skin go hard. ,Iron Call shields every lizardfolk and brings more lizardmen.,ironCall (first),ironCall,
-,,,,,,,,
-,,,,A river with a bridge is a good sign of civilization,,,,
-,,,,I've always liked bridges. But I only remebered that now.,,,,
+tipIronCall,31,Reeva,,She call. More come. Their skin go hard.,Iron Call shields every lizardfolk and brings more lizardmen.,ironCall (first),ironCall,
