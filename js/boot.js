@@ -11,14 +11,15 @@ import { showCrash, setCrashPhase, setCrashContext } from './crash.js'; // first
 import * as C from './config.js';
 import { loadTables } from './data/loader.js';
 import { validateTables } from './data/validate.js';
-import { loadLevelMaps } from './mapFile.js';
+import { loadLevelMaps, loadMapBackgrounds, mapBackgroundFiles } from './mapFile.js';
 import { NARRATIVE_TABS } from './data/schema.js';
 import { validateNarrative } from './data/validateNarrative.js';
-import { applyNarrative, loadPortraits } from './narrative.js';
-import { loadSpriteImages } from './sprites.js';
-import { loadGroundTextures } from './groundTextures.js';
+import { applyNarrative, loadPortraits, portraitFiles } from './narrative.js';
+import { loadSpriteImages, spriteImageFiles } from './sprites.js';
+import { loadGroundTextures, groundTextureFiles } from './groundTextures.js';
+import { loadPhase, loadTick, runJobs, hideLoadScreen } from './loadScreen.js';
 
-const loadingScreen = document.getElementById('loading-screen');
+const bootStart = performance.now();
 
 // "spawns · row 42 · type: unknown enemy "stirg"" (parts that don't apply are left out).
 function problemLine(p) {
@@ -113,37 +114,59 @@ let rawGlobals = [];
 const rawGlobal = (key) => rawGlobals.find((r) => r.key === key)?.value || null;
 setCrashContext(() => ({ version: C.GAME_VERSION ?? rawGlobal('GAME_VERSION'), itchUrl: C.ITCH_URL ?? rawGlobal('ITCH_URL'), fullStack: C.CRASH_FULL_STACK }));
 
+loadPhase('Loading data...');
 const { tables, problems, narrative } = await load();
 rawGlobals = tables.globals ?? [];
 // M5a §1.5: the Narrative sheet's problems join the main sheet's, its tabs named narrative/<tab>.
 for (const kind of ['errors', 'warnings']) {
   for (const p of narrative.problems[kind]) problems[kind].push(p.tab in NARRATIVE_TABS ? { ...p, tab: `narrative/${p.tab}` } : p);
 }
-// M4a §1.3: every battle level's map file, always from the project (in ?live mode too).
-const { maps, backgrounds } = await loadLevelMaps(tables.levels ?? [], problems);
+// M4a §1.3: every battle level's map file, always from the project (in ?live mode too); their
+// background images load with the rest of the art below.
+const { maps } = await loadLevelMaps(tables.levels ?? [], problems, { images: false });
 if (problems.errors.length === 0) validateTables(tables, problems, maps);
 if (problems.errors.length === 0) validateNarrative(narrative.tables, problems, tables);
-// M5a §1.2: portrait images, always from the project (in ?live mode too).
-const portraits = problems.errors.length === 0 ? await loadPortraits(narrative.tables.characters, problems) : {};
-// Hand-drawn sprites (sprites tab), always from the project (in ?live mode too). A missing file is a
-// warning: whatever names it is drawn procedurally.
-if (problems.errors.length === 0) await loadSpriteImages(tables.sprites ?? [], problems);
-// Hand-painted ground textures, the same way: a missing file keeps that part of the ground procedural.
-if (problems.errors.length === 0) await loadGroundTextures(tables.groundTextures ?? [], problems);
+const dataDone = performance.now();
+
+// H3: every image the data names, together, counted on the loading screen: the sprites (the art tab's
+// images are sprites too), the ground textures, the portraits (M5a §1.2) and the map backgrounds.
+// Always from the project (in ?live mode too). A missing file is a warning: what names it is drawn
+// procedurally, and loading goes on.
+let portraits = {};
+let backgrounds = {};
+let artFiles = 0;
+if (problems.errors.length === 0) {
+  const characters = narrative.tables.characters ?? [];
+  artFiles = spriteImageFiles(tables.sprites ?? []).length + groundTextureFiles(tables.groundTextures ?? []).length
+    + portraitFiles(characters).length + mapBackgroundFiles(maps).length;
+  loadPhase('Loading art...', artFiles);
+  [portraits, backgrounds] = await Promise.all([
+    loadPortraits(characters, problems, loadTick),
+    loadMapBackgrounds(maps, problems, loadTick),
+    loadSpriteImages(tables.sprites ?? [], problems, loadTick),
+    loadGroundTextures(tables.groundTextures ?? [], problems, loadTick),
+  ]);
+}
+const artDone = performance.now();
+let prepJobs = 0;
 if (problems.errors.length === 0) {
   try {
     C.applyData(tables, maps, backgrounds);
     applyNarrative(narrative.tables, portraits);
     // The turned copies of turret heads, spinning parts and the spear, and the tilted copies of the
-    // creatures, the Druid and the Vulture (RotSprite), once the data names them; imported only now,
-    // as render modules read config values when they load.
-    (await import('./render/turretSprites.js')).prepareRotations();
-    (await import('./render/motion.js')).prepareMotion();
+    // creatures, the Druid (his walk and his Beckoning) and the Vulture (RotSprite), once the data
+    // names them, counted on the loading screen (H3); imported only now, as render modules read
+    // config values when they load.
+    const jobs = [...(await import('./render/turretSprites.js')).rotationJobs(), ...(await import('./render/motion.js')).motionJobs()];
+    prepJobs = jobs.length;
+    loadPhase('Preparing sprites...', jobs.length);
+    await runJobs(jobs);
   } catch (err) {
     problems.errors.push({ tab: '', message: `the data could not be applied: ${err.message}` });
     console.error(err);
   }
 }
+const prepDone = performance.now();
 
 logWarnings(problems.warnings);
 // H4: a fatal problem shows the error screen, listing every one in its Details.
@@ -151,6 +174,7 @@ const crashOn = (list, error = null) => showCrash({ failed: list.map(problemLine
 if (problems.errors.length > 0) {
   crashOn(problems.errors);
 } else {
+  loadPhase('Starting...');
   const restore = captureConsole(problems);
   let startError = null;
   try {
@@ -162,8 +186,20 @@ if (problems.errors.length > 0) {
   } finally {
     restore();
   }
-  loadingScreen.hidden = true;
+  hideLoadScreen();
+  logLoadTimes();
   if (problems.errors.length) crashOn(problems.errors, startError);
   else setCrashPhase('play'); // from now on an error is a play error
   if (problems.warnings.length) showWarnings(problems.warnings);
+}
+
+// H3: how long loading took and how much art it loaded (the console), to judge when the art will
+// need loading per region.
+function logLoadTimes() {
+  const ms = (a, b) => Math.round(b - a);
+  const art = performance.getEntriesByType('resource').filter((e) => /\.(png|jpe?g|webp|gif)(\?|$)/i.test(e.name));
+  const kb = Math.round(art.reduce((sum, e) => sum + (e.encodedBodySize || e.transferSize || 0), 0) / 1024);
+  console.info(`Loading took ${ms(bootStart, performance.now())} ms: data ${ms(bootStart, dataDone)} ms, `
+    + `art ${artFiles} files (${kb} KB) ${ms(dataDone, artDone)} ms, ${prepJobs} sprite preparations ${ms(artDone, prepDone)} ms, `
+    + `starting the game ${ms(prepDone, performance.now())} ms`);
 }

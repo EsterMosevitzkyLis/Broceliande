@@ -61,18 +61,21 @@ export function applyNarrative(t, images = {}) {
 }
 
 // Loads every portrait the characters tab names (§1.2). A named file that can't be loaded is a
-// warning; the placeholder is drawn instead. Returns file name → Image.
-export async function loadPortraits(characters, problems) {
+// warning; the placeholder is drawn instead. Returns file name → Image. onFile: called as each is
+// done (the loading screen's progress, H3).
+export const portraitFiles = (characters) => [...new Set(characters.map((r) => r.portrait).filter(Boolean))];
+export async function loadPortraits(characters, problems, onFile = () => {}) {
   const images = {};
-  const files = [...new Set(characters.map((r) => r.portrait).filter(Boolean))];
+  const files = portraitFiles(characters);
   await Promise.all(files.map((file) => new Promise((resolve) => {
+    const done = () => { onFile(); resolve(); };
     const img = new Image();
-    img.onload = () => { images[file] = img; resolve(); };
+    img.onload = () => { images[file] = img; done(); };
     img.onerror = () => {
       for (const r of characters.filter((c) => c.portrait === file)) {
         problems.warnings.push({ tab: 'narrative/characters', row: r._row, column: 'portrait', message: `${PORTRAIT_FOLDER}${file} not found (the placeholder portrait is used)` });
       }
-      resolve();
+      done();
     };
     img.src = PORTRAIT_FOLDER + encodeURIComponent(file);
   })));

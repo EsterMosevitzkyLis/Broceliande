@@ -34,6 +34,7 @@ import { hasSprite } from './render/sprites.js';
 import { pixelRatio, hiResCanvas } from './render/resolution.js';
 import { newScratchFrame, drawFiltered } from './render/scratch.js';
 import { drawGroundBase } from './render/groundTextures.js';
+import { groundTexturesFor } from './groundTextures.js';
 import { drawSpear, drawShieldBubble, drawShieldShatter, drawShamanThreads, drawTurretHpBar, drawWreck, drawDebris } from './render/vale.js'; // M6b
 import { drawEggHatch, drawRelicPulse, drawOracleWard, drawPylonLinks, drawLinkSnap, drawPylonBreak, drawPylonHpBar, drawIronCall } from './render/valeBosses.js'; // M6b §5–§6
 import { pylonCore, oracleChest, standingPylons } from './systems/oracleSystem.js'; // an enemy's look, Grims included (M2l §2.1)
@@ -382,7 +383,16 @@ export function createRenderer(canvas) {
     }
   }
 
-  return { render };
+  // H3: a stage with hand-painted ground takes a noticeable moment to build its ground the first time
+  // it is drawn (about 0.8 s measured). needsPreparing: that is still to come for this scene;
+  // prepareScene builds it (and its decor) now, so main.js can show "Preparing the stage..." first.
+  const needsPreparing = (scene) => !!scene && ground.scene !== scene && !!groundTexturesFor(scene.levelId, scene.level.region);
+  function prepareScene(scene) {
+    groundOf(scene);
+    decorOf(scene);
+  }
+
+  return { render, needsPreparing, prepareScene };
 }
 
 // Field sweep (M2d §2.2): items waiting their turn lie where they were; launched ones fly to

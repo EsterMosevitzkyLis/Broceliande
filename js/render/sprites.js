@@ -206,9 +206,10 @@ export function tiltedFrame(sp, frame, step, { multiply = null, keys = null } = 
   return rotations.get(key);
 }
 
-// Every tilt of every frame of sp, made now (start-up), so the first lean doesn't stall.
-export function prepareTilts(sp) {
+// Every tilt of every frame of sp (or of one frame), made now (start-up), so the first lean doesn't stall.
+export function prepareTilts(sp, only = null) {
   for (let f = 0; f < sp.frames; f++) {
+    if (only !== null && f !== only) continue;
     for (let s = 1; s <= C.MOTION.TILT_STEPS; s++) {
       tiltedFrame(sp, f, s);
       tiltedFrame(sp, f, -s);

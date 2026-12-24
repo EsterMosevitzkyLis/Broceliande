@@ -12,16 +12,24 @@ const LAYERS = ['ground', 'patchA', 'patchB', 'lane', 'mire'];
 
 const images = {}; // file → its loaded image
 
-// Loads every file the tab names (raw rows, before applyData).
-export async function loadGroundTextures(rows, problems) {
-  const files = new Map(); // file → the first row naming it
+// Every file the tab names (raw rows): file → the first row and layer naming it.
+function textureFiles(rows) {
+  const files = new Map();
   for (const r of rows) for (const layer of LAYERS) if (r[layer] && !files.has(r[layer])) files.set(r[layer], { r, layer });
-  await Promise.all([...files].map(async ([file, { r, layer }]) => {
+  return files;
+}
+export const groundTextureFiles = (rows) => [...textureFiles(rows).keys()];
+
+// Loads every file the tab names (raw rows, before applyData). onFile: called as each one is done
+// (the loading screen's progress, H3).
+export async function loadGroundTextures(rows, problems, onFile = () => {}) {
+  await Promise.all([...textureFiles(rows)].map(async ([file, { r, layer }]) => {
     try {
       images[file] = await loadImage(`${TEXTURE_DIR}/${file}`);
     } catch {
       problems.warnings.push({ tab: 'groundTextures', row: r._row ?? '', column: layer, message: `${r.id}: could not load ${TEXTURE_DIR}/${file}, so that part of the ground is drawn procedurally` });
     }
+    onFile();
   }));
 }
 

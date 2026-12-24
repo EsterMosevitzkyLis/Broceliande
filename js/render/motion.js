@@ -161,6 +161,12 @@ const TILTING = new Set(['walker', 'flyer', 'pecker']);
 // Makes the tilted copies of every creature, Druid and summon sprite that leans when the art loads
 // (boot.js), so the first lean doesn't stall. Others are made on first use.
 export function prepareMotion() {
+  for (const job of motionJobs()) job();
+}
+
+// The same as small jobs, one per sprite to tilt (the loading screen counts them and paints between, H3).
+export function motionJobs() {
+  const jobs = [];
   const uses = [
     ...Object.values(C.ENEMY_TYPES).map((t) => [t.sprite, t.flying ? 'flyer' : 'walker']),
     ...Object.values(C.DRUID_SPRITES ?? {}).map((id) => [id, 'walker']),
@@ -171,8 +177,9 @@ export function prepareMotion() {
     const sp = spriteFor(id);
     if (!sp || done.has(id) || !TILTING.has(profileOf(sp, usual))) continue;
     done.add(id);
-    prepareTilts(sp);
+    for (let f = 0; f < sp.frames; f++) jobs.push(() => prepareTilts(sp, f));
   }
+  return jobs;
 }
 
 // Draws frame `frame` of sp with its anchor at (x, y), moved by its profile (profileOf(sp, usual))

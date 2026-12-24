@@ -21,7 +21,8 @@ export const BACKGROUND_DIR = 'data/maps/backgrounds';
 
 // Fetches every level's map file. Returns { maps: { id: map }, backgrounds: { id: Image } };
 // problems (a missing or broken file, an image that won't load) go into problems.errors.
-export async function loadMaps(levelIds, problems) {
+// images false: the background images are left for loadMapBackgrounds (the game's loading screen, H3).
+export async function loadMaps(levelIds, problems, { images = true } = {}) {
   const maps = {};
   const backgrounds = {};
   const err = (id, message) => problems.errors.push({ tab: 'maps', row: '', column: `${id}.json`, message });
@@ -38,22 +39,38 @@ export async function loadMaps(levelIds, problems) {
     }
     for (const message of mapProblems(map, id)) err(id, message);
     maps[id] = map;
-    if (map.backgroundImage) {
-      try {
-        backgrounds[id] = await loadImage(`${BACKGROUND_DIR}/${map.backgroundImage}`);
-      } catch (e) {
-        // H4: missing art is not an error: the ground is drawn procedurally instead.
-        problems.warnings.push({ tab: 'maps', row: '', column: `${id}.json`, message: `could not load its background image ${BACKGROUND_DIR}/${map.backgroundImage}, so its ground is drawn procedurally` });
+  }));
+  if (images) Object.assign(backgrounds, await loadMapBackgrounds(maps, problems));
+  return { maps, backgrounds };
+}
+
+// The background image files the map files name, each once.
+export const mapBackgroundFiles = (maps) => [...new Set(Object.values(maps).map((m) => m.backgroundImage).filter(Boolean))];
+
+// Every map file's background image: { id: Image }. One that won't load is a warning (H4: missing
+// art is not an error), and that level's ground is drawn procedurally. onFile: called as each file
+// is done (the loading screen's progress, H3).
+export async function loadMapBackgrounds(maps, problems, onFile = () => {}) {
+  const loaded = {};
+  await Promise.all(mapBackgroundFiles(maps).map(async (file) => {
+    let img = null;
+    try {
+      img = await loadImage(`${BACKGROUND_DIR}/${file}`);
+    } catch {
+      for (const id of Object.keys(maps).filter((k) => maps[k].backgroundImage === file)) {
+        problems.warnings.push({ tab: 'maps', row: '', column: `${id}.json`, message: `could not load its background image ${BACKGROUND_DIR}/${file}, so its ground is drawn procedurally` });
       }
     }
+    if (img) for (const id of Object.keys(maps).filter((k) => maps[k].backgroundImage === file)) loaded[id] = img;
+    onFile();
   }));
-  return { maps, backgrounds };
+  return loaded;
 }
 
 // The map files of the levels tab's battle levels (M6a §2.2: not its village rows). Returns what
 // loadMaps returns.
-export async function loadLevelMaps(rows, problems) {
-  return loadMaps(rows.filter((r) => r.id && !C.isVillageRow(r)).map((r) => r.id), problems);
+export async function loadLevelMaps(rows, problems, options = {}) {
+  return loadMaps(rows.filter((r) => r.id && !C.isVillageRow(r)).map((r) => r.id), problems, options);
 }
 
 function loadImage(src) {

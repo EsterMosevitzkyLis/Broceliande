@@ -28,25 +28,30 @@ export function artSprite(slot, region = null) {
   return sp ? { sp, tint: (region && a.tints[region]) ?? a.tint } : null;
 }
 
-// Loads the image of every sprites tab row (raw rows, before applyData). A file that is missing or
-// smaller than its frames is a warning (problems.warnings).
-export async function loadSpriteImages(rows, problems) {
+// The image files the sprites tab names (raw rows), each once.
+export const spriteImageFiles = (rows) => [...new Set(rows.filter((r) => r.file).map((r) => r.file))];
+
+// Loads the image of every sprites tab row (raw rows, before applyData), each file once. A file that
+// is missing or smaller than a row's frames is a warning (problems.warnings). onFile: called as each
+// file is done, loaded or not (the loading screen's progress, H3).
+export async function loadSpriteImages(rows, problems, onFile = () => {}) {
   const warn = (r, message) => problems.warnings.push({ tab: 'sprites', row: r._row ?? '', column: 'file', message: `${r.id}: ${message}, so it is drawn procedurally` });
-  await Promise.all(rows.filter((r) => r.file).map(async (r) => {
-    let img = images[r.file];
+  await Promise.all(spriteImageFiles(rows).map(async (file) => {
+    const users = rows.filter((r) => r.file === file);
+    let img = images[file];
     if (!img) {
       try {
-        img = await loadImage(`${SPRITE_DIR}/${r.file}`);
+        img = await loadImage(`${SPRITE_DIR}/${file}`);
       } catch {
-        warn(r, `could not load ${SPRITE_DIR}/${r.file}`);
+        for (const r of users) warn(r, `could not load ${SPRITE_DIR}/${file}`);
+        onFile();
         return;
       }
     }
-    if (img.width < r.frames * r.frameW || img.height < r.frameH) {
-      warn(r, `${r.file} is ${img.width} x ${img.height} px, smaller than ${r.frames} frames of ${r.frameW} x ${r.frameH}`);
-      return;
-    }
-    images[r.file] = img;
+    const tooSmall = users.filter((r) => img.width < r.frames * r.frameW || img.height < r.frameH);
+    for (const r of tooSmall) warn(r, `${file} is ${img.width} x ${img.height} px, smaller than ${r.frames} frames of ${r.frameW} x ${r.frameH}`);
+    if (tooSmall.length < users.length) images[file] = img;
+    onFile();
   }));
 }
 

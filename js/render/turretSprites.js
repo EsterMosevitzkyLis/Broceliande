@@ -73,19 +73,26 @@ function drawTurretSprite(ctx, t, { base, head, parts, tint }, upgrading, anim) 
 // Makes the turned copies of every turret head, spinning part and the spear when the art loads
 // (boot.js), so the first shot doesn't stall.
 export function prepareRotations() {
+  for (const job of rotationJobs()) job();
+}
+
+// The same as small jobs, one per frame to turn (the loading screen counts them and paints between, H3).
+export function rotationJobs() {
+  const jobs = [];
   for (const type of Object.values(C.TURRET_TYPES)) {
     for (const level of type.levels) {
       const turning = [spriteFor(level.art.head), ...level.art.parts.map(spriteFor).filter((sp) => sp?.motion === 'spin')];
       for (const sp of turning) {
         if (!sp) continue;
         const p = pivotOf(sp);
-        for (let f = 0; f < sp.frames; f++) rotatedFrames(sp, f, p.x, p.y, level.art.tint);
+        for (let f = 0; f < sp.frames; f++) jobs.push(() => rotatedFrames(sp, f, p.x, p.y, level.art.tint));
       }
     }
   }
   const spear = artSprite('spear');
   if (spear) {
     const p = pivotOf(spear.sp);
-    rotatedFrames(spear.sp, 0, p.x, p.y, spear.tint);
+    jobs.push(() => rotatedFrames(spear.sp, 0, p.x, p.y, spear.tint));
   }
+  return jobs;
 }

@@ -33,6 +33,7 @@ import { openDebugTrader, selectGoods, stepQty, maxQty, makeDeal, undoVisitTrade
 import { initDialogues, takeNextDialogue, isDialogueOpen, forgetSeenDialogues, playDialogueNow, forgetSeenTrigger, hasTrigger } from './dialogue.js';
 import { writeSave, clearSave, readSave } from './save.js';
 import { hasCrashed, setCrashContext } from './crash.js';
+import { showPreparing, hideLoadScreen } from './loadScreen.js';
 import { getSettings, resetTips } from './settings.js';
 import { createFrontEnd } from './frontEnd.js';
 import { createDialogueBox } from './dialogueBox.js';
@@ -562,8 +563,36 @@ function playLevelFromUrl() {
 let lastTime = performance.now();
 let accumulator = 0;
 
+// H3: a stage whose ground is slow to build shows "Preparing the stage..." for that moment instead of
+// a frozen frame. Frame 1 puts the screen up (it paints before the next), frame 2 builds the ground,
+// frame 3 draws the stage and takes the screen down (the same paint, so nothing flickers). The game
+// doesn't run meanwhile, and the build's time isn't game time.
+let preparing = null; // { scene, built } while a stage is being prepared
+function prepareStage() {
+  if (preparing?.built) {
+    preparing = null;
+    hideLoadScreen();
+    return false; // this frame runs and draws the stage
+  }
+  if (preparing) {
+    renderer.prepareScene(preparing.scene);
+    preparing.built = true;
+    lastTime = performance.now();
+    return true;
+  }
+  const scene = [GameState.PREP, GameState.COMBAT].includes(game.state) ? game.scene : null;
+  if (!renderer.needsPreparing(scene)) return false;
+  preparing = { scene, built: false };
+  showPreparing();
+  return true;
+}
+
 function frame(now) {
   if (hasCrashed()) return; // H4: the error screen is up; the game stops here (nothing more is saved)
+  if (prepareStage()) {
+    requestAnimationFrame(frame);
+    return;
+  }
   const realDt = Math.min((now - lastTime) / 1000, C.MAX_FRAME_DT);
   lastTime = now;
   if (realDt > 0) view.fps = view.fps * 0.9 + (1 / realDt) * 0.1;

@@ -332,7 +332,14 @@
 
   <!-- M2j §4: shown while the data tabs load, and the data problems (errors stop the game from
        starting; warnings can be dismissed). Outside the stage, so they read at any window size. -->
-  <div id="loading-screen">Loading…</div>
+  <!-- H3: the loading screen (js/loadScreen.js): its content appears only if loading takes a while. -->
+  <div id="loading-screen">
+    <div class="load-inner">
+      <div class="load-title">Broceliande</div>
+      <div class="load-bar" hidden><div class="load-fill"></div></div>
+      <div class="load-label">Loading...</div>
+    </div>
+  </div>
   <div id="live-badge" hidden>LIVE DATA</div>
   <!-- H4: the error screen (js/crash.js): a start-up failure (data that won't load, a fatal check) or
        an error during play. Outside the stage, over everything. -->
