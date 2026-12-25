@@ -149,6 +149,7 @@ export function validateTables(t, problems, maps = {}) {
       continue;
     }
     for (const c of ['hp', 'speed', 'radius', 'damage', 'attackInterval', 'meleeSlots', 'hitHeight', 'role']) {
+      if (c === 'radius' && r.sprite !== undefined) continue; // blank: half its sprite's frame width
       if (r[c] === undefined) err('enemies', r, c, 'a value is required (only variant rows with a baseType may leave it blank)');
     }
     if (r.role !== undefined && !ENEMY_ROLES.includes(r.role)) err('enemies', r, 'role', `role must be one of ${ENEMY_ROLES.join(', ')}`);

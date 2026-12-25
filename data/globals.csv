@@ -12,8 +12,12 @@ ENEMY_SIDESTEP_SPEED,55,"TUNING - px/s, lateral speed when stepping round an ene
 ENEMY_SLOT_CLAIM_DISTANCE,70,"TUNING - px before the lane end where an enemy claims melee slots (waits here if none free, keep outside DRUID_APPROACH_RADIUS + 2 x wolf radius)"
 DRUID_APPROACH_RADIUS,86,"TUNING - px, ring wolves walk round to reach a far melee slot (clears biters at DRUID_MELEE_RADIUS), larger enemies use it + their extra radius"
 ENEMY_DIRECT_APPROACH_ANGLE,0.6,"TUNING - rad, slots closer than this in angle are walked to directly"
-STUCK_TIME,0.6,TUNING - s an enemy held up by a slower walking enemy waits before passing through it (M2d sec. 3.4)
-STUCK_DECAY_RATE,0.25,"TUNING - a free step runs the stuck timer down at this x real time, so creeping behind a blocker still adds up"
+STUCK_TIME,0.6,"TUNING - s an enemy held up by other enemies (any kind, walking or standing) steers for room before it starts to squeeze past (a level's stuckTime overrides it)"
+ENEMY_SQUEEZE_MIN,0.5,"TUNING - the smallest an enemy's spacing circle gets while it squeezes past, as a share of its collision radius"
+ENEMY_SQUEEZE_RATE,1.5,"TUNING - how fast its spacing circle shrinks while squeezing and grows back after, share of its collision radius per s"
+ENEMY_PUSH_RATE,6,"TUNING - how fast overlapping enemies push apart, share of the overlap per s (the smaller one moves more, one standing its ground not at all)"
+ENEMY_BEND_OFFSET,0.8,"TUNING - on the inside of a bend an enemy stays within this share of the bend's radius from the centreline, so its path never folds back"
+ENEMY_BEND_EASE,0.5,"TUNING - px of offset per px along the lane that the inside limit eases in before a tight bend and out after it"
 SIDE_KEEP_MARGIN,4,px a keepSide enemy stays from its corridor edge (M2d sec. 3.3)
 # Flyers (Stirges),,
 STIRGE_DRUID_RING,40,"TUNING - px, ring over the Druid it hovers on to bite (no melee slots)"

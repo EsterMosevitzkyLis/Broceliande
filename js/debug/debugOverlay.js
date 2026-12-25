@@ -501,12 +501,12 @@ function drawEnemies(ctx, game) {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    // M2d §4: passing through a slower enemy (unstick rule): small yellow outline.
-    if (w.passThroughId !== null) {
+    // Squeezing past (soft spacing, movementSystem.js): its shrunken spacing circle in yellow.
+    if (w.squeeze < 1) {
       ctx.strokeStyle = UNSTICK_COLOR;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(w.x, w.y, w.collisionRadius + 4, 0, Math.PI * 2);
+      ctx.arc(w.x, w.y, w.collisionRadius * w.squeeze, 0, Math.PI * 2);
       ctx.stroke();
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = ENEMY_COLOR;

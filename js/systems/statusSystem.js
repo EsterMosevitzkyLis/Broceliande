@@ -63,7 +63,6 @@ export function applyConfuse(game, enemy, duration) {
   }
   if (enemy.attack === AttackState.WINDUP) enemy.attack = AttackState.READY;
   enemy.throwing = false;
-  enemy.passThroughId = null;
   return true;
 }
 

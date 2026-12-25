@@ -32,7 +32,7 @@ const UNDEAD = new Set(['thrall', 'brute', 'knight', 'bogKing']); // M3b §2: co
 const SMOKE = {
   wolf: { top: 1.5, width: 1.6, puff: 1 },
   bear: { top: 1.6, width: 1.4, puff: 1 },
-  ogre: { top: 1.9, width: 1.1, puff: 0.7 },
+  ogre: { top: 3.4, width: 1.1, puff: 1 }, // radius from its sprite (half its 66 px width)
   stirge: { top: 0.4, width: 1, puff: 1 },
   thrall: { top: 1.7, width: 1.2, puff: 0.9 },
   brute: { top: 1.8, width: 1.4, puff: 1 },

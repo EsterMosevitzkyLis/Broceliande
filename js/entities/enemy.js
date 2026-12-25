@@ -5,7 +5,7 @@ import * as C from '../config.js';
 
 // Explicit per-enemy state machine:
 //   WALKING     → following its lane
-//   WAITING     → at the lane end, no free melee slot(s) yet (queues via collision)
+//   WAITING     → at the lane end, no free melee slot(s) yet (a big one reserves its slots; others pass it)
 //   APPROACHING → left the lane, walking to its claimed melee slot(s)
 //   BITING      → in place at its slot(s), attacking the Druid
 export const EnemyState = Object.freeze({
@@ -45,6 +45,57 @@ export function enemySpeed(enemy) {
 // Never below 0: an enemy wider than its corridor walks the centreline (M2c §2.4).
 export function maxOffset(type, lane) {
   return Math.max(0, lane.corridorWidth / 2 - collisionRadiusOf(type));
+}
+
+// The offsets an enemy may walk at, distance s along its lane: { lo, hi }, within maxOffset and, on
+// the inside of a bend, within ENEMY_BEND_OFFSET of the bend's radius, so its path never folds back.
+// The inside limit eases in before a tight bend and out after it (ENEMY_BEND_EASE px of offset per px
+// along the lane), so an enemy drifts toward the centreline and back out rather than jumping.
+export function offsetRange(type, lane, s) {
+  const max = maxOffset(type, lane);
+  const b = bendLimits(lane.path);
+  const i = sampleAt(lane.path.points, s);
+  return { lo: -Math.min(max, b.minus[i]), hi: Math.min(max, b.plus[i]) };
+}
+
+// Per lane path: how far an enemy may stand on each side (+ the normal's side, − the other) at each
+// sample, from the bend radius there. Worked out once per path.
+const bends = new WeakMap();
+const BEND_SPAN = 3; // samples either side used to measure the bend radius at a sample
+function bendLimits(path) {
+  let b = bends.get(path);
+  if (b) return b;
+  const pts = path.points;
+  const n = pts.length;
+  const plus = new Array(n).fill(Infinity);
+  const minus = new Array(n).fill(Infinity);
+  for (let i = BEND_SPAN; i < n - BEND_SPAN; i++) {
+    const a = pts[i - BEND_SPAN], p = pts[i], c = pts[i + BEND_SPAN];
+    const cross = (p.x - a.x) * (c.y - a.y) - (p.y - a.y) * (c.x - a.x);
+    if (Math.abs(cross) < 1e-6) continue;
+    const r = (Math.hypot(c.x - p.x, c.y - p.y) * Math.hypot(c.x - a.x, c.y - a.y) * Math.hypot(p.x - a.x, p.y - a.y)) / (2 * Math.abs(cross));
+    // Turning toward the normal (the walker's right on screen) puts the inside of the bend on + side.
+    (cross > 0 ? plus : minus)[i] = r * C.ENEMY_BEND_OFFSET;
+  }
+  for (const lim of [plus, minus]) {
+    for (let i = 1; i < n; i++) lim[i] = Math.min(lim[i], lim[i - 1] + C.ENEMY_BEND_EASE * (pts[i].s - pts[i - 1].s));
+    for (let i = n - 2; i >= 0; i--) lim[i] = Math.min(lim[i], lim[i + 1] + C.ENEMY_BEND_EASE * (pts[i + 1].s - pts[i].s));
+  }
+  b = { plus, minus };
+  bends.set(path, b);
+  return b;
+}
+
+// The sample nearest distance s along a path's points (binary search).
+function sampleAt(pts, s) {
+  let lo = 0;
+  let hi = pts.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (pts[mid].s < s) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo > 0 && s - pts[lo - 1].s < pts[lo].s - s ? lo - 1 : lo;
 }
 
 // Collision radius of a type (M2d §3.2): its own collisionRadius, else its radius.
@@ -107,13 +158,9 @@ export function createEnemy(id, type, lane, offset, rng, hpMult = 1) {
     lastBlowTime: -Infinity, // combat time of the last blow (club-down pose)
     stepTimer: 0,          // s towards the next footstep sound (stepSoundInterval)
     sideOffset: offset,    // keepSide enemies: the offset of the side it keeps to (M2d §3.3)
-    stuckTimer: 0,         // s its forward movement has been blocked by one slower walking enemy (M2d §3.4)
-    stuckOn: null,         // id of that enemy
-    passThroughId: null,   // id of the enemy it is passing through (unstick rule), until they no longer overlap
-    passTime: 0,           // s since it started passing
-    passOverlapped: false, // whether they have overlapped yet
-    advancing: false,      // moved forward along its lane this step
-    blockerId: null,       // id of the enemy that held up its full step this step
+    heldTime: 0,           // s its forward step has been held up by other enemies (soft spacing, movementSystem.js)
+    squeeze: 1,            // its spacing circle as a share of its collision radius (down to ENEMY_SQUEEZE_MIN while squeezing past)
+    heldBy: null,          // id of the enemy holding up its step this step, or null (debug overlay)
     statuses: {},          // timed statuses (M2k §3.4): slowed: { until, mult } (combat time)
   };
 }

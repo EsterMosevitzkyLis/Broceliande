@@ -1,17 +1,28 @@
 // Enemy movement (spec §12.3–12.5, M1e §3.4–3.5): lane-space walking with lateral offset and
-// wander, side-stepping round blockers, then leaving the lane for the Druid's melee slots.
-// Every proposed position is checked against all other enemies (each with its own radius),
-// so enemies never overlap. Per-type values come from ENEMY_TYPES; everything else is shared.
+// wander, then leaving the lane for the Druid's melee slots.
+// Spacing between enemies is soft (collisionSystem.js): overlapping enemies push each other apart,
+// the smaller one more, and nobody is stopped for good by another enemy. One held up steers to
+// whichever side of the corridor has room; held up for the stuck time (the level's stuckTime, else
+// STUCK_TIME) its spacing circle shrinks, down to ENEMY_SQUEEZE_MIN, while it squeezes past, then
+// grows back. Every enemy in a queue does this, whatever holds it up (a slower walker, one waiting at
+// the lane end, one held by a summon or a wall). The Druid, summons, walls and melee slots stay hard.
+// On a bend an enemy's offset is limited on the inside (offsetRange), so its path never folds back;
+// its progress is measured along the centreline (s), which never goes back.
+// Per-type values come from ENEMY_TYPES; everything else is shared.
 
 import * as C from '../config.js';
-import { EnemyState, AttackState, enemyType, enemySpeed, moveMult, maxOffset, laneWorldPos, remainingDistance } from '../entities/enemy.js';
-import { findBlocker } from './collisionSystem.js';
+import { EnemyState, AttackState, enemyType, enemySpeed, moveMult, maxOffset, offsetRange, laneWorldPos, remainingDistance } from '../entities/enemy.js';
+import { findBlocker, spacingPush, spacingRadius, holdsGround } from './collisionSystem.js';
 import { events } from '../events.js';
 import { stuckTime } from '../levelSettings.js';
 import { isConfused } from './statusSystem.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const clampOffset = (enemy, o) => clamp(o, -maxOffset(enemy.type, enemy.lane), maxOffset(enemy.type, enemy.lane));
+// Its offset kept inside the corridor and, on a bend, off the inside (at s, default where it is).
+const clampOffset = (enemy, o, s = enemy.s) => {
+  const r = offsetRange(enemy.type, enemy.lane, s);
+  return clamp(o, r.lo, r.hi);
+};
 
 // How much wider than a wolf an enemy is. Larger enemies stand and walk round the Druid this
 // much further out (M1e §3.5); for a wolf it is 0, so wolves use the original positions.
@@ -24,7 +35,7 @@ function wrapAngle(a) {
 
 export function updateEnemyMovement(game, dt) {
   // Front-most enemies move first, so followers react to where leaders went this step.
-  for (const enemy of game.enemies) endPassing(game, enemy, dt); // M2d §3.4
+  dropStaleReservations(game);
   const order = [...game.enemies].sort((a, b) => remainingDistance(a) - remainingDistance(b));
   for (const enemy of order) {
     if (enemy.blockedBy !== null) continue; // held up by a landed Vulture (§15.4)
@@ -44,7 +55,10 @@ export function updateEnemyMovement(game, dt) {
     const before = { x: enemy.x, y: enemy.y };
     switch (enemy.state) {
       case EnemyState.WALKING: walk(game, enemy, dt); break;
-      case EnemyState.WAITING: tryClaimSlots(game, enemy); break;
+      case EnemyState.WAITING:
+        tryClaimSlots(game, enemy);
+        if (enemy.state === EnemyState.WAITING) easeApart(game, enemy, dt);
+        break;
       case EnemyState.APPROACHING: approach(game, enemy, dt); break;
       case EnemyState.BITING: break; // stands still; attacking is handled by the combat system
       default: break;
@@ -60,7 +74,6 @@ export function updateEnemyMovement(game, dt) {
 // ---------------------------------------------------------------------------
 function walkBack(game, enemy, dt) {
   const step = enemySpeed(enemy) * dt;
-  enemy.advancing = false;
   let s = enemy.s;
   let target = laneWorldPos(enemy.lane, s, enemy.offset);
   if (!enemy.offLane) {
@@ -184,15 +197,6 @@ function tryMoveTo(game, enemy, x, y) {
   return null;
 }
 
-function tryLaneMove(game, enemy, s, offset) {
-  const pos = laneWorldPos(enemy.lane, s, offset);
-  const blocker = tryMoveTo(game, enemy, pos.x, pos.y);
-  if (!blocker) {
-    enemy.s = s;
-    enemy.offset = offset;
-  }
-  return blocker;
-}
 
 function updateWander(game, enemy, dt) {
   const t = enemyType(enemy);
@@ -207,39 +211,35 @@ function updateWander(game, enemy, dt) {
 }
 
 function walk(game, enemy, dt) {
-  const exitS = enemy.lane.path.length - C.ENEMY_SLOT_CLAIM_DISTANCE;
-  const s0 = enemy.s;
+  const lane = enemy.lane;
+  const exitS = lane.path.length - C.ENEMY_SLOT_CLAIM_DISTANCE;
   updateWander(game, enemy, dt);
 
-  const ds = enemySpeed(enemy) * dt;
-  const drift = clamp(enemy.wanderTarget - enemy.offset, -C.ENEMY_WANDER_SPEED * moveMult(enemy) * dt, C.ENEMY_WANDER_SPEED * moveMult(enemy) * dt);
-  const blocker = tryLaneMove(game, enemy, Math.min(enemy.s + ds, exitS), clampOffset(enemy, enemy.offset + drift));
+  // Forward: the whole step, or as much of it as doesn't close on an enemy it touches ahead.
+  const ds = Math.max(0, Math.min(enemySpeed(enemy) * dt, exitS - enemy.s));
+  const { step, holder } = forwardStep(game, enemy, ds);
+  enemy.heldBy = holder ? holder.id : null;
 
-  if (blocker) {
-    // Side-step away from the blocker (or the other way if against the corridor edge),
-    // otherwise slow down, otherwise stop and queue.
-    const n = enemy.lane.path.normalAt(enemy.s);
-    let dir = Math.sign(n.x * (enemy.x - blocker.x) + n.y * (enemy.y - blocker.y)) || (enemy.id % 2 ? 1 : -1);
-    const step = C.ENEMY_SIDESTEP_SPEED * moveMult(enemy) * dt;
-    if (Math.abs(enemy.offset + dir * step) > maxOffset(enemy.type, enemy.lane)) dir = -dir;
-    const side = clampOffset(enemy, enemy.offset + dir * step);
-    const candidates = [
-      [enemy.s + ds * 0.5, side],
-      [enemy.s, side],
-      [enemy.s + ds * 0.5, enemy.offset],
-    ];
-    for (const [s, offset] of candidates) {
-      if (!tryLaneMove(game, enemy, Math.min(s, exitS), offset)) {
-        // Keep drifting to the side we stepped to, so it doesn't wander back into the blocker.
-        if (offset === side) enemy.wanderTarget = clampOffset(enemy, side + dir * enemy.collisionRadius);
-        break;
-      }
-    }
-  }
+  // Held up: steer to the side with room; held up long enough: squeeze (a smaller spacing circle).
+  if (holder) {
+    enemy.heldTime += dt;
+    steerAround(game, enemy, holder, step);
+  } else enemy.heldTime = Math.max(0, enemy.heldTime - dt);
+  const rate = C.ENEMY_SQUEEZE_RATE * dt;
+  enemy.squeeze = enemy.heldTime > stuckTime(game.scene.level)
+    ? Math.max(C.ENEMY_SQUEEZE_MIN, enemy.squeeze - rate)
+    : Math.min(1, enemy.squeeze + rate);
 
-  enemy.advancing = enemy.s > s0; // moving forward this step (the unstick rule's "walking" blocker)
-  enemy.blockerId = blocker ? blocker.id : null; // what held up its full step (unstick rule)
-  updateStuck(enemy, blocker, dt, stuckTime(game.scene.level));
+  const lateral = (holder ? C.ENEMY_SIDESTEP_SPEED : C.ENEMY_WANDER_SPEED) * moveMult(enemy) * dt;
+  const s = enemy.s + step;
+  let offset = enemy.offset + clamp(enemy.wanderTarget - enemy.offset, -lateral, lateral);
+
+  // Soft spacing: pushed sideways out of anyone it overlaps (its share), never back along the lane.
+  const p = laneWorldPos(lane, s, offset);
+  const push = spacingPush(game.enemies, enemy, p.x, p.y);
+  const n = lane.path.normalAt(s);
+  offset += (push.x * n.x + push.y * n.y) * Math.min(1, C.ENEMY_PUSH_RATE * dt);
+  placeOnLane(enemy, s, clampOffset(enemy, offset, s));
 
   if (enemy.s >= exitS) {
     enemy.state = EnemyState.WAITING;
@@ -247,57 +247,75 @@ function walk(game, enemy, dt) {
   }
 }
 
-// Unstick rule (M2d §3.4): a walking enemy whose full forward step has been blocked for more than
-// STUCK_TIME by the same slower enemy, itself walking freely (not queuing at the lane end, not
-// held by a summon), passes through that one enemy until the two no longer overlap. Everything
-// else still collides as normal.
-// limit: the level's stuckTime (M2f §4; default STUCK_TIME).
-function updateStuck(enemy, blocker, dt, limit) {
-  if (enemy.passThroughId !== null) return;
-  const slower = blocker
-    && blocker.state === EnemyState.WALKING
-    && blocker.blockedBy === null
-    // M6b §4.2: a hunter standing to throw counts as a slower walking enemy (it can be passed)
-    && (blocker.throwing || (
-      // actually moving (not queued behind enemies waiting for melee slots), or held up by this
-      // enemy in turn (two enemies blocking each other on a bend)
-      (blocker.advancing || blocker.blockerId === enemy.id)
-      // current speeds, so a faster enemy can pass a slowed one (M2k §3.4)
-      && enemySpeed(blocker) < enemySpeed(enemy)));
-  if (!slower) {
-    // A free step lets the timer run down rather than reset it, so an enemy that creeps behind
-    // its blocker (blocked on most steps, now and then a free one) still counts as held up.
-    enemy.stuckTimer = Math.max(0, enemy.stuckTimer - dt * C.STUCK_DECAY_RATE);
-    if (enemy.stuckTimer === 0) enemy.stuckOn = null;
-    return;
-  }
-  if (enemy.stuckOn !== blocker.id) {
-    enemy.stuckOn = blocker.id;
-    enemy.stuckTimer = 0;
-  }
-  enemy.stuckTimer += dt;
-  if (enemy.stuckTimer > limit) {
-    enemy.passThroughId = blocker.id;
-    enemy.passTime = 0;
-    enemy.passOverlapped = false;
-    enemy.stuckTimer = 0;
-    enemy.stuckOn = null;
-  }
+// Puts a lane walker at (s, offset), facing the way it moved, its stride counted.
+function placeOnLane(enemy, s, offset) {
+  const pos = laneWorldPos(enemy.lane, s, offset);
+  const dx = pos.x - enemy.x;
+  if (Math.abs(dx) > 0.01) enemy.facing = Math.sign(dx);
+  enemy.stride += Math.hypot(dx, pos.y - enemy.y);
+  enemy.s = s;
+  enemy.offset = offset;
+  enemy.x = pos.x;
+  enemy.y = pos.y;
 }
 
-// An enemy stops passing through another once their collision circles have overlapped and no
-// longer do (it is past), or the other is gone, or it never moved into it within STUCK_TIME
-// (the way cleared some other way). When the rule triggers they are only touching, so "no
-// longer overlap" counts only after they first overlapped.
-function endPassing(game, enemy, dt) {
-  if (enemy.passThroughId === null) return;
-  const other = game.enemies.find((e) => e.id === enemy.passThroughId);
-  enemy.passTime += dt;
-  const overlap = other && Math.hypot(other.x - enemy.x, other.y - enemy.y) < other.collisionRadius + enemy.collisionRadius - 1e-6;
-  if (overlap) enemy.passOverlapped = true;
-  if (!other || (!overlap && (enemy.passOverlapped || enemy.passTime > stuckTime(game.scene.level)))) {
-    enemy.passThroughId = null;
+// How far along its lane it can go this step (up to ds) without closing on an enemy its spacing
+// circle touches there, and the nearest such enemy (null: the full step is free).
+function forwardStep(game, enemy, ds) {
+  if (ds <= 0) return { step: 0, holder: null };
+  const r = spacingRadius(enemy);
+  let holder = null;
+  for (const f of [1, 0.5, 0.25, 0]) {
+    const pos = laneWorldPos(enemy.lane, enemy.s + ds * f, enemy.offset);
+    let blocked = null;
+    let nearest = Infinity;
+    for (const other of game.enemies) {
+      if (other === enemy || other.flying || other.stationary) continue;
+      const d = Math.hypot(other.x - pos.x, other.y - pos.y);
+      const gap = d - r - spacingRadius(other);
+      if (gap >= 0 || d >= Math.hypot(other.x - enemy.x, other.y - enemy.y)) continue; // clear, or not closing on it
+      if (gap < nearest) { blocked = other; nearest = gap; }
+    }
+    if (!blocked) return { step: ds * f, holder };
+    holder ??= blocked;
   }
+  return { step: 0, holder };
+}
+
+// Held up by `holder`: aim for the side of it with room: inside the corridor (and off a bend's
+// inside) and clear of other enemies there; failing both, the side with less in the way.
+function steerAround(game, enemy, holder, step) {
+  const lane = enemy.lane;
+  const s = enemy.s + step;
+  const c = lane.path.pointAt(s);
+  const n = lane.path.normalAt(s);
+  const holderOffset = (holder.x - c.x) * n.x + (holder.y - c.y) * n.y;
+  const need = spacingRadius(enemy) + spacingRadius(holder) + 1;
+  const range = offsetRange(enemy.type, lane, s);
+  let best = null;
+  for (const dir of [1, -1]) {
+    const want = holderOffset + dir * need;
+    const target = clamp(want, range.lo, range.hi);
+    const pos = laneWorldPos(lane, s, target);
+    let crowd = Math.abs(want - target); // short of room against the corridor's side
+    for (const other of game.enemies) {
+      if (other === enemy || other === holder || other.flying || other.stationary) continue;
+      crowd += Math.max(0, spacingRadius(enemy) + spacingRadius(other) - Math.hypot(other.x - pos.x, other.y - pos.y));
+    }
+    crowd += Math.abs(target - enemy.offset) * 0.01; // all else equal, the nearer side
+    if (!best || crowd < best.crowd) best = { crowd, target };
+  }
+  enemy.wanderTarget = best.target;
+  enemy.wanderTimer = Math.max(enemy.wanderTimer, C.ENEMY_WANDER_INTERVAL[0]);
+}
+
+// Waiting at its lane end: eased sideways out of enemies that squeeze in beside it.
+function easeApart(game, enemy, dt) {
+  if (holdsGround(enemy)) return;
+  const push = spacingPush(game.enemies, enemy, enemy.x, enemy.y);
+  const n = enemy.lane.path.normalAt(enemy.s);
+  const offset = clampOffset(enemy, enemy.offset + (push.x * n.x + push.y * n.y) * Math.min(1, C.ENEMY_PUSH_RATE * dt));
+  if (offset !== enemy.offset) placeOnLane(enemy, enemy.s, offset);
 }
 
 // Where an enemy holding melee slots [first, first + n) stands: the slot itself for one slot;
@@ -314,16 +332,20 @@ function standPoint(game, enemy, first, n) {
   return { x: home.x + Math.cos(angle) * r, y: home.y + Math.sin(angle) * r, angle };
 }
 
-// Claim the nearest group of meleeSlotsUsed adjacent free slots (§12.5, M1e §3.5). Without
-// one, the enemy keeps waiting at the lane end.
+// Claim the nearest group of meleeSlotsUsed adjacent free slots (§12.5, M1e §3.5), not reserved by
+// another enemy. Without one, the enemy keeps waiting at the lane end; one needing several slots
+// then reserves a group (the one with the fewest slots taken, then the nearest), so as its slots free
+// up no single-slot enemy takes them and it gets its turn.
 function tryClaimSlots(game, enemy) {
   const slots = game.meleeSlots;
   const n = enemyType(enemy).meleeSlotsUsed;
+  const groupAt = (first) => Array.from({ length: n }, (_, k) => (first + k) % slots.length);
+  const othersReserve = (i) => slots[i].reservedBy !== null && slots[i].reservedBy !== enemy.id;
   let best = null;
   let bestDist = Infinity;
   for (let first = 0; first < slots.length; first++) {
-    const group = Array.from({ length: n }, (_, k) => (first + k) % slots.length);
-    if (group.some((i) => slots[i].enemyId !== null)) continue;
+    const group = groupAt(first);
+    if (group.some((i) => slots[i].enemyId !== null || othersReserve(i))) continue;
     const stand = standPoint(game, enemy, first, n);
     const d = Math.hypot(stand.x - enemy.x, stand.y - enemy.y);
     if (d < bestDist) {
@@ -331,11 +353,39 @@ function tryClaimSlots(game, enemy) {
       best = { group, stand };
     }
   }
-  if (!best) return;
+  if (!best) {
+    if (n > 1 && !slots.some((sl) => sl.reservedBy === enemy.id)) reserveSlots(game, enemy, groupAt, othersReserve);
+    return;
+  }
+  for (const sl of slots) if (sl.reservedBy === enemy.id) sl.reservedBy = null;
   for (const i of best.group) slots[i].enemyId = enemy.id;
   enemy.slots = best.group;
   enemy.stand = best.stand;
   enemy.state = EnemyState.APPROACHING;
+}
+
+function reserveSlots(game, enemy, groupAt, othersReserve) {
+  const slots = game.meleeSlots;
+  let best = null;
+  for (let first = 0; first < slots.length; first++) {
+    const group = groupAt(first);
+    if (group.some(othersReserve)) continue;
+    const taken = group.filter((i) => slots[i].enemyId !== null).length;
+    const stand = standPoint(game, enemy, first, group.length);
+    const d = Math.hypot(stand.x - enemy.x, stand.y - enemy.y);
+    if (!best || taken < best.taken || (taken === best.taken && d < best.d)) best = { group, taken, d };
+  }
+  if (best) for (const i of best.group) slots[i].reservedBy = enemy.id;
+}
+
+// A reservation lapses once its enemy is gone or no longer waiting (it claimed its slots, was
+// confused, died).
+function dropStaleReservations(game) {
+  for (const sl of game.meleeSlots ?? []) {
+    if (sl.reservedBy === null) continue;
+    const e = game.enemies.find((x) => x.id === sl.reservedBy);
+    if (!e || e.state !== EnemyState.WAITING) sl.reservedBy = null;
+  }
 }
 
 // Steering tries: straight at the target first, then turned progressively further.
@@ -368,10 +418,27 @@ function approach(game, enemy, dt) {
     const x = enemy.x + Math.cos(heading + turn) * step;
     const y = enemy.y + Math.sin(heading + turn) * step;
     if (Math.hypot(x - d.x, y - d.y) < minDruidDist) continue; // never walk into the Druid
-    if (!tryMoveTo(game, enemy, x, y)) break;
+    // Soft spacing: steps toward the stand, pushed out of the enemies it overlaps (its share; all of
+    // it off the biters at their slots), never into the Druid.
+    const push = spacingPush(game.enemies, enemy, x, y);
+    const k = Math.min(1, C.ENEMY_PUSH_RATE * dt);
+    let nx = x + push.x * k;
+    let ny = y + push.y * k;
+    const fromDruid = Math.hypot(nx - d.x, ny - d.y);
+    if (fromDruid < minDruidDist) {
+      nx = d.x + ((nx - d.x) / (fromDruid || 1)) * minDruidDist;
+      ny = d.y + ((ny - d.y) / (fromDruid || 1)) * minDruidDist;
+    }
+    if (Math.abs(nx - enemy.x) > 0.01) enemy.facing = Math.sign(nx - enemy.x);
+    enemy.stride += Math.hypot(nx - enemy.x, ny - enemy.y);
+    enemy.x = nx;
+    enemy.y = ny;
+    break;
   }
 
-  if (Math.hypot(stand.x - enemy.x, stand.y - enemy.y) < 0.5) {
+  if (Math.hypot(stand.x - enemy.x, stand.y - enemy.y) < C.ENEMY_STAND_SNAP) { // there (a push may keep it a hair off): it steps onto its stand
+    enemy.x = stand.x;
+    enemy.y = stand.y;
     enemy.state = EnemyState.BITING;
     enemy.biteTimer = 0;
     enemy.bitingSince = game.combatTime; // Druid melee tie-break: attacking longest (M1e §2.3)

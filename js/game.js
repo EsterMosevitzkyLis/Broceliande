@@ -75,6 +75,7 @@ function createMeleeSlots(home) {
       x: home.x + Math.cos(angle) * C.DRUID_MELEE_RADIUS,
       y: home.y + Math.sin(angle) * C.DRUID_MELEE_RADIUS,
       enemyId: null, // enemy holding this slot (a Bear holds two adjacent slots, M1e §3.5)
+      reservedBy: null, // a waiting enemy needing several slots that has reserved this one (movementSystem.js)
     });
   }
   return slots;

@@ -15,6 +15,7 @@ export const STAGE_HEIGHT = 1080;
 export const MAX_PIXEL_RATIO = 2; // the canvas renders at the screen's real resolution, at most this many device px per CSS px (main.js fitStage)
 
 export const SIM_STEP = 1 / 60;          // seconds, fixed timestep
+export const ENEMY_STAND_SNAP = 2;       // px from its melee stand at which an approaching enemy steps onto it and starts biting
 export const MAX_FRAME_DT = 0.05;        // real seconds; larger frame gaps (tab switch) are clamped
 export const MAX_STEPS_PER_FRAME = 12;   // hard cap on sim steps per animation frame (covers ×4 speed)
 export const SIM_SPEEDS = [1, 2, 4];     // game speeds for the player in Combat (M2k §1: the HUD button, Tab to cycle, Shift+1 / 2 / 4)
@@ -714,7 +715,8 @@ export const TRADER_TABLES = ['itemCount', 'patternCount', 'itemRarity', 'patter
 // globals tab
 export let PREP_DURATION, END_DELAY, STEP_PX, TRAVEL_TWEEN_TIME;
 export let ENEMY_WANDER_SPEED, ENEMY_WANDER_INTERVAL, ENEMY_SIDESTEP_SPEED, ENEMY_SLOT_CLAIM_DISTANCE,
-  DRUID_APPROACH_RADIUS, ENEMY_DIRECT_APPROACH_ANGLE, STUCK_TIME, STUCK_DECAY_RATE, SIDE_KEEP_MARGIN;
+  DRUID_APPROACH_RADIUS, ENEMY_DIRECT_APPROACH_ANGLE, STUCK_TIME, SIDE_KEEP_MARGIN,
+  ENEMY_SQUEEZE_MIN, ENEMY_SQUEEZE_RATE, ENEMY_PUSH_RATE, ENEMY_BEND_OFFSET, ENEMY_BEND_EASE;
 export let STIRGE_DRUID_RING, STIRGE_WANDER_SPEED, STIRGE_WANDER_INTERVAL, STIRGE_SEPARATION,
   STIRGE_SEPARATION_SPEED, CLOUDS_HIT_FLYERS;
 export let BURST_STAGGER, FIRST_WAVE_DELAY, WAVE_GAP_AFTER_LAST_SPAWN;
@@ -848,7 +850,8 @@ export function applyData(t, maps = {}, backgrounds = {}) {
   ({
     PREP_DURATION, END_DELAY, STEP_PX, TRAVEL_TWEEN_TIME,
     ENEMY_WANDER_SPEED, ENEMY_WANDER_INTERVAL, ENEMY_SIDESTEP_SPEED, ENEMY_SLOT_CLAIM_DISTANCE,
-    DRUID_APPROACH_RADIUS, ENEMY_DIRECT_APPROACH_ANGLE, STUCK_TIME, STUCK_DECAY_RATE, SIDE_KEEP_MARGIN,
+    DRUID_APPROACH_RADIUS, ENEMY_DIRECT_APPROACH_ANGLE, STUCK_TIME, SIDE_KEEP_MARGIN,
+    ENEMY_SQUEEZE_MIN, ENEMY_SQUEEZE_RATE, ENEMY_PUSH_RATE, ENEMY_BEND_OFFSET, ENEMY_BEND_EASE,
     STIRGE_DRUID_RING, STIRGE_WANDER_SPEED, STIRGE_WANDER_INTERVAL, STIRGE_SEPARATION, STIRGE_SEPARATION_SPEED, CLOUDS_HIT_FLYERS,
     BURST_STAGGER, FIRST_WAVE_DELAY, WAVE_GAP_AFTER_LAST_SPAWN,
     RISE_DELAY, RISE_HP_FRAC, DROP_SINK_TIME,
@@ -943,7 +946,9 @@ export function applyData(t, maps = {}, backgrounds = {}) {
   // Variant rows (M2l §1.1): every blank cell takes the baseType row's value.
   const enemyRows = byId(t.enemies, (r) => r);
   ENEMY_TYPES = byId(t.enemies.map((r) => (r.baseType ? { ...enemyRows[r.baseType], ...r } : r)), (r) => {
-    const e = { baseType: r.baseType ?? r.id, variant: r.variant ?? null, name: r.name, plural: r.plural, hp: r.hp, speed: r.speed, radius: r.radius, damage: r.damage, attackInterval: r.attackInterval, meleeSlotsUsed: r.meleeSlots, hitHeight: r.hitHeight };
+    // radius: its drawn size (feet, shadow, stand-off from the Druid); blank with a sprite: half the sprite's frame width.
+    const radius = r.radius ?? (SPRITES[r.sprite] ? SPRITES[r.sprite].frameW / 2 : undefined);
+    const e = { baseType: r.baseType ?? r.id, variant: r.variant ?? null, name: r.name, plural: r.plural, hp: r.hp, speed: r.speed, radius, damage: r.damage, attackInterval: r.attackInterval, meleeSlotsUsed: r.meleeSlots, hitHeight: r.hitHeight };
     opt(e, 'collisionRadius', r.collisionRadius);
     opt(e, 'windupTime', r.windup);
     for (const k of ['flying', 'flyHeight', 'burstStagger', 'dropSpacing', 'keepSide', 'sideWander', 'boss', 'stepSoundInterval']) opt(e, k, r[k]);

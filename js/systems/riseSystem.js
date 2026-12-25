@@ -70,9 +70,9 @@ export function returnToLane(e) {
   e.sinceBlow = t.windupTime ? t.attackInterval - t.windupTime : 0;
   e.windupElapsed = 0;
   e.windupTarget = null;
-  e.stuckTimer = 0;
-  e.stuckOn = null;
-  e.passThroughId = null;
+  e.heldTime = 0;
+  e.squeeze = 1;
+  e.heldBy = null;
 }
 
 // Debug Shift+N (skipWave): every body dies for good at once.
