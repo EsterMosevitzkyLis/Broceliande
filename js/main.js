@@ -1,7 +1,7 @@
 // Bootstrap, stage scaling and the fixed-timestep loop (spec §3.4, §3.5).
 
 import * as C from './config.js';
-import { GameState, createGame, startEncounter, startCombat, beginEnding, updateGame, validateConfig, killAllEnemies, spawnDebugBear, spawnDebugOgre, spawnDebugStirges, spawnDebugGrimWolves, spawnDebugBogKing, grantResources, togglePrepMode, newRun, restartEncounter, continueRun, winNow, crossRegion, returnToRegion, debugNextRegion, debugJumpToRegion, spawnDebugEnemy, showRunOnHud, returnToMenu, resumeRun } from './game.js';
+import { GameState, createGame, startEncounter, startCombat, beginEnding, updateGame, validateConfig, killAllEnemies, spawnDebugBear, spawnDebugOgre, spawnDebugStirges, spawnDebugGrimWolves, spawnDebugBogKing, grantResources, togglePrepMode, newRun, restartEncounter, continueRun, winNow, crossRegion, returnToRegion, debugNextRegion, debugJumpToRegion, spawnDebugEnemy, showRunOnHud, returnToMenu, resumeRun, showDemoEnd } from './game.js';
 import { createInput } from './input.js';
 import { setPixelRatio } from './render/resolution.js';
 import { createRenderer } from './renderer.js';
@@ -14,7 +14,7 @@ import { ActionState } from './states.js';
 import { undoLastMove } from './systems/actionSystem.js';
 import { toggleDropMult } from './systems/dropSystem.js';
 import { initAudio, toggleMute } from './audio.js';
-import { isRunComplete, isRegionComplete, availableNodeAt, validateMap, regenerateMap, addItem, equipItem, unequipSlot, randomUnownedItem, markSlotSeen, regionStartNode, enterRegion, consumePotion } from './run.js';
+import { isRunComplete, isRegionComplete, availableNodeAt, validateMap, regenerateMap, addItem, equipItem, unequipSlot, randomUnownedItem, markSlotSeen, regionStartNode, enterRegion, consumePotion, runStats } from './run.js';
 import { createEquipmentPanel } from './equipmentPanel.js';
 import { createPotionBelt } from './potionBelt.js';
 import { createPotionPanel } from './potionPanel.js';
@@ -26,6 +26,7 @@ import { events } from './events.js';
 import { chosenSpeed, setChosenSpeed, resetChosenSpeed } from './gameSpeed.js';
 import { buildShowcase } from './debug/showcase.js';
 import { createTraderScreen } from './traderScreen.js';
+import { createDemoEndScreen } from './demoEndScreen.js';
 import { createTinkerScreen } from './tinkerScreen.js';
 import { openDebugTinker, selectTab, selectRecipe, craft, undoCraft, leaveTinker } from './tinker.js';
 import { learnPattern, randomUnknownPattern, knownPatterns, learnAllPatterns, forgetAllPatterns, patternName, prunePatterns } from './patterns.js';
@@ -208,6 +209,7 @@ if (C.INTRO_TRIGGER && !hasTrigger(C.INTRO_TRIGGER)) console.warn(`globals INTRO
 // what the player had, Return to it (M3a §4); otherwise Start again.
 function endButton() {
   const goOn = game.state === GameState.VICTORY && !isRunComplete(game.run);
+  if (showDemoEnd(game)) return; // H7: the run's last boss won: the end-of-demo screen, then the menu
   if (goOn) continueRun(game);
   else if (game.state === GameState.DEFEAT && game.deathLoss) returnToRegion(game);
   else {
@@ -343,6 +345,9 @@ const tinkerScreen = createTinkerScreen({
 // A village's name and Trade / Craft tabs (M6a §2.3).
 const villageScreen = createVillageScreen({ onTab: (tab) => selectVillageTab(game, tab) });
 
+// H7: the end-of-demo screen; Back to the menu ends the run (its save was cleared at the Victory).
+const demoEndScreen = createDemoEndScreen({ onMenu: endRun });
+
 // The fade into and out of a place scene (M2n §1): each scene's screen says how dark it should be;
 // back on the map after one, it fades in from black (visual only, wall-clock).
 const sceneFade = document.getElementById('scene-fade');
@@ -463,8 +468,8 @@ const input = createInput(stage, canvas, () => scale, {
       case 'b': spawnDebugBear(game, e.shiftKey ? 'grimBear' : 'bear'); break;
       case 'o': spawnDebugOgre(game, e.shiftKey ? 'grimOgre' : 'ogre'); break; // (an error if the corridors are too narrow)
       case 's': spawnDebugStirges(game, e.shiftKey ? 'grimStirge' : 'stirge'); break;
-      case '[': if (!isPlaceScene(game.state) && game.state !== GameState.CROSSING) switchLevel(-1); break; // M2a §8: previous / next level in LEVELS (both regions, M3a §7),
-      case ']': if (!isPlaceScene(game.state) && game.state !== GameState.CROSSING) switchLevel(1); break;  //   starting its Prep with the current resources
+      case '[': if (inEncounter() || game.state === GameState.MAP) switchLevel(-1); break; // M2a §8: previous / next level in LEVELS (both regions, M3a §7),
+      case ']': if (inEncounter() || game.state === GameState.MAP) switchLevel(1); break;  //   starting its Prep with the current resources
       case 'g': if (e.shiftKey) spawnDebugGrimWolves(game); else grantResources(game); break; // Shift+G (M2l §4): 4 Grim Wolves
       case 'h': if (e.shiftKey && debugNextRegion(game)) afterRestart(); break; // M3a §7: Shift+H on the map, the next region's map
       case 't': if (e.shiftKey) openDebugTrader(game); break; // M2n §6, M3e §8: Shift+T on the map opens a trader scene, again: the next profile
@@ -503,7 +508,7 @@ if (!RELEASE) window.broceliande = {
 // In an encounter (Prep to Victory / Defeat), not on the map or in a place scene (M2n §4): the
 // debug keys that restart or switch the encounter only work there.
 function inEncounter() {
-  return game.state !== GameState.MAP && game.state !== GameState.CROSSING && !isPlaceScene(game.state);
+  return game.state !== GameState.MAP && game.state !== GameState.CROSSING && game.state !== GameState.DEMO_END && !isPlaceScene(game.state);
 }
 
 // M2k §1.1: the HUD speed button, Tab and Shift+1 / 2 / 4 choose the game speed, in Combat only.
@@ -632,6 +637,8 @@ function frame(now) {
   focusLost.hidden = !away;
   const frozen = clock.paused || away || front.isOpen() || (tips.isOpen() && game.state === GameState.COMBAT);
   if (!front.isOpen()) openNextDialogue();
+  // H7: time played, for the run summary: real time in the run, not on a menu or with the page left.
+  if (game.run && !away && !front.isOpen() && game.state !== GameState.DEMO_END) runStats(game.run).playTime += realDt;
   if (!frozen && !isDialogueOpen()) accumulator += realDt * clock.speed;
 
   let steps = 0;
@@ -654,7 +661,7 @@ function frame(now) {
     view.hover = null; // M5a §3.3: nothing under the dialogue reacts to the pointer
     view.mapHover = null;
     canvas.style.cursor = 'default';
-  } else if (isPlaceScene(game.state) || game.state === GameState.CROSSING) {
+  } else if (isPlaceScene(game.state) || game.state === GameState.CROSSING || game.state === GameState.DEMO_END) {
     view.hover = null; // M2n §4, M2p §4: the scene's controls are HTML (M3a §3: and the crossing dialog's)
     view.mapHover = null;
     canvas.style.cursor = 'default';
@@ -678,6 +685,7 @@ function frame(now) {
   view.resourceTargets = game.sweep ? (view.resourceTargets ?? ui.resourceTargets()) : null;
   renderer.render(game, view);
   ui.update(game, clock, view);
+  demoEndScreen.update(game);
   equipPanel.update(game);
   potionPanel.update(game);
   potionBelt.update(game, view.aiming?.slot ?? null);

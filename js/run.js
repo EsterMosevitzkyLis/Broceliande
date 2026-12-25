@@ -44,6 +44,7 @@ export function createRun() {
     traders: {},
     traderProfilesUsed: [],
     dialoguesSeen: [], // M5a §2.2: oncePerRun dialogue triggers already played this run
+    stats: null, // H7: runStats
     potions: {},
     belt: [],
     beltSlots: {},
@@ -281,6 +282,15 @@ export function randomUnownedItem(run, rng, { anyItem = false } = {}) {
     if (r < 0) return id;
   }
   return left[left.length - 1];
+}
+
+// H7: the run's tallies for the end-of-demo summary: playTime (s of real time in the run, menus and
+// the page left aside), stagesWon, enemiesDefeated (in every battle, won or lost), bossesBeaten (the
+// regions' boss stages won), itemsGained (items found in battle or crafted; not bought, and a craft
+// undone takes its one back). Deaths are run.deaths. A run saved before H7 starts them at 0.
+export function runStats(run) {
+  run.stats ??= { playTime: 0, stagesWon: 0, enemiesDefeated: 0, bossesBeaten: 0, itemsGained: 0 };
+  return run.stats;
 }
 
 export function addItem(run, itemId) {

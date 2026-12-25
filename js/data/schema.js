@@ -63,6 +63,7 @@ export const GLOBAL_TYPES = {
   ENEMY_DAMAGE_NUMBERS: 'bool', // a number over an enemy on each direct hit
   // Title, menu and credits texts (js/frontEnd.js). An optionalString may be left blank.
   GAME_TITLE: 'string', GAME_VERSION: 'string', SAVE_FORMAT: 'int', CREDITS_BYLINE: 'string', ITCH_URL: 'optionalString', ITCH_FEEDBACK_LINE: 'string',
+  DEMO_END_TITLE: 'string', DEMO_END_TEXT: 'string', DEMO_END_NEXT: 'string', DEMO_END_FEEDBACK: 'string',
   INTRO_TRIGGER: 'optionalString', // the triggers tab's id of the opening dialogue (Settings: Play the intro on new runs)
   TIP_GAP: 'number', // s of play between two tutorial tips (js/tips.js)
   // G7: a thought tip's look (js/tipBox.js): colours #rrggbb, opacities 0 to 1.

@@ -97,7 +97,7 @@ export function createRenderer(canvas) {
       drawTitleScreen(ctx, performance.now() / 1000); // the title and menu (js/frontEnd.js) over it
       return;
     }
-    if (game.state === GameState.MAP || game.state === GameState.CROSSING) {
+    if (game.state === GameState.MAP || game.state === GameState.CROSSING || game.state === GameState.DEMO_END) {
       // The level map (M2a §4) instead of an encounter scene (M3a §3: under the crossing dialog too).
       drawMap(ctx, game.run, view.mapHover, performance.now() / 1000, view.debug);
       ctx.fillStyle = COLORS.hudBackdrop;

@@ -232,6 +232,10 @@ CREDITS_BYLINE,A game by Fir Koats,The credits line under the title
 ITCH_URL,,The itch page address (https://...). Blank: the credits show no link
 ITCH_FEEDBACK_LINE,"Thank you for playing!
 Tell us what you think on the Itch page, every comment helps.",The text under the itch link in the credits. A line break in the cell starts a new line
+DEMO_END_TITLE,Thank you for playing Broceliande,"The end-of-demo screen's title, shown after the last region's boss and its closing line"
+DEMO_END_TEXT,"The Druid has crossed three lands, but his journey is far from over.",The end-of-demo screen's first paragraph
+DEMO_END_NEXT,"This is an early version, and the game is still growing: new regions, creatures and stories are on the way.","The end-of-demo screen's what comes next paragraph"
+DEMO_END_FEEDBACK,"Your feedback shapes what comes next. Tell me what you loved, what frustrated you and where you got stuck, in a comment on the itch page. Pasting your run summary helps.","The end-of-demo screen's feedback line, under the run summary. Its Leave feedback on itch.io button opens ITCH_URL (hidden while that is blank)"
 INTRO_TRIGGER,introAwakening,"The triggers tab id (Narrative sheet) of the opening dialogue. Settings: Play the intro on new runs replays it on every new run, otherwise it plays once ever"
 # Tutorial tips (the Narrative sheet's tips tab),,
 TIP_GAP,20,"TUNING - seconds of play between two tutorial tips (time paused, in a dialogue, in a menu or with a tip open does not count). Tips that come up together wait in order"

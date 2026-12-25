@@ -13,7 +13,7 @@
 import * as C from './config.js';
 import { GameState } from './states.js';
 import { setState } from './game.js';
-import { mapNode, nodeState, addItem } from './run.js';
+import { mapNode, nodeState, addItem, runStats } from './run.js';
 import { canAfford, deduct, add } from './resources.js';
 import { knownPatterns, isPatternKnown, knownPotionRecipes } from './patterns.js';
 import { addPotion } from './potions.js';
@@ -110,6 +110,7 @@ export function craft(game) {
   if (potion) addPotion(game.run, id);
   else {
     addItem(game.run, id);
+    runStats(game.run).itemsGained++; // H7
     game.run.seenItems = game.run.seenItems.filter((x) => x !== id); // marked New on the map
   }
   v.crafts.push({ itemId: id, cost, hadPotions });
@@ -132,7 +133,10 @@ export function undoCraft(game) {
     run.potions[itemId]--;
     if (run.potions[itemId] <= 0) delete run.potions[itemId];
     run.hasPotions = hadPotions;
-  } else game.run.items = game.run.items.filter((x) => x !== itemId);
+  } else {
+    game.run.items = game.run.items.filter((x) => x !== itemId);
+    runStats(game.run).itemsGained--;
+  }
   add(game.run.inventory, cost);
   syncResources(game);
   return true;

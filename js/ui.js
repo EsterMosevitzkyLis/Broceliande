@@ -599,7 +599,7 @@ function updateMapMessage(el, game) {
 // ENDING and under the Victory / Defeat overlay.
 // M5a §3.1: hidden under a dialogue, where it would show beside the left name plate.
 function updateLevelName(el, game, view) {
-  const shown = !view.dialogueOpen && ![GameState.START, GameState.MAP, GameState.TRADER, GameState.TINKER, GameState.VILLAGE, GameState.CROSSING].includes(game.state); // not in a place scene (M2n §4.2)
+  const shown = !view.dialogueOpen && ![GameState.START, GameState.MAP, GameState.TRADER, GameState.TINKER, GameState.VILLAGE, GameState.CROSSING, GameState.DEMO_END].includes(game.state); // not in a place scene (M2n §4.2)
   el.levelName.hidden = !shown;
   if (shown) {
     setText(el.levelNameTitle, game.scene.level.name);
@@ -851,7 +851,7 @@ function updateHud(el, game) {
   // M2i §4.1: in Combat, the wave (the current one, or the next during the countdown and gaps).
   setText(el.phase, isCombat && game.wave
     ? `WAVE ${Math.min(game.wave.index + 1, waveCount(game))} / ${waveCount(game)}`
-    : game.state === GameState.TINKER ? "TINKER'S REST" : game.state === GameState.CROSSING ? 'MAP' : game.state); // M2p §4.2, M3a §3 (M6a: VILLAGE)
+    : game.state === GameState.TINKER ? "TINKER'S REST" : game.state === GameState.CROSSING || game.state === GameState.DEMO_END ? 'MAP' : game.state); // M2p §4.2, M3a §3 (M6a: VILLAGE)
   if (isPrep) {
     // Countdown shows 00:25 at the start and 00:00 only at the moment Combat begins.
     setText(el.timer, formatTime(Math.ceil(game.prepRemaining)));
@@ -902,7 +902,7 @@ function updateHud(el, game) {
 function updateStepBar(el, game, view) {
   const shown = game.state === GameState.PREP && isStepMode(game);
   el.steps.hidden = !shown;
-  el.timer.hidden = shown || [GameState.MAP, GameState.TRADER, GameState.TINKER, GameState.VILLAGE].includes(game.state); // no clock on the map (M2a §4) or in a place scene
+  el.timer.hidden = shown || [GameState.MAP, GameState.TRADER, GameState.TINKER, GameState.VILLAGE, GameState.DEMO_END].includes(game.state); // no clock on the map (M2a §4) or in a place scene
   if (!shown) return;
 
   const preview = routePreview(game, view.hover);
@@ -1569,7 +1569,8 @@ function updateEndOverlay(el, game, view) {
     }
   }
   // A run that ends here (its last boss won, or a death that ends it) goes back to the menu, its save cleared.
-  setText(el.restart, goesOn ? 'Continue' : loss ? `Return to ${C.REGIONS[game.run.regionId].name}` : 'Back to the menu');
+  // H7: after the last region's boss, Continue leads to the end-of-demo screen.
+  setText(el.restart, goesOn || won ? 'Continue' : loss ? `Return to ${C.REGIONS[game.run.regionId].name}` : 'Back to the menu');
 }
 
 // Equipment (M2e §6): owned and equipped items, and every stat the resolver has changed
@@ -1678,7 +1679,7 @@ function updateDebugPanel(el, game, clock, view, layoutLines, scene) {
     setText(el.debugPanel, [`State:  ${game.state}  (no run: title and menu)`, ...dialogueLines].join('\n'));
     return;
   }
-  if (game.state === GameState.MAP || game.state === GameState.CROSSING) {
+  if (game.state === GameState.MAP || game.state === GameState.CROSSING || game.state === GameState.DEMO_END) {
     setText(el.debugPanel, [`State:  ${game.state}`, ...runLines(game), `Level:  ${game.levelId} (last scene)`, ...dialogueLines].join('\n'));
     return;
   }

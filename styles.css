@@ -433,6 +433,96 @@ html, body {
   background: #2e564c;
 }
 
+/* H7: the end-of-demo screen, over the dimmed map, in the crossing dialog's look. */
+#demo-end {
+  position: absolute;
+  inset: 0;
+  z-index: 9; /* over the map's equipment and potion panels */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.66);
+  pointer-events: auto;
+}
+
+.demo-end-panel {
+  width: 980px;
+  padding: 44px 64px 34px;
+  text-align: center;
+  font-family: Georgia, serif;
+  background: #142624;
+  border: 3px solid #3f6a5e;
+  border-radius: 10px;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.7);
+}
+
+#demo-end-title {
+  font-size: 50px;
+  letter-spacing: 0.04em;
+  color: #cfe3d4;
+}
+
+#demo-end-text,
+#demo-end-next {
+  margin-top: 20px;
+  font-size: 24px;
+  font-style: italic;
+  line-height: 1.5;
+  color: #b8cbbd;
+}
+
+#demo-end-summary {
+  display: inline-block;
+  margin: 28px 0 4px;
+  padding: 16px 34px;
+  white-space: pre-line;
+  text-align: left;
+  font-size: 21px;
+  line-height: 1.55;
+  color: #d8e6dc;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid #2f5248;
+  border-radius: 6px;
+  user-select: text;
+}
+
+#demo-end-feedback {
+  margin-top: 22px;
+  font-size: 21px;
+  line-height: 1.5;
+  color: #b8cbbd;
+}
+
+.demo-end-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.demo-end-buttons button {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  padding: 10px 26px;
+  background: #24433c;
+  color: #e6f2ea;
+  border: 2px solid #6fa08e;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.demo-end-buttons button:hover {
+  background: #2e564c;
+}
+
+#demo-end-copy-status {
+  min-height: 26px;
+  margin-top: 12px;
+  font-size: 18px;
+  font-style: italic;
+  color: #9fbfae;
+}
+
 /* ---------- Resources ---------- */
 /* Materials: a grid of two rows, up to four per row (hidden ones leave no gap). */
 #hud-resources {

@@ -736,6 +736,7 @@ export let TIP_THOUGHT_FILL, TIP_THOUGHT_EDGE, TIP_THOUGHT_TEXT, TIP_THOUGHT_OPA
 export let MASTER_VOLUME, SOUND_PITCH_JITTER, TIP_GAP, BECKON_SUMMON_STEP; // TIP_GAP: s of play between two tutorial tips (js/tips.js) // MASTER_VOLUME: the Settings' master volume until the player moves it (js/settings.js)
 export let SAVE_FORMAT; // H2: the saved runs' format (js/save.js), from the globals
 export let GAME_TITLE, GAME_VERSION, CREDITS_BYLINE, ITCH_URL, ITCH_FEEDBACK_LINE, INTRO_TRIGGER; // title, menu and credits (js/frontEnd.js); ITCH_URL and INTRO_TRIGGER may be null
+export let DEMO_END_TITLE, DEMO_END_TEXT, DEMO_END_NEXT, DEMO_END_FEEDBACK; // H7: the end-of-demo screen (js/demoEndScreen.js)
 export let TRADE_TAG_CHEAP, TRADE_TAG_PRICEY, GOLD_PER_VALUE, RESOURCE_SELL_FRACTION, ITEM_SELL_FRACTION, SHOP_PRICE_JITTER;
 export let ITEM_PRICE_R0, ITEM_PRICE_R1, ITEM_PRICE_R2, ITEM_PRICE_R3, PATTERN_PRICE_R0, PATTERN_PRICE_R1, PATTERN_PRICE_R2, PATTERN_PRICE_R3;
 export let ITEM_PRICE, PATTERN_PRICE; // M3e §4: rarity → default price (from the globals above)
@@ -883,6 +884,7 @@ export function applyData(t, maps = {}, backgrounds = {}) {
   ({ TIP_THOUGHT_FILL, TIP_THOUGHT_EDGE, TIP_THOUGHT_TEXT, TIP_THOUGHT_OPACITY, TIP_THOUGHT_TRAIL_OPACITY } = g);
   ({ SAVE_FORMAT } = g);
   ({ GAME_TITLE, GAME_VERSION, CREDITS_BYLINE, ITCH_FEEDBACK_LINE } = g);
+  ({ DEMO_END_TITLE, DEMO_END_TEXT, DEMO_END_NEXT, DEMO_END_FEEDBACK } = g);
   ITCH_URL = g.ITCH_URL || null;
   INTRO_TRIGGER = g.INTRO_TRIGGER || null;
   POTION_RECIPES_KNOWN = String(POTION_RECIPES_KNOWN ?? '').split(',').map((s) => s.trim()).filter(Boolean);

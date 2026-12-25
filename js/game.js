@@ -34,7 +34,7 @@ import { isStepMode } from './systems/stepSystem.js';
 import { GameState, PrepMode, ActionState } from './states.js';
 import { sceneFor } from './scene.js';
 import { updatePotions } from './systems/potionSystem.js';
-import { createRun, mapNode, nodeState, encounterSeed, recordVictory, isRunComplete, isRegionComplete, startingDruidHp, currentDruidHp, randomUnownedItem, addItem, enterRegion, nextRegionId, regionStartNode, deathLoss, applyDeathLoss } from './run.js';
+import { createRun, mapNode, nodeState, encounterSeed, recordVictory, isRunComplete, isRegionComplete, startingDruidHp, currentDruidHp, randomUnownedItem, addItem, enterRegion, nextRegionId, regionStartNode, deathLoss, applyDeathLoss, runStats } from './run.js';
 import { resolveStats } from './stats.js';
 import { events } from './events.js';
 import { updateDruidMelee } from './systems/druidMeleeSystem.js';
@@ -60,7 +60,8 @@ const TRANSITIONS = {
   [GameState.PREP]: [GameState.COMBAT, GameState.PREP, GameState.MAP, GameState.START],
   [GameState.COMBAT]: [GameState.ENDING, GameState.PREP, GameState.MAP, GameState.START],
   [GameState.ENDING]: [GameState.VICTORY, GameState.DEFEAT, GameState.PREP, GameState.MAP, GameState.START],
-  [GameState.VICTORY]: [GameState.MAP, GameState.PREP, GameState.CROSSING, GameState.START],
+  [GameState.VICTORY]: [GameState.MAP, GameState.PREP, GameState.CROSSING, GameState.DEMO_END, GameState.START],
+  [GameState.DEMO_END]: [GameState.START], // H7: Back to the menu
   [GameState.DEFEAT]: [GameState.MAP, GameState.PREP, GameState.START],
 }; // START (the title and menu, js/frontEnd.js): Return to menu from the map, a stage or a run's end
 
@@ -328,12 +329,21 @@ function finishEnding(game) {
   setState(game, game.pendingResult);
   game.clouds = []; // M1f §6.4: clouds clear when Combat ends (they froze during ENDING)
   game.action = createIdleAction();
+  if (game.run) { // H7: the run summary's tallies
+    const stats = runStats(game.run);
+    stats.enemiesDefeated += enemyTotals(game).killed;
+    if (game.state === GameState.VICTORY) {
+      stats.stagesWon++;
+      if (game.scene.level.nodeType === 'boss') stats.bossesBeaten++;
+    }
+  }
   if (game.state === GameState.VICTORY) {
     finishSweep(game); // every swept item counted before the carry-over is saved (M2d §2.1)
     // M2e §3.3: a found item joins the run only now, on Victory. M2p §3.3: a found pattern is
     // learned now (permanently), and named on the map afterwards.
     const h = game.hiddenFind;
     const itemJoined = h?.found && h.kind === 'item' && addItem(game.run, h.itemId);
+    if (itemJoined) runStats(game.run).itemsGained++;
     if (h?.found && h.kind === 'pattern' && learnPattern(h.itemId)) {
       game.mapMessage = { text: `Pattern learned: ${patternName(h.itemId)}`, age: 0 };
     }
@@ -457,6 +467,12 @@ export function restartEncounter(game) {
 export function continueRun(game) {
   if (game.state !== GameState.VICTORY || isRunComplete(game.run)) return false;
   return setState(game, isRegionComplete(game.run) ? GameState.CROSSING : GameState.MAP);
+}
+
+// H7: Continue after the run's last boss: the end-of-demo screen over the region's map.
+export function showDemoEnd(game) {
+  if (game.state !== GameState.VICTORY || !isRunComplete(game.run)) return false;
+  return setState(game, GameState.DEMO_END);
 }
 
 // The crossing dialog's button (M3a §3): the next region's map, newly generated, the Druid at its
