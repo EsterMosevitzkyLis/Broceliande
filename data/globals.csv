@@ -17,7 +17,7 @@ ENEMY_SQUEEZE_MIN,0.5,"TUNING - the smallest an enemy's spacing circle gets whil
 ENEMY_SQUEEZE_RATE,1.5,"TUNING - how fast its spacing circle shrinks while squeezing and grows back after, share of its collision radius per s"
 ENEMY_PUSH_RATE,6,"TUNING - how fast overlapping enemies push apart, share of the overlap per s (the smaller one moves more, one standing its ground not at all)"
 ENEMY_BEND_OFFSET,0.8,"TUNING - on the inside of a bend an enemy stays within this share of the bend's radius from the centreline, so its path never folds back"
-ENEMY_BEND_EASE,0.5,"TUNING - px of offset per px along the lane that the inside limit eases in before a tight bend and out after it"
+ENEMY_BEND_EASE,0.5,TUNING - px of offset per px along the lane that the inside limit eases in before a tight bend and out after it
 SIDE_KEEP_MARGIN,4,px a keepSide enemy stays from its corridor edge (M2d sec. 3.3)
 # Flyers (Stirges),,
 STIRGE_DRUID_RING,40,"TUNING - px, ring over the Druid it hovers on to bite (no melee slots)"
@@ -227,15 +227,15 @@ MOTION_TOKEN_TRAVEL_TIME,0.8,TUNING - s the map Druid token takes to hop from th
 # Title and credits,,
 GAME_TITLE,Broceliande,The name lettered on the title screen (until the title art exists) and at the top of the credits
 GAME_VERSION,0.1.0,"The version number players see (the title screen corner, the credits and the error details). Raise it with each itch upload. A saved run still loads when only this changes"
-SAVE_FORMAT,1,"A whole number, raised only when an update changes how runs are saved. A saved run with another SAVE_FORMAT is cleared (with a notice on the menu) instead of loaded"
+SAVE_FORMAT,2,"A whole number, raised only when an update changes how runs are saved. A saved run with another SAVE_FORMAT is cleared (with a notice on the menu) instead of loaded"
 CREDITS_BYLINE,A game by Fir Koats,The credits line under the title
 ITCH_URL,,The itch page address (https://...). Blank: the credits show no link
 ITCH_FEEDBACK_LINE,"Thank you for playing!
 Tell us what you think on the Itch page, every comment helps.",The text under the itch link in the credits. A line break in the cell starts a new line
-DEMO_END_TITLE,Thank you for playing Broceliande,"The end-of-demo screen's title, shown after the last region's boss and its closing line"
-DEMO_END_TEXT,"The Druid has crossed three lands, but his journey is far from over.",The end-of-demo screen's first paragraph
-DEMO_END_NEXT,"This is an early version, and the game is still growing: new regions, creatures and stories are on the way.","The end-of-demo screen's what comes next paragraph"
-DEMO_END_FEEDBACK,"Your feedback shapes what comes next. Tell me what you loved, what frustrated you and where you got stuck, in a comment on the itch page. Pasting your run summary helps.","The end-of-demo screen's feedback line, under the run summary. Its Leave feedback on itch.io button opens ITCH_URL (hidden while that is blank)"
+DEMO_END_TITLE,Thanks for playing Broceliande!,"The end-of-demo screen's title, shown after the last region's boss and its closing line"
+DEMO_END_TEXT,"You have crossed three lands, but your journey in these ancient woods is far from over.",The end-of-demo screen's first paragraph
+DEMO_END_NEXT,"This is an early version. The game keeps on growing. More regions and creatures, many stories and legends are on their way.",The end-of-demo screen's what comes next paragraph
+DEMO_END_FEEDBACK,"Your feedback is going to be part of all those. Of what comes next. Tell us what you loved, what frustrated you and where you got stuck, what you felt and what you thought. You can do it in a comment on the itch page. Pasting your run summary helps. Thank you.","The end-of-demo screen's feedback line, under the run summary. Its Leave feedback on itch.io button opens ITCH_URL (hidden while that is blank)"
 INTRO_TRIGGER,introAwakening,"The triggers tab id (Narrative sheet) of the opening dialogue. Settings: Play the intro on new runs replays it on every new run, otherwise it plays once ever"
 # Tutorial tips (the Narrative sheet's tips tab),,
 TIP_GAP,20,"TUNING - seconds of play between two tutorial tips (time paused, in a dialogue, in a menu or with a tip open does not count). Tips that come up together wait in order"
