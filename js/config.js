@@ -16,6 +16,8 @@ export const MAX_PIXEL_RATIO = 2; // the canvas renders at the screen's real res
 
 export const SIM_STEP = 1 / 60;          // seconds, fixed timestep
 export const ENEMY_STAND_SNAP = 2;       // px from its melee stand at which an approaching enemy steps onto it and starts biting
+export const ENEMY_FACING_DEADZONE = 0.3; // TUNING - an enemy turns to face left or right only when the way it is heading is at least
+                                         // this much sideways on screen (|x| of the unit direction); nearer to straight up or down it keeps its facing
 export const MAX_FRAME_DT = 0.05;        // real seconds; larger frame gaps (tab switch) are clamped
 export const MAX_STEPS_PER_FRAME = 12;   // hard cap on sim steps per animation frame (covers ×4 speed)
 export const SIM_SPEEDS = [1, 2, 4];     // game speeds for the player in Combat (M2k §1: the HUD button, Tab to cycle, Shift+1 / 2 / 4)

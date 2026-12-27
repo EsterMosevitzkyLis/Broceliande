@@ -87,7 +87,7 @@ function walkBack(game, enemy, dt) {
   const x = enemy.x + dx * k;
   const y = enemy.y + dy * k;
   if (enemy.flying) {
-    if (Math.abs(dx) > 0.01) enemy.facing = Math.sign(dx);
+    faceToward(enemy, dx, dy);
     enemy.stride += Math.hypot(x - enemy.x, y - enemy.y);
     enemy.x = x;
     enemy.y = y;
@@ -141,12 +141,12 @@ function flyAlongLane(game, enemy, dt) {
   const exitS = lane.path.length - C.ENEMY_SLOT_CLAIM_DISTANCE;
   const s = Math.min(enemy.s + enemySpeed(enemy) * dt, exitS);
   const p = laneWorldPos(lane, s, offset);
-  if (Math.abs(p.x - enemy.x) > 0.01) enemy.facing = Math.sign(p.x - enemy.x);
   enemy.stride += Math.hypot(p.x - enemy.x, p.y - enemy.y);
   enemy.s = s;
   enemy.offset = offset;
   enemy.x = p.x;
   enemy.y = p.y;
+  faceAlongLane(enemy);
   if (s >= exitS) {
     const d = game.scene.level.druidPos;
     const angle = game.rng.range(0, Math.PI * 2);
@@ -161,7 +161,7 @@ function flyToStand(game, enemy, dt) {
   const dist = Math.hypot(dx, dy);
   const step = Math.min(enemySpeed(enemy) * dt, dist);
   if (dist > 0) {
-    if (Math.abs(dx) > 0.01) enemy.facing = Math.sign(dx);
+    faceToward(enemy, dx, dy);
     enemy.x += (dx / dist) * step;
     enemy.y += (dy / dist) * step;
     enemy.stride += step;
@@ -190,11 +190,25 @@ function tryMoveTo(game, enemy, x, y) {
   const blocker = findBlocker(game.enemies, enemy, x, y, enemy.collisionRadius);
   if (blocker) return blocker;
   const dx = x - enemy.x;
-  if (Math.abs(dx) > 0.01) enemy.facing = Math.sign(dx);
+  faceToward(enemy, dx, y - enemy.y);
   enemy.stride += Math.hypot(dx, y - enemy.y);
   enemy.x = x;
   enemy.y = y;
   return null;
+}
+
+// Faces the way it is heading (dx, dy): left or right only once that is clearly sideways on screen
+// (ENEMY_FACING_DEADZONE), so heading up or down the screen, or nudged sideways by a push or a
+// drift, never flips the sprite back and forth.
+function faceToward(enemy, dx, dy) {
+  const len = Math.hypot(dx, dy);
+  if (len > 1e-6 && Math.abs(dx) >= C.ENEMY_FACING_DEADZONE * len) enemy.facing = Math.sign(dx);
+}
+
+// A lane walker faces along its lane where it is (the way it travels), never by its sideways moves.
+function faceAlongLane(enemy) {
+  const n = enemy.lane.path.smoothNormalAt(enemy.s); // the tangent is (n.y, -n.x)
+  faceToward(enemy, n.y, -n.x);
 }
 
 
@@ -247,16 +261,15 @@ function walk(game, enemy, dt) {
   }
 }
 
-// Puts a lane walker at (s, offset), facing the way it moved, its stride counted.
+// Puts a lane walker at (s, offset), facing along its lane, its stride counted.
 function placeOnLane(enemy, s, offset) {
   const pos = laneWorldPos(enemy.lane, s, offset);
-  const dx = pos.x - enemy.x;
-  if (Math.abs(dx) > 0.01) enemy.facing = Math.sign(dx);
-  enemy.stride += Math.hypot(dx, pos.y - enemy.y);
+  enemy.stride += Math.hypot(pos.x - enemy.x, pos.y - enemy.y);
   enemy.s = s;
   enemy.offset = offset;
   enemy.x = pos.x;
   enemy.y = pos.y;
+  faceAlongLane(enemy);
 }
 
 // How far along its lane it can go this step (up to ds) without closing on an enemy its spacing
@@ -429,7 +442,7 @@ function approach(game, enemy, dt) {
       nx = d.x + ((nx - d.x) / (fromDruid || 1)) * minDruidDist;
       ny = d.y + ((ny - d.y) / (fromDruid || 1)) * minDruidDist;
     }
-    if (Math.abs(nx - enemy.x) > 0.01) enemy.facing = Math.sign(nx - enemy.x);
+    faceToward(enemy, Math.cos(heading + turn), Math.sin(heading + turn)); // where it heads, not where a push nudges it
     enemy.stride += Math.hypot(nx - enemy.x, ny - enemy.y);
     enemy.x = nx;
     enemy.y = ny;

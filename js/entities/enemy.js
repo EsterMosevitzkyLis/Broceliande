@@ -109,9 +109,11 @@ export function fitsCorridor(type, corridorWidth) {
   return corridorWidth >= 2 * C.ENEMY_TYPES[type].radius + 2;
 }
 
+// Where an enemy at distance s along its lane and `offset` from the centreline stands, off the
+// centreline along the smoothly turning normal (so its path has no little jumps at the samples).
 export function laneWorldPos(lane, s, offset) {
   const p = lane.path.pointAt(s);
-  const n = lane.path.normalAt(s);
+  const n = lane.path.smoothNormalAt(s);
   return { x: p.x + n.x * offset, y: p.y + n.y * offset };
 }
 

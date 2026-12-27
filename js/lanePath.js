@@ -12,7 +12,7 @@ function catmullRom(p0, p1, p2, p3, t) {
   return { x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) };
 }
 
-// Returns { points, length, pointAt(s), tangentAt(s), normalAt(s), distanceTo(p) }.
+// Returns { points, length, pointAt(s), tangentAt(s), normalAt(s), smoothNormalAt(s), distanceTo(p) }.
 // points: [{ x, y, s }], the sampled centreline from spawn (s = 0) to the lane end.
 export function createLanePath(waypoints) {
   const n = waypoints.length;
@@ -71,6 +71,32 @@ export function createLanePath(waypoints) {
     return { x: -t.y, y: t.x };
   }
 
+  // The direction of travel at each sample: along the chord through its neighbours (the end samples:
+  // their one segment).
+  const vertexTangents = points.map((p, i) => {
+    const a = points[Math.max(0, i - 1)];
+    const b = points[Math.min(points.length - 1, i + 1)];
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    return { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+  });
+
+  // The normal blended smoothly between samples. normalAt is one segment's, so it turns in a jump at
+  // each sample: a point held off the centreline by it (an enemy at its offset) would follow a broken
+  // line, stepping back a little at every sample inside a bend. With this one it follows a smooth
+  // curve parallel to the centreline.
+  function smoothNormalAt(dist) {
+    const d = Math.max(0, Math.min(length, dist));
+    const i = segmentAt(d);
+    const a = vertexTangents[i];
+    const b = vertexTangents[i + 1];
+    const span = points[i + 1].s - points[i].s;
+    const t = span > 0 ? (d - points[i].s) / span : 0;
+    const x = a.x + (b.x - a.x) * t;
+    const y = a.y + (b.y - a.y) * t;
+    const len = Math.hypot(x, y) || 1;
+    return { x: -y / len, y: x / len };
+  }
+
   // Nearest point on the centreline to p: { x, y, s, dist }.
   function closestPoint(p) {
     let best = null;
@@ -88,7 +114,7 @@ export function createLanePath(waypoints) {
     return closestPoint(p).dist;
   }
 
-  return { points, length, pointAt, tangentAt, normalAt, closestPoint, distanceTo };
+  return { points, length, pointAt, tangentAt, normalAt, smoothNormalAt, closestPoint, distanceTo };
 }
 
 function closestOnSegment(p, a, b) {
