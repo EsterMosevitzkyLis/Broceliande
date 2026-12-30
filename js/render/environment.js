@@ -79,6 +79,7 @@ const DECOR_DRAW = {
   tree: drawTree, gnarledTree: drawGnarledTree, bareTree: drawBareTree, charredTree: drawCharredTree,
   willowTree: drawWillowTree, orchardTree: drawOrchardTree,
   bush: drawBush, thornBush: drawThornBush, wormwoodBush: drawWormwoodBush,
+  charredBush: drawBush, // hand-drawn only (the decor tab); a plain bush where it has no sprite
   fernTree: VD.drawFernTree, fernBush: VD.drawFernBush, // M6e: the Lost Vale's tree ferns and fern clumps
   rock: drawRock,
 };
