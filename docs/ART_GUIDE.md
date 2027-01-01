@@ -251,7 +251,7 @@ where the `groundTextures` tab names them. Decoration, search spots, mire, strea
 
 | Region | Art now | Sprite goes in | Tiles | Main colours today | Notes |
 |---|---|---|---|---|---|
-| Cinderwood | hand-painted (`groundTextures` row `cinderwood`) | groundTextures (a row per region or level) | `cinder_ground_2.png` (was `cinder_ground.png`), `cinder_patch_a.png`, `cinder_patch_b.png`, `cinder_lane.png`, 512 x 512 each | - | Transition `smooth`. |
+| Cinderwood | hand-painted (`groundTextures` row `cinderwood`) | groundTextures (a row per region or level) | `cinder_ground_2.png` (was `cinder_ground.png`), `cinder_patch_a_2.png`, `cinder_patch_b_2.png`, `cinder_lane_2.png` (were `cinder_patch_a.png`, `cinder_patch_b.png`, `cinder_lane.png`), 512 x 512 each | - | Transition `smooth`. |
 | Hag's Causeway | procedural | groundTextures (a row per region or level) | ground, patch A, patch B, lane: 512 x 512 each, seamless | floor #2c3a32, corridor #5a5c4c, edge #2a2c24 (from Tallow Fen) | Each level has its own palette in its map file; a region row covers them all, a level row overrides it. |
 | Lost Vale | procedural | groundTextures (a row per region or level) | ground, patch A, patch B, lane: 512 x 512 each, seamless | floor #20402a, corridor #5a5434, edge #263220 (from Emerald Gully) | Each level has its own palette in its map file; a region row covers them all, a level row overrides it. |
 
