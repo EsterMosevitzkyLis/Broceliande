@@ -143,7 +143,7 @@ export function createPanels(api) {
       slider('Density', S, 'density', 0.2, 3, 0.1, ' per 100×100 px'),
       el('div', { className: 'ed-thumb-group', textContent: 'Mix' }),
       ...mixRows,
-      el('label', { className: 'ed-check-row' }, keep, ' keep clear of corridors, spots and the Druid\'s clearing'),
+      el('label', { className: 'ed-check-row' }, keep, ' keep clear of corridors and the Druid\'s clearing'),
       el('div', { className: 'ed-note', textContent: 'Painting adds single objects you can then edit one by one. Erase removes upright objects (not landmarks) under the brush.' }),
     ];
   }

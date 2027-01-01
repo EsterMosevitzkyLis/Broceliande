@@ -160,7 +160,7 @@ export function scatterAt(map, scene, p, settings, rng) {
       const size = rng.range(0.8, 1.25);
       const e = C.DECOR.extent[extentKind(type)] ?? { lift: 20, r: 25 };
       if (q.y < C.HUD_STRIP_HEIGHT + 10 || q.x < -20 || q.x > C.STAGE_WIDTH + 20 || q.y > C.STAGE_HEIGHT + 20) continue;
-      if (keepClear && (Math.hypot(q.x - home.x, q.y - home.y) < C.DECOR.clearingRadius || !decorFits(scene, type, q, size))) continue;
+      if (keepClear && (Math.hypot(q.x - home.x, q.y - home.y) < C.DECOR.clearingRadius || !decorFits(scene, type, q, size, { spots: false }))) continue;
       if (near.some((d) => Math.hypot(d.x - q.x, d.y - q.y) < SPACING * (extentOf(d).r * d.scale + e.r * size))) continue;
       const d = { type, variant: rng.int(0, VARIANTS - 1), x: round2(q.x), y: round2(q.y), scale: round3(size), flip: rng.next() < 0.5 };
       map.decor.push(d);

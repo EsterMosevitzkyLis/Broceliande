@@ -37,54 +37,56 @@ export function draftGround(scene, opts) {
 
 // Whether a circle (centre, radius r) stays clear of corridors and of every candidate
 // (footprint + its own jitter, M4b §2, + margin).
-function circleFits(scene, centre, r) {
+// spots: also clear of every candidate's footprint + jitter + DECOR_MARGIN. Only the drafts ask for
+// that (M4c): in the map editor decoration may reach into a candidate area, the designer's call.
+function circleFits(scene, centre, r, spots = true) {
   if (corridorDistance(scene.lanes, centre) - corridorWidth(scene.level) / 2 < r + C.DECOR.corridorGap) return false;
-  return scene.candidates.every((c) => Math.hypot(centre.x - c.x, centre.y - c.y) >= occupiedRadius(c) + C.DECOR_MARGIN + r);
+  return !spots || scene.candidates.every((c) => Math.hypot(centre.x - c.x, centre.y - c.y) >= occupiedRadius(c) + C.DECOR_MARGIN + r);
 }
 
 // The kind whose drawn extent (C.DECOR.extent) a kind uses: its own, or a tree's or a bush's for
 // the styled trees and bushes; null when unknown.
 export const extentKind = (kind) => (C.DECOR.extent[kind] ? kind : /Tree$/.test(kind) ? 'tree' : /Bush$/.test(kind) ? 'bush' : null);
 
-// Whether a decor object of this kind and size, based at p, stays clear of corridors and of
-// every candidate. Tested on its drawn extent, not its base.
-export function decorFits(scene, kind, p, size) {
+// Whether a decor object of this kind and size, based at p, stays clear of corridors and (spots,
+// the default: the drafts) of every candidate. Tested on its drawn extent, not its base.
+export function decorFits(scene, kind, p, size, { spots = true } = {}) {
   const look = decorLook({ kind, x: p.x, y: p.y, flip: p.flip, sprite: p.sprite }, scene.level.region);
-  if (look) return circleFits(scene, look.footprint, look.footprint.r); // a hand-drawn look: its visible pixels
+  if (look) return circleFits(scene, look.footprint, look.footprint.r, spots); // a hand-drawn look: its visible pixels
   const e = C.DECOR.extent[extentKind(kind) ?? kind];
-  return circleFits(scene, { x: p.x, y: p.y - e.lift * size }, e.r * size);
+  return circleFits(scene, { x: p.x, y: p.y - e.lift * size }, e.r * size, spots);
 }
 
 // The same for an ellipse rotated by rot, tested at its middle and at points round its edge.
-function ellipseFits(scene, x, y, rx, ry, rot) {
-  if (!circleFits(scene, { x, y }, Math.min(rx, ry))) return false;
+function ellipseFits(scene, x, y, rx, ry, rot, spots = true) {
+  if (!circleFits(scene, { x, y }, Math.min(rx, ry), spots)) return false;
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2;
     const ex = Math.cos(a) * rx;
     const ey = Math.sin(a) * ry;
     const p = { x: x + ex * Math.cos(rot) - ey * Math.sin(rot), y: y + ex * Math.sin(rot) + ey * Math.cos(rot) };
-    if (!circleFits(scene, p, 4)) return false;
+    if (!circleFits(scene, p, 4, spots)) return false;
   }
   return true;
 }
 
-// M4a §5.4: the decoration objects of a scene that reach into a corridor or a candidate's footprint
-// + jitter + margin, by the same rules the drafts keep (a warning in the map editor): upright
-// objects on their drawn extent (styled trees and bushes as trees and bushes), landmarks and flats
-// on their ellipse (mist excepted). Kinds with no known extent are left out.
+// M4a §5.4 (M4c: corridors only): the decoration objects of a scene that reach into a corridor (a
+// warning in the map editor): upright objects on their drawn extent (styled trees and bushes as
+// trees and bushes), landmarks and flats on their ellipse (mist excepted). Kinds with no known
+// extent are left out. Reaching into a candidate area is allowed.
 export function decorOverlaps(scene) {
   const out = [];
   for (const d of scene.decor) {
     if (d.landmark) {
       const h = d.size * 0.45;
-      if (!ellipseFits(scene, d.x, d.y - h * 0.5, d.size, h * 0.6, 0)) out.push(d);
+      if (!ellipseFits(scene, d.x, d.y - h * 0.5, d.size, h * 0.6, 0, false)) out.push(d);
       continue;
     }
     const kind = decorLook(d, scene.level.region) ? d.kind : extentKind(d.kind);
-    if (kind && !decorFits(scene, kind, d, d.size)) out.push(d);
+    if (kind && !decorFits(scene, kind, d, d.size, { spots: false })) out.push(d);
   }
   // Mist is a veil that may drift over anything (the drafts place it anywhere).
-  for (const f of scene.flats) if (f.kind !== 'mist' && !ellipseFits(scene, f.x, f.y, f.rx, f.ry, f.rot)) out.push(f);
+  for (const f of scene.flats) if (f.kind !== 'mist' && !ellipseFits(scene, f.x, f.y, f.rx, f.ry, f.rot, false)) out.push(f);
   return out;
 }
 

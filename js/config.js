@@ -218,15 +218,16 @@ export const FEATURE_RADIUS = 32;         // TUNING — px, feature sprite scale
 // ---------------------------------------------------------------------------
 // M1c addendum — candidate locations and randomised layout (docs/M1C_LAYOUT_ADDENDUM.md §7)
 // ---------------------------------------------------------------------------
-export const DECOR_MARGIN = 15;           // TUNING — px, decoration keeps this far beyond footprint + jitter
+export const DECOR_MARGIN = 15;           // TUNING — px, draft decoration keeps this far beyond footprint + jitter (M4c: the editor allows closer)
 
 
 // ---------------------------------------------------------------------------
 // Decorative forest (§5.3, M1c §5) — visual only, no gameplay effect.
 // Every object is fixed in the level's map file (M4a §1.2); the draft generator (mapDraft.js)
 // scatters it on a jittered grid from a seed. Each object's drawn extent (a circle `lift` px above its base with
-// radius `r`, both × its size) must stay clear of every corridor and of every candidate
-// location's footprint + jitter + DECOR_MARGIN, including vacant ones.
+// radius `r`, both × its size) must stay clear of every corridor. The drafts also keep it clear of
+// every candidate location's footprint + jitter + DECOR_MARGIN, including vacant ones; a designer
+// may place it over a candidate by hand (M4c).
 // ---------------------------------------------------------------------------
 export const DECOR = {
   cellSize: 64,               // px, jittered grid cell; one candidate object per cell

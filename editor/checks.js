@@ -2,7 +2,7 @@
 // (map file shape, candidate rules, zones, waves, lanes, the UI areas), plus figures for the
 // designer: candidates per zone against the quota, lane lengths and travel times, corridor width
 // against the level's big enemies, the Prep route figures with a suggested step budget, and
-// decoration reaching into corridors or candidate areas. Each entry: { group, severity, message,
+// decoration reaching into corridors. Each entry: { group, severity, message,
 // target }, with severity 'error', 'warn', 'info' or 'ok' (a figure that passes) and target (what
 // clicking it selects): { kind: 'candidate', index }, { kind: 'lane', id }, { kind: 'zone', zone },
 // { kind: 'decor', index } (index into the map file's decor list) or null.
@@ -90,10 +90,10 @@ export function cheapChecks(scene, map, areas, laneRows = []) {
     add('Lanes', fitsCorridor(t, W) ? 'ok' : 'error', `corridors ${W} px, ${e.name} needs ${2 * e.radius + 2}`);
   }
 
-  // Decoration reaching into a corridor or a candidate area: warnings.
+  // Decoration reaching into a corridor: warnings (into a candidate area is allowed, M4c).
   const overlaps = decorOverlaps(scene);
   overlaps.slice(0, DECOR_LIST_MAX).forEach((d) => {
-    add('Decoration', 'warn', `${d.landmark ? 'landmark ' : ''}${d.kind} at (${Math.round(d.x)}, ${Math.round(d.y)}) reaches into a corridor or a candidate area`, { kind: 'decor', index: d.mapIndex });
+    add('Decoration', 'warn', `${d.landmark ? 'landmark ' : ''}${d.kind} at (${Math.round(d.x)}, ${Math.round(d.y)}) reaches into a corridor`, { kind: 'decor', index: d.mapIndex });
   });
   if (overlaps.length > DECOR_LIST_MAX) add('Decoration', 'warn', `and ${overlaps.length - DECOR_LIST_MAX} more (all marked on the map)`);
   return { items: out, overlaps };
